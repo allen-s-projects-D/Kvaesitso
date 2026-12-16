@@ -11,6 +11,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavKey
 import de.mm20.launcher2.ktx.isAtLeastApiLevel
 import de.mm20.launcher2.preferences.ColorScheme
+import de.mm20.launcher2.preferences.WallpaperColorSource
 import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.preferences.ListPreference
 import de.mm20.launcher2.ui.component.preferences.Preference
@@ -36,6 +37,7 @@ fun AppearanceSettingsScreen() {
     val shapeThemeName by viewModel.shapeThemeName.collectAsStateWithLifecycle(null)
     val transparencyThemeName by viewModel.transparencyThemeName.collectAsStateWithLifecycle(null)
     val compatModeColors by viewModel.compatModeColors.collectAsState()
+    val wallpaperColorSource by viewModel.wallpaperColorSource.collectAsStateWithLifecycle()
 
     val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) {
         if (it == null) {
@@ -119,9 +121,9 @@ fun AppearanceSettingsScreen() {
             }
         }
 
-        if (isAtLeastApiLevel(31)) {
-            item {
-                PreferenceCategory(stringResource(R.string.preference_category_advanced)) {
+        item {
+            PreferenceCategory(stringResource(R.string.preference_category_advanced)) {
+                if (isAtLeastApiLevel(31)) {
                     ListPreference(
                         title = stringResource(R.string.preference_mdy_color_source),
                         items = listOf(
@@ -131,6 +133,21 @@ fun AppearanceSettingsScreen() {
                         value = compatModeColors,
                         onValueChanged = {
                             viewModel.setCompatModeColors(it)
+                        }
+                    )
+                }
+                if (compatModeColors || !isAtLeastApiLevel(31)) {
+                    ListPreference(
+                        title = stringResource(R.string.preference_wallpaper_color_seed),
+                        items = listOf(
+                            stringResource(R.string.preference_wallpaper_color_primary) to WallpaperColorSource.Primary,
+                            stringResource(R.string.preference_wallpaper_color_secondary) to WallpaperColorSource.Secondary,
+                            stringResource(R.string.preference_wallpaper_color_tertiary) to WallpaperColorSource.Tertiary,
+                            stringResource(R.string.preference_wallpaper_color_most_vibrant) to WallpaperColorSource.MostVibrant,
+                        ),
+                        value = wallpaperColorSource,
+                        onValueChanged = { source ->
+                            if (source != null) viewModel.setWallpaperColorSource(source)
                         }
                     )
                 }
