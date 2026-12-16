@@ -8,6 +8,10 @@ import kotlinx.serialization.SerializationException
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
 import kotlinx.serialization.json.JsonDecoder
+import kotlinx.serialization.json.JsonEncoder
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.jsonArray
@@ -20,10 +24,23 @@ object OpeningScheduleSerializer : KSerializer<OpeningSchedule> {
         when (value) {
             is OpeningSchedule.TwentyFourSeven -> encoder.encodeString("twentyFourSeven")
 
-            is OpeningSchedule.Hours -> encoder.encodeSerializableValue(
-                OpeningSchedule.Hours.serializer(),
-                value
-            )
+            is OpeningSchedule.Hours -> {
+                if (value.openingHours.isEmpty() && encoder is JsonEncoder) {
+                    // Keep an explicitly empty schedule distinct from legacy empty payloads.
+                    // Older backups used an empty openingHours array to mean 24/7.
+                    encoder.encodeJsonElement(
+                        buildJsonObject {
+                            put("openingHours", JsonArray(emptyList()))
+                            put("__emptyHoursSchedule", true)
+                        }
+                    )
+                } else {
+                    encoder.encodeSerializableValue(
+                        OpeningSchedule.Hours.serializer(),
+                        value
+                    )
+                }
+            }
         }
     }
 
@@ -35,21 +52,29 @@ object OpeningScheduleSerializer : KSerializer<OpeningSchedule> {
             return OpeningSchedule.TwentyFourSeven
         }
 
-        if ("openingHours" in jsonElement.jsonObject.keys &&
-            /* backwards compatibility */ !jsonElement.jsonObject["openingHours"]!!.jsonArray.isEmpty()
-        ) {
+        val objectElement = jsonElement as? kotlinx.serialization.json.JsonObject
+            ?: return OpeningSchedule.TwentyFourSeven
+        val openingHours = objectElement["openingHours"] as? kotlinx.serialization.json.JsonArray
+
+        if (openingHours != null) {
+            if (openingHours.isEmpty()) {
+                return if (objectElement["__emptyHoursSchedule"] == JsonPrimitive(true)) {
+                    OpeningSchedule.Hours(openingHours = emptySet())
+                } else {
+                    // Backwards compatibility: an empty legacy payload represents 24/7.
+                    OpeningSchedule.TwentyFourSeven
+                }
+            }
+
             return try {
-                decoder.json.decodeFromJsonElement<OpeningSchedule.Hours>(
-                    jsonElement
-                )
+                decoder.json.decodeFromJsonElement<OpeningSchedule.Hours>(jsonElement)
             } catch (e: SerializationException) {
                 Log.e("MM20", "Failed to deserialize OpeningSchedule.Hours", e)
-                return OpeningSchedule.Hours(openingHours = emptySet())
+                OpeningSchedule.Hours(openingHours = emptySet())
             }
         }
 
-        // fallback in case we receive data which was serialized before introducing OpeningScheduleSerializer.
-        // here openingHours is empty, in which case it has to be 24/7, else it would indicate corrupted data.
+        // Older backups may contain the pre-discriminator empty representation for 24/7.
         return OpeningSchedule.TwentyFourSeven
     }
 }
