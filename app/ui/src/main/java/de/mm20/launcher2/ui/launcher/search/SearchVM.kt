@@ -75,6 +75,9 @@ class SearchVM : ViewModel(), KoinComponent {
     val launchOnEnter = searchUiSettings.launchOnEnter
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
+    private val instantOpenApps = searchUiSettings.instantOpenApps
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
     private val searchService: SearchService by inject()
 
     val searchQuery = mutableStateOf("")
@@ -135,10 +138,22 @@ class SearchVM : ViewModel(), KoinComponent {
 
     val bestMatch = mutableStateOf<Searchable?>(null)
 
+    data class InstantOpenCandidate(val query: String, val application: Application)
+    val instantOpenCandidate = mutableStateOf<InstantOpenCandidate?>(null)
+
     val selectedAppProfileType = mutableStateOf(Profile.Type.Personal)
 
     init {
         search("", forceRestart = true)
+    }
+
+    fun launchInstantOpenCandidate(context: Context) {
+        val candidate = instantOpenCandidate.value ?: return
+        instantOpenCandidate.value = null
+        if (searchQuery.value != candidate.query) return
+        if (candidate.application.launch(context, null)) {
+            favoritesService.reportLaunch(candidate.application)
+        }
     }
 
     fun launchBestMatchOrAction(context: Context) {
@@ -173,6 +188,7 @@ class SearchVM : ViewModel(), KoinComponent {
         if (searchQuery.value == query && !forceRestart) return
         if (searchQuery.value != query) {
             showFilters.value = false
+            instantOpenCandidate.value = null
         }
         if (query.isEmpty() && searchQuery.value.isNotEmpty()) {
             filters.value = defaultFilters.value
@@ -274,6 +290,22 @@ class SearchVM : ViewModel(), KoinComponent {
                             ?.filterNot { hiddenKeys.contains(it.key) }
                             ?.applyRanking(query)
                         )
+                        if (
+                            instantOpenApps.value &&
+                            query.isNotBlank() &&
+                            instantOpenCandidate.value == null &&
+                            searchQuery.value == query
+                        ) {
+                            val normalizedQuery = query.trim()
+                            val exactMatches = appResults.filter { app ->
+                                app.label.trim().equals(normalizedQuery, ignoreCase = true) ||
+                                    app.labelOverride?.trim()?.equals(normalizedQuery, ignoreCase = true) == true ||
+                                    app.componentName.packageName.equals(normalizedQuery, ignoreCase = true)
+                            }.distinctBy { it.key }
+                            exactMatches.singleOrNull()?.let { app ->
+                                instantOpenCandidate.value = InstantOpenCandidate(query, app)
+                            }
+                        }
                         appShortcutResults.updateItems(
                             results.shortcuts
                             ?.filterNot { hiddenKeys.contains(it.key) }
