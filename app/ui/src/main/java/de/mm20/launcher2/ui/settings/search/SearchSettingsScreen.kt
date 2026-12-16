@@ -89,6 +89,7 @@ fun SearchSettingsScreen() {
 
     val autoFocus by viewModel.autoFocus.collectAsStateWithLifecycle(null)
     val launchOnEnter by viewModel.launchOnEnter.collectAsStateWithLifecycle(null)
+    val instantOpenApps by viewModel.instantOpenApps.collectAsStateWithLifecycle(false)
     val reverseSearchResults by viewModel.reverseSearchResults.collectAsStateWithLifecycle(null)
     val filterBar by viewModel.filterBar.collectAsStateWithLifecycle(null)
 
@@ -383,6 +384,13 @@ fun SearchSettingsScreen() {
                     onValueChanged = {
                         viewModel.setLaunchOnEnter(it)
                     }
+                )
+                SwitchPreference(
+                    title = stringResource(R.string.preference_search_instant_open_apps),
+                    iconPadding = true,
+                    summary = stringResource(R.string.preference_search_instant_open_apps_summary),
+                    value = instantOpenApps,
+                    onValueChanged = viewModel::setInstantOpenApps,
                 )
             }
         }
