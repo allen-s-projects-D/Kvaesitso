@@ -299,13 +299,15 @@ class SearchVM : ViewModel(), KoinComponent {
                             lastInstantOpenQuery != query &&
                             searchQuery.value == query
                         ) {
-                            val normalizedQuery = query.trim()
-                            val exactMatches = appResults.filter { app ->
-                                app.label.trim().equals(normalizedQuery, ignoreCase = true) ||
-                                    app.labelOverride?.trim()?.equals(normalizedQuery, ignoreCase = true) == true ||
-                                    app.componentName.packageName.equals(normalizedQuery, ignoreCase = true)
-                            }.distinctBy { it.key }
-                            exactMatches.singleOrNull()?.let { app ->
+                            val exactMatch = findUniqueInstantOpenMatch(
+                                query = query,
+                                candidates = appResults,
+                                keyOf = { it.key },
+                                searchTermsOf = { app ->
+                                    listOf(app.label, app.labelOverride, app.componentName.packageName)
+                                },
+                            )
+                            exactMatch?.let { app ->
                                 lastInstantOpenQuery = query
                                 instantOpenCandidate.value = InstantOpenCandidate(query, app)
                             }

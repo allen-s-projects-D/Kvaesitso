@@ -106,19 +106,15 @@ fun systemCorePalette(dark: Boolean): CorePalette {
         uiSettings.wallpaperColorSource
     }.collectAsState(WallpaperColorSource.Primary)
     val wallpaperColors = LocalWallpaperColors.current
-    val seedColor = when (wallpaperColorSource) {
-        WallpaperColorSource.Primary -> wallpaperColors.primary
-        WallpaperColorSource.Secondary -> wallpaperColors.secondary ?: wallpaperColors.primary
-        WallpaperColorSource.Tertiary -> wallpaperColors.tertiary ?: wallpaperColors.primary
-        WallpaperColorSource.MostVibrant -> listOfNotNull(
-            wallpaperColors.primary,
-            wallpaperColors.secondary,
-            wallpaperColors.tertiary,
-        ).maxByOrNull { Hct.fromInt(it.toArgb()).chroma } ?: wallpaperColors.primary
-    }
+    val seedColor = selectWallpaperColorSeed(
+        source = wallpaperColorSource,
+        primary = wallpaperColors.primary.toArgb(),
+        secondary = wallpaperColors.secondary?.toArgb(),
+        tertiary = wallpaperColors.tertiary?.toArgb(),
+    )
     return remember(wallpaperColors, wallpaperColorSource) {
         val corePalette = SchemeTonalSpot(
-            Hct.fromInt(seedColor.toArgb()),
+            Hct.fromInt(seedColor),
             dark,
             0.0,
             ColorSpec.SpecVersion.SPEC_2026,

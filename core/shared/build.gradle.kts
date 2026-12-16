@@ -57,6 +57,8 @@ android {
 dependencies {
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.bundles.kotlin)
+
+    testImplementation(libs.bundles.tests)
 }
 
 dokka {

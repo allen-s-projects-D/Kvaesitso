@@ -341,4 +341,27 @@ class OpeningHoursTest {
             "Tu-Sa 11:45-22:30; Su 11:30-22:30; PH 11:30-22:30"
         )
     }
+
+    @Test
+    fun testOvernightRange() = OpeningSchedule.Hours(
+        setOf(
+            OpeningHours(
+                dayOfWeek = DayOfWeek.FRIDAY,
+                startTime = LocalTime.of(22, 0),
+                duration = Duration.ofHours(4),
+            )
+        )
+    ) assertEqualTo parseOpeningSchedule("Fr 22:00-02:00")
+
+    @Test
+    fun testWeekdayRangeWithSeparateTimeWindows() = OpeningSchedule.Hours(
+        setOf(
+            DayOfWeek.MONDAY,
+            DayOfWeek.TUESDAY,
+            DayOfWeek.WEDNESDAY,
+        ).map { OpeningHours(it, LocalTime.of(8, 0), Duration.ofHours(4)) }.toSet() +
+            OpeningHours(DayOfWeek.FRIDAY, LocalTime.of(13, 0), Duration.ofHours(4))
+    ) assertEqualTo parseOpeningSchedule(
+        "Mo-We 08:00-12:00; Fr 13:00-17:00"
+    )
 }

@@ -92,4 +92,47 @@ class ResultScoreTest {
     fun noFieldsIsNotAMatch() {
         Assert.assertEquals(ResultScore.Zero, ResultScore.from("chrome"))
     }
+
+    @Test
+    fun emptyQueryMatchesEvenWhenThereAreNoSearchFields() {
+        Assert.assertEquals(ResultScore(1f), ResultScore.from(""))
+    }
+
+    @Test
+    fun bestPrimaryFieldWinsRegardlessOfFieldOrder() {
+        val first = ResultScore.from(
+            "calendar",
+            primaryFields = listOf("unrelated", "calendar", "calendars"),
+        )
+        val last = ResultScore.from(
+            "calendar",
+            primaryFields = listOf("calendars", "calendar", "unrelated"),
+        )
+        Assert.assertEquals(first, last)
+        Assert.assertEquals(1f, first.score, 0f)
+    }
+
+    @Test
+    fun identicalSecondaryMatchIsPenalizedAgainstPrimaryMatch() {
+        val primary = ResultScore.from("maps", primaryFields = listOf("maps"))
+        val secondary = ResultScore.from("maps", secondaryFields = listOf("maps"))
+        Assert.assertTrue(primary > secondary)
+        Assert.assertTrue(secondary.score >= ResultScore.MatchThreshold)
+    }
+
+    @Test
+    fun representativeScoresAreFiniteAndBounded() {
+        val queries = listOf("", "a", "cl", "cal", "calendar", "settimgs", "unrelated")
+        val fields = listOf("", "calendar", "clock", "settings", "play store", "google maps")
+        for (query in queries) {
+            for (field in fields) {
+                val result = ResultScore.from(query, primaryFields = listOf(field))
+                Assert.assertTrue("Score must be finite for query '$query'", result.score.isFinite())
+                Assert.assertTrue(
+                    "Score must be in 0..1 for query '$query' and field '$field'",
+                    result.score in 0f..1f,
+                )
+            }
+        }
+    }
 }
