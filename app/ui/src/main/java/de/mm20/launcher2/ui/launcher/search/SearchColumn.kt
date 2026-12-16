@@ -109,6 +109,13 @@ fun SearchColumn(
 
     val query by viewModel.searchQuery
     val isSearchEmpty by viewModel.isSearchEmpty
+    val instantOpenCandidate by viewModel.instantOpenCandidate
+
+    LaunchedEffect(instantOpenCandidate?.query, instantOpenCandidate?.application?.key) {
+        if (instantOpenCandidate != null) {
+            viewModel.launchInstantOpenCandidate(context)
+        }
+    }
 
     val missingCalendarPermission by viewModel.missingCalendarPermission.collectAsState(false)
     val missingShortcutsPermission by viewModel.missingAppShortcutPermission.collectAsState(false)
