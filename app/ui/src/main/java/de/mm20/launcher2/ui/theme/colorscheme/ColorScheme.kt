@@ -10,6 +10,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
+import de.mm20.launcher2.preferences.WallpaperColorSource
 import de.mm20.launcher2.preferences.ui.UiSettings
 import de.mm20.launcher2.themes.colors.CorePalette
 import de.mm20.launcher2.themes.colors.DefaultDarkColorScheme
@@ -101,11 +102,23 @@ fun systemCorePalette(dark: Boolean): CorePalette {
             error = 0xFFB3261E.toInt(),
         )
     }
+    val wallpaperColorSource by remember {
+        uiSettings.wallpaperColorSource
+    }.collectAsState(WallpaperColorSource.Primary)
     val wallpaperColors = LocalWallpaperColors.current
-    return remember(wallpaperColors) {
+    val seedColor = when (wallpaperColorSource) {
+        WallpaperColorSource.Primary -> wallpaperColors.primary
+        WallpaperColorSource.Secondary -> wallpaperColors.secondary ?: wallpaperColors.primary
+        WallpaperColorSource.Tertiary -> wallpaperColors.tertiary ?: wallpaperColors.primary
+        WallpaperColorSource.MostVibrant -> listOfNotNull(
+            wallpaperColors.primary,
+            wallpaperColors.secondary,
+            wallpaperColors.tertiary,
+        ).maxByOrNull { Hct.fromInt(it.toArgb()).chroma } ?: wallpaperColors.primary
+    }
+    return remember(wallpaperColors, wallpaperColorSource) {
         val corePalette = SchemeTonalSpot(
-            Hct.fromInt(
-                wallpaperColors.primary.toArgb()),
+            Hct.fromInt(seedColor.toArgb()),
             dark,
             0.0,
             ColorSpec.SpecVersion.SPEC_2026,
