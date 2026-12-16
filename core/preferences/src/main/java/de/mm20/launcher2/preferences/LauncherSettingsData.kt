@@ -24,6 +24,7 @@ data class LauncherSettingsData internal constructor(
     val uiTypographyId: UUID = UUID(0L, 0L),
 
     val uiCompatModeColors: Boolean = false,
+    val wallpaperColorSource: WallpaperColorSource = WallpaperColorSource.Primary,
     @Deprecated("No longer in use, only used for migration")
     val uiBaseLayout: BaseLayout = BaseLayout.PullDown,
     val uiOrientation: ScreenOrientation = ScreenOrientation.Auto,
@@ -116,6 +117,7 @@ data class LauncherSettingsData internal constructor(
     val searchBarColors: SearchBarColors = SearchBarColors.Auto,
     val searchBarKeyboard: Boolean = true,
     val searchLaunchOnEnter: Boolean = true,
+    val searchInstantOpenApps: Boolean = false,
     val searchBarBottom: Boolean = false,
     val searchBarFixed: Boolean = false,
 
@@ -241,6 +243,14 @@ enum class ColorScheme {
     Light,
     Dark,
     System,
+}
+
+@Serializable
+enum class WallpaperColorSource {
+    Primary,
+    Secondary,
+    Tertiary,
+    MostVibrant,
 }
 
 internal enum class ClockWidgetStyleEnum {
