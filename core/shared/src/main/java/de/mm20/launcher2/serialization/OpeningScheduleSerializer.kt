@@ -7,15 +7,14 @@ import kotlinx.serialization.PolymorphicSerializer
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonDecoder
 import kotlinx.serialization.json.JsonEncoder
-import kotlinx.serialization.json.JsonArray
-import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.put
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.decodeFromJsonElement
-import kotlinx.serialization.json.jsonArray
-import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.put
 
 object OpeningScheduleSerializer : KSerializer<OpeningSchedule> {
     override val descriptor = PolymorphicSerializer(OpeningSchedule::class).descriptor
@@ -52,9 +51,9 @@ object OpeningScheduleSerializer : KSerializer<OpeningSchedule> {
             return OpeningSchedule.TwentyFourSeven
         }
 
-        val objectElement = jsonElement as? kotlinx.serialization.json.JsonObject
+        val objectElement = jsonElement as? JsonObject
             ?: return OpeningSchedule.TwentyFourSeven
-        val openingHours = objectElement["openingHours"] as? kotlinx.serialization.json.JsonArray
+        val openingHours = objectElement["openingHours"] as? JsonArray
 
         if (openingHours != null) {
             if (openingHours.isEmpty()) {

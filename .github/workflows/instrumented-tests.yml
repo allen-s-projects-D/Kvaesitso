@@ -37,18 +37,17 @@ jobs:
 
       - name: Run instrumentation tests on Android 15
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          # Hosted Linux runners do not expose KVM. Newer emulator builds require this
+          # explicit opt-in before they will use software CPU emulation.
+          ANDROID_I_WANT_MY_TCG: "yes"
         with:
           api-level: 35
           target: google_apis
           arch: x86_64
           profile: pixel_2
           disable-animations: true
-          # Hosted Linux runners do not expose KVM. Newer emulator builds require this
-          # explicit opt-in before they will use software CPU emulation.
-          env:
-            ANDROID_I_WANT_MY_TCG: "yes"
           script: ./gradlew --no-daemon --stacktrace :app:app:connectedDefaultDebugAndroidTest
-
       - name: Upload instrumentation test reports
         if: always()
         uses: actions/upload-artifact@v4
