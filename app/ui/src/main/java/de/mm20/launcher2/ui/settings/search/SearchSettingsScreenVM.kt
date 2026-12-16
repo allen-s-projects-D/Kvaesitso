@@ -135,6 +135,13 @@ class SearchSettingsScreenVM : ViewModel(), KoinComponent {
         searchUiSettings.setLaunchOnEnter(launchOnEnter)
     }
 
+    val instantOpenApps = searchUiSettings.instantOpenApps
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), false)
+
+    fun setInstantOpenApps(enabled: Boolean) {
+        searchUiSettings.setInstantOpenApps(enabled)
+    }
+
     val hasAppShortcutPermission = permissionsManager.hasPermission(PermissionGroup.AppShortcuts)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), null)
     val appShortcuts = shortcutSearchSettings.enabled
