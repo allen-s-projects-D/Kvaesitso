@@ -140,6 +140,7 @@ class SearchVM : ViewModel(), KoinComponent {
 
     data class InstantOpenCandidate(val query: String, val application: Application)
     val instantOpenCandidate = mutableStateOf<InstantOpenCandidate?>(null)
+    private var lastInstantOpenQuery: String? = null
 
     val selectedAppProfileType = mutableStateOf(Profile.Type.Personal)
 
@@ -189,6 +190,7 @@ class SearchVM : ViewModel(), KoinComponent {
         if (searchQuery.value != query) {
             showFilters.value = false
             instantOpenCandidate.value = null
+            lastInstantOpenQuery = null
         }
         if (query.isEmpty() && searchQuery.value.isNotEmpty()) {
             filters.value = defaultFilters.value
@@ -294,6 +296,7 @@ class SearchVM : ViewModel(), KoinComponent {
                             instantOpenApps.value &&
                             query.isNotBlank() &&
                             instantOpenCandidate.value == null &&
+                            lastInstantOpenQuery != query &&
                             searchQuery.value == query
                         ) {
                             val normalizedQuery = query.trim()
@@ -303,6 +306,7 @@ class SearchVM : ViewModel(), KoinComponent {
                                     app.componentName.packageName.equals(normalizedQuery, ignoreCase = true)
                             }.distinctBy { it.key }
                             exactMatches.singleOrNull()?.let { app ->
+                                lastInstantOpenQuery = query
                                 instantOpenCandidate.value = InstantOpenCandidate(query, app)
                             }
                         }
