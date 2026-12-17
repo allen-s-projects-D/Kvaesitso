@@ -5,6 +5,7 @@ import de.mm20.launcher2.preferences.WidgetScreenTarget
 import de.mm20.launcher2.ui.launcher.widgets.moveItem
 import de.mm20.launcher2.ui.settings.gestures.GesturePreset
 import de.mm20.launcher2.ui.settings.gestures.createGesturePreset
+import de.mm20.launcher2.ui.settings.gestures.presetWidgetTarget
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
 import org.junit.Test
