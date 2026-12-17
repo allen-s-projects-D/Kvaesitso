@@ -29,5 +29,5 @@ export default defineConfig({
       pattern: 'https://github.com/allen-s-projects-D/miLauncher/edit/main/docs/:path',
     },
   },
-  head: [['link', { rel: 'icon', href: '/miLauncher-mark.svg' }]],
+  head: [['link', { rel: 'icon', href: '/miLauncher/miLauncher-mark.svg' }]],
 })
