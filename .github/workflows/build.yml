@@ -50,7 +50,7 @@ jobs:
             ./gradlew --no-daemon --stacktrace --console=plain "${gradle_args[@]}" \
               assembleDefaultDebug assembleFdroidDebug \
               assembleDefaultRelease assembleFdroidRelease \
-              :benchmark:assembleBenchmark \
+              :benchmark:assembleBenchmarkBenchmark \
               :samples:weather-provider:assembleDebug \
               :samples:contact-search-provider:assembleDebug 2>&1 | tee "$log_file"
             gradle_status=${PIPESTATUS[0]}
