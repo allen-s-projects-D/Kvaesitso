@@ -36,7 +36,8 @@ jobs:
         run: chmod +x gradlew
 
       - name: Run instrumentation tests on Android 15
-        uses: reactivecircus/android-emulator-runner@v2
+        # Pin the upstream fix for the race between sys.boot_completed and input-service registration (PR #495).
+        uses: soloturn/android-emulator-runner@ab495a9b42f2af30f5222bd978136f9b0a85b68a
         env:
           # Hosted Linux runners do not expose KVM. Newer emulator builds require this
           # explicit opt-in before they will use software CPU emulation.
