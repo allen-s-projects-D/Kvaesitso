@@ -66,4 +66,11 @@ class AppearanceSettingsScreenVM : ViewModel(), KoinComponent {
     fun setWallpaperColorSource(source: WallpaperColorSource) {
         uiSettings.setWallpaperColorSource(source)
     }
+
+    val highContrastColors = uiSettings.highContrastColors
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), false)
+
+    fun setHighContrastColors(enabled: Boolean) {
+        uiSettings.setHighContrastColors(enabled)
+    }
 }

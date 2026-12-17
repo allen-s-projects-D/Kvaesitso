@@ -159,6 +159,17 @@ class UiSettings internal constructor(
             it.wallpaperColorSource
         }.distinctUntilChanged()
 
+    val highContrastColors
+        get() = launcherDataStore.data.map {
+            it.uiHighContrastColors
+        }.distinctUntilChanged()
+
+    fun setHighContrastColors(enabled: Boolean) {
+        launcherDataStore.update {
+            it.copy(uiHighContrastColors = enabled)
+        }
+    }
+
     fun setWallpaperColorSource(source: WallpaperColorSource) {
         launcherDataStore.update {
             it.copy(wallpaperColorSource = source)

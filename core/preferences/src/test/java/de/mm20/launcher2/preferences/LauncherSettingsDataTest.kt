@@ -20,6 +20,7 @@ class LauncherSettingsDataTest {
 
         Assert.assertEquals(WallpaperColorSource.Primary, settings.wallpaperColorSource)
         Assert.assertFalse(settings.searchInstantOpenApps)
+        Assert.assertFalse(settings.uiHighContrastColors)
     }
 
     @Test
@@ -27,6 +28,7 @@ class LauncherSettingsDataTest {
         val settings = LauncherSettingsData(
             wallpaperColorSource = WallpaperColorSource.MostVibrant,
             searchInstantOpenApps = true,
+            uiHighContrastColors = true,
         )
 
         val decoded = json.decodeFromString<LauncherSettingsData>(
@@ -35,6 +37,7 @@ class LauncherSettingsDataTest {
 
         Assert.assertEquals(settings.wallpaperColorSource, decoded.wallpaperColorSource)
         Assert.assertEquals(settings.searchInstantOpenApps, decoded.searchInstantOpenApps)
+        Assert.assertEquals(settings.uiHighContrastColors, decoded.uiHighContrastColors)
     }
 
     @Test
@@ -43,6 +46,7 @@ class LauncherSettingsDataTest {
 
         Assert.assertEquals(WallpaperColorSource.Primary, decoded.wallpaperColorSource)
         Assert.assertFalse(decoded.searchInstantOpenApps)
+        Assert.assertFalse(decoded.uiHighContrastColors)
     }
 
     @Test

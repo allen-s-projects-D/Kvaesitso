@@ -24,6 +24,7 @@ data class LauncherSettingsData internal constructor(
     val uiTypographyId: UUID = UUID(0L, 0L),
 
     val uiCompatModeColors: Boolean = false,
+    val uiHighContrastColors: Boolean = false,
     val wallpaperColorSource: WallpaperColorSource = WallpaperColorSource.Primary,
     @Deprecated("No longer in use, only used for migration")
     val uiBaseLayout: BaseLayout = BaseLayout.PullDown,
