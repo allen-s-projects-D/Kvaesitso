@@ -441,11 +441,6 @@ class SearchVM : ViewModel(), KoinComponent {
                             null
                         }
 
-                        bestMatch.value = if (launchOnEnter.value && searchTerm.isNotBlank()) {
-                            findBestGlobalMatch(searchTerm)
-                        } else {
-                            null
-                        }
                     }
             }
         }
