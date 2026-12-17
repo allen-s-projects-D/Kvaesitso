@@ -54,4 +54,4 @@ You can:
 - Create a manual backup and decide where it is stored.
 - Clear miLauncher storage or uninstall the app to remove its local data.
 
-For source code and questions about this policy, see the [miLauncher repository](https://github.com/allen-s-projects-D/Kvaesitso).
+For source code and questions about this policy, see the [miLauncher repository](https://github.com/allen-s-projects-D/miLauncher).
