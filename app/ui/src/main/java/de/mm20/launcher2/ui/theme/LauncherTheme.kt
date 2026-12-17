@@ -56,6 +56,7 @@ fun LauncherTheme(
     val colorSchemePref by remember { uiSettings.colorScheme }.collectAsState(
         ColorSchemePref.System
     )
+    val highContrastColors by remember { uiSettings.highContrastColors }.collectAsState(false)
     val darkTheme =
         colorSchemePref == ColorSchemePref.Dark || colorSchemePref == ColorSchemePref.System && isSystemInDarkTheme()
 
@@ -68,7 +69,6 @@ fun LauncherTheme(
     } else {
         lightColorSchemeOf(themeColors!!)
     }
-    val highContrastColors by remember { uiSettings.highContrastColors }.collectAsState(false)
     val colorScheme = if (highContrastColors) {
         baseColorScheme.withEnhancedContrast()
     } else {
