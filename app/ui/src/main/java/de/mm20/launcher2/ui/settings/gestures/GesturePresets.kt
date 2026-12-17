@@ -44,3 +44,7 @@ internal fun createGesturePreset(
         homeButton = GestureAction.NoAction,
     )
 }
+
+/** Picks a page that is available as a separate destination in the current home layout. */
+internal fun presetWidgetTarget(widgetsOnHomeScreen: Boolean): WidgetScreenTarget =
+    if (widgetsOnHomeScreen) WidgetScreenTarget.Widgets2 else WidgetScreenTarget.Default

@@ -91,11 +91,7 @@ internal class GestureSettingsScreenVM : ViewModel(), KoinComponent {
     fun applyPreset(preset: GesturePreset) {
         viewModelScope.launch {
             val widgetsOnHomeScreen = uiSettings.homeScreenWidgets.first()
-            val widgetTarget = if (widgetsOnHomeScreen) {
-                WidgetScreenTarget.Widgets1
-            } else {
-                WidgetScreenTarget.Default
-            }
+            val widgetTarget = presetWidgetTarget(widgetsOnHomeScreen)
             gestureSettings.setAll(createGesturePreset(preset, widgetTarget))
         }
     }

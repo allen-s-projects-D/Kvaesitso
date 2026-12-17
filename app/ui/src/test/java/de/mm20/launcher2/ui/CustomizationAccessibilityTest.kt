@@ -27,6 +27,12 @@ class CustomizationAccessibilityTest {
     }
 
     @Test
+    fun presetUsesTheFirstSeparateWidgetPageWhenWidgetsAreOnHomeScreen() {
+        assertEquals(WidgetScreenTarget.Widgets1, presetWidgetTarget(false))
+        assertEquals(WidgetScreenTarget.Widgets2, presetWidgetTarget(true))
+    }
+
+    @Test
     fun balancedPresetUsesCurrentWidgetPageAndSearchActions() {
         val preset = createGesturePreset(GesturePreset.Balanced, WidgetScreenTarget.Widgets2)
         assertEquals(GestureAction.Widgets(WidgetScreenTarget.Widgets2), preset.swipeUp)
