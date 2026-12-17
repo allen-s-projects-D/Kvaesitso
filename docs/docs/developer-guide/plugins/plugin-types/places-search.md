@@ -1,7 +1,7 @@
 # Places Search
 
 Places search provider plugins need to extend
-the <a href="/reference/plugins/sdk/de.mm20.launcher2.sdk.locations/-location-provider/index.html" target="_blank">`LocationProvider`</a>
+the <a href="/miLauncher/reference/plugins/sdk/de.mm20.launcher2.sdk.locations/-location-provider/index.html" target="_blank">`LocationProvider`</a>
 class:
 
 ```kt
@@ -12,7 +12,7 @@ class MyplaceSearchPlugin() : LocationProvider(
 ```
 
 In the super constructor call, pass
-a <a href="/reference/core/shared/de.mm20.launcher2.plugin.config/-query-plugin-config/index.html" target="_blank">`QueryPluginConfig`</a>
+a <a href="/miLauncher/reference/core/shared/de.mm20.launcher2.plugin.config/-query-plugin-config/index.html" target="_blank">`QueryPluginConfig`</a>
 object.
 
 ## Plugin config
@@ -118,7 +118,11 @@ return `null`. In this case, the launcher will remove it from its database.
 
 <!--@include: ./common/_plugin_state.md-->
 
-## Examples
+## Existing plugin examples
+
+These third-party projects were originally built for the upstream Kvaesitso plugin API.
+miLauncher retains the existing provider identifiers, but verify each plugin's current compatibility
+before installing it.
 
 - [Foursquare plugin](https://github.com/Kvaesitso/Plugin-Foursquare)
 - [HERE plugin](https://github.com/Kvaesitso/Plugin-HERE)

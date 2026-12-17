@@ -62,7 +62,7 @@ JDK combination; the in-repository template is aligned with this repository's Gr
    successful search with no matches.
 4. Register the class as an exported provider with a globally unique authority and the plugin
    intent action in your manifest.
-5. Install the app, enable the plugin from Kvaesitso settings, and grant access.
+5. Install the app, enable the plugin from miLauncher settings, and grant access.
 
 The SDK base providers check the launcher's package permission before returning plugin state,
 configuration, or search data. Do not replace them with a raw `ContentProvider` unless you also

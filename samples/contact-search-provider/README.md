@@ -1,16 +1,16 @@
 # Sample Contact Search Plugin
 
-A minimal, offline contact-search plugin app demonstrating the Kvaesitso SDK.
+A minimal, offline contact-search plugin app demonstrating the miLauncher plugin SDK.
 
 ## Build and install
 
-From the Kvaesitso repository root:
+From the miLauncher repository root:
 
 ```sh
 ./gradlew :samples:contact-search-provider:assembleDebug
 ```
 
-Install the resulting APK, open Kvaesitso, find **Sample Contact Search Plugin** under plugin
+Install the resulting APK, open miLauncher, find **Sample Contact Search Plugin** under plugin
 settings, grant access, enable the provider, and search for `Ada`, `Alex`, or `Sam`.
 
 ## What it demonstrates
