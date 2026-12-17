@@ -9,6 +9,7 @@ permissions:
   contents: write
   attestations: write
   id-token: write
+  artifact-metadata: write
 
 jobs:
   release-build:
@@ -28,7 +29,7 @@ jobs:
           java-version: "17"
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6.4.1
 
       - name: Prepare release signing key
         env:
@@ -93,7 +94,7 @@ jobs:
 
       - name: Attest release APK provenance
         if: github.event_name == 'release'
-        uses: actions/attest-build-provenance@v2
+        uses: actions/attest@v4.2.2
         with:
           subject-path: miLauncher.apk
 

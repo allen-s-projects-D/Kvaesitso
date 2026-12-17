@@ -1,6 +1,6 @@
 # miLauncher Privacy Policy
 
-*Last updated: December 17, 2026*
+*Last updated: December 16, 2026*
 
 miLauncher is a community-maintained rebrand and continuation of the Kvaesitso open-source Android launcher. This policy describes the data handled by the launcher and the choices available to you.
 

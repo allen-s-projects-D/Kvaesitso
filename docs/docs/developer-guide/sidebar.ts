@@ -10,6 +10,10 @@ export const DeveloperGuideSidebar: DefaultTheme.SidebarItem[] = [
     link: '/docs/developer-guide/setup',
   },
   {
+    text: 'Release & supply chain',
+    link: '/docs/developer-guide/release',
+  },
+  {
     text: 'External APIs',
     link: '/docs/developer-guide/external-apis/',
     items: [
