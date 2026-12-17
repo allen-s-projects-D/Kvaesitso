@@ -47,13 +47,10 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$ANDROID_AVD_HOME"
-          mkdir -p "$ANDROID_AVD_HOME"
           yes | sdkmanager --licenses >/dev/null
           sdkmanager --install \
-            "platform-tools" \
             "platforms;android-35" \
-            "system-images;android-35;google_apis;x86_64" \
-            "emulator"
+            "system-images;android-35;google_apis;x86_64"
           printf 'no\n' | avdmanager create avd --force \
             -n "kvaesitso-ci" \
             --package "system-images;android-35;google_apis;x86_64" \
