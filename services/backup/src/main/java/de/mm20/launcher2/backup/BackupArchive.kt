@@ -26,7 +26,7 @@ internal object BackupArchive {
             val files = root.walkTopDown()
                 .drop(1)
                 .toList()
-                .sortedBy { it.relativeTo(root).invariantSeparatorsPath }
+                .sortedBy { it.relativeTo(root).path.replace(File.separatorChar, '/') }
 
             for (file in files) {
                 if (Files.isSymbolicLink(file.toPath())) {
@@ -38,7 +38,7 @@ internal object BackupArchive {
                     throw IOException("Backup source contains a path outside its root")
                 }
 
-                val relativePath = file.relativeTo(root).invariantSeparatorsPath
+                val relativePath = file.relativeTo(root).path.replace(File.separatorChar, '/')
                 if (relativePath.isBlank()) continue
 
                 if (file.isDirectory) {
