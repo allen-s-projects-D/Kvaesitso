@@ -1142,8 +1142,6 @@
     <string name="release_to_close">Release to close</string>
     <string name="preference_high_contrast_colors">High contrast colors</string>
     <string name="preference_high_contrast_colors_summary">Increase the contrast of text and icons to improve readability.</string>
-    <string name="preference_high_contrast_colors">High contrast colors</string>
-    <string name="preference_high_contrast_colors_summary">Increase the contrast of text and icons to improve readability.</string>
     <string name="widget_position_of">Position %1$d of %2$d</string>
     <string name="widget_move_up">Move %1$s up</string>
     <string name="widget_move_down">Move %1$s down</string>
