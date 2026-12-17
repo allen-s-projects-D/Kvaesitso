@@ -49,7 +49,8 @@ jobs:
             set +e
             ./gradlew --no-daemon --stacktrace --console=plain "${gradle_args[@]}" \
               assembleDefaultDebug assembleFdroidDebug \
-              assembleDefaultRelease assembleFdroidRelease 2>&1 | tee "$log_file"
+              assembleDefaultRelease assembleFdroidRelease \
+              :benchmark:assembleBenchmark 2>&1 | tee "$log_file"
             gradle_status=${PIPESTATUS[0]}
             set -e
 
