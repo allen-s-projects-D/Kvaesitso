@@ -6,6 +6,7 @@ import { ContributorGuideSidebar } from '../docs/contributor-guide/sidebar.ts'
 export default defineConfig({
   title: 'miLauncher',
   description: 'A search-focused, free and open-source launcher for Android',
+  base: '/miLauncher/',
   themeConfig: {
     logo: '/miLauncher-mark.svg',
     nav: [
@@ -19,14 +20,14 @@ export default defineConfig({
       '/docs/contributor-guide/': ContributorGuideSidebar,
     },
     socialLinks: [
-      { icon: 'github', link: 'https://github.com/allen-s-projects-D/Kvaesitso' },
+      { icon: 'github', link: 'https://github.com/allen-s-projects-D/miLauncher' },
     ],
     search: {
       provider: 'local',
     },
     editLink: {
-      pattern: 'https://github.com/allen-s-projects-D/Kvaesitso/edit/main/docs/:path',
+      pattern: 'https://github.com/allen-s-projects-D/miLauncher/edit/main/docs/:path',
     },
   },
-  head: [['link', { rel: 'icon', href: '/miLauncher-mark.svg' }]],
+  head: [['link', { rel: 'icon', href: '/miLauncher/miLauncher-mark.svg' }]],
 })

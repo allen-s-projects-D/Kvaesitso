@@ -35,24 +35,25 @@ weather provider.
 For search plugins, you need to enable the search provider in search settings. Shortcuts to these
 settings are available on the plugin's settings page.
 
-## Available plugins
+## Third-party plugin projects
 
-As of now, the following plugins are available:
+The projects below were originally developed for the upstream Kvaesitso plugin ecosystem. miLauncher
+retains the existing plugin provider identifiers and protocol, but these projects are maintained
+independently. Check each project's current release notes and compatibility before installing it.
 
-- **OneDrive plugin**: adds OneDrive file
-  search [[GitHub]](https://github.com/Kvaesitso/Plugin-OneDrive) [[Download]](https://fdroid.mm20.de/app/de.mm20.launcher2.plugin.onedrive)
-- **OpenWeatherMap plugin**: adds OpenWeatherMap weather
-  provider [[GitHub]](https://github.com/Kvaesitso/Plugin-OpenWeatherMap) [[Download]](https://fdroid.mm20.de/app/de.mm20.launcher2.plugin.openweathermap)
-- **Breezy Weather plugin**: forwards weather data from Breezy Weather to
-  Kvaesitso [[GitHub]](https://github.com/Kvaesitso/Plugin-BreezyWeather) [[Download]](https://fdroid.mm20.de/app/de.mm20.launcher2.plugin.breezyweather)
-- **HERE plugin**: weather data, places, and departure times from
-  HERE [[GitHub]](https://github.com/Kvaesitso/Plugin-HERE) [[Download]](https://fdroid.mm20.de/app/de.mm20.launcher2.plugin.here)
-- **Foursquare plugin**: weather data, places, and departure times from
-  Foursquare [[GitHub]](https://github.com/Kvaesitso/Plugin-Foursquare) [[Download]](https://fdroid.mm20.de/app/de.mm20.launcher2.plugin.foursquare)
-- **Tasks.org plugin**: tasks from the Tasks.org app [[GitHub]](https://github.com/Kvaesitso/Plugin-TasksOrg) [[Download]](https://fdroid.mm20.de/app/de.mm20.launcher2.plugin.tasks)
+- **OneDrive plugin**: OneDrive file search — [Source](https://github.com/Kvaesitso/Plugin-OneDrive)
+- **OpenWeatherMap plugin**: weather provider — [Source](https://github.com/Kvaesitso/Plugin-OpenWeatherMap)
+- **Breezy Weather plugin**: weather data from Breezy Weather — [Source](https://github.com/Kvaesitso/Plugin-BreezyWeather)
+- **HERE plugin**: weather, places, and departure times — [Source](https://github.com/Kvaesitso/Plugin-HERE)
+- **Foursquare plugin**: places and departure times — [Source](https://github.com/Kvaesitso/Plugin-Foursquare)
+- **Tasks.org plugin**: tasks from the Tasks.org app — [Source](https://github.com/Kvaesitso/Plugin-TasksOrg)
 - **Public transport plugin**: public transport data from several sources, based on
-  [schildbach/public-transport-enabler](https://github.com/schildbach/public-transport-enabler) [[GitHub]](https://github.com/shtrophic/KvaesitsoPlugin-PublicTransport) [[Download]](https://github.com/shtrophic/KvaesitsoPlugin-PublicTransport/releases)
-- **Meteo.lt**: weather data from [meteo.lt](https://meteo.lt), for Lithuania [[GitHub]](https://github.com/leekleak/KvaesitsoMeteoLT) [[Download]](https://github.com/leekleak/KvaesitsoMeteoLT/releases)
+  [schildbach/public-transport-enabler](https://github.com/schildbach/public-transport-enabler) —
+  [Source](https://github.com/shtrophic/KvaesitsoPlugin-PublicTransport)
+- **Meteo.lt**: weather data for Lithuania — [Source](https://github.com/leekleak/KvaesitsoMeteoLT)
+
+These source links are not miLauncher release channels. Do not use the former MM20 F-Droid
+repository URLs as miLauncher download sources.
 
 ## Plugin development
 

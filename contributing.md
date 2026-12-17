@@ -1,6 +1,6 @@
 # Contributing
 
-See https://kvaesitso.mm20.de/docs/contributor-guide/ to get started.
+See https://github.com/allen-s-projects-D/miLauncher/tree/main/docs/docs/contributor-guide/ to get started.
 
 By submitting a contribution to this project, you agree that:
 

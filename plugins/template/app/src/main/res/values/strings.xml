@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Kvaesitso Plugin Template</string>
+    <string name="app_name">miLauncher Plugin Template</string>
     <string name="plugin_package_label">Example Contact Plugin</string>
     <string name="plugin_package_description">Replace this description before publishing.</string>
     <string name="plugin_author">Your Name</string>

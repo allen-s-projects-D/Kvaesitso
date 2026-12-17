@@ -1,16 +1,16 @@
 # Sample Weather Plugin
 
-A minimal, offline weather plugin app demonstrating the Kvaesitso SDK.
+A minimal, offline weather plugin app demonstrating the miLauncher plugin SDK.
 
 ## Build and install
 
-From the Kvaesitso repository root:
+From the miLauncher repository root:
 
 ```sh
 ./gradlew :samples:weather-provider:assembleDebug
 ```
 
-Install the resulting APK on an Android device or emulator, open Kvaesitso, find **Sample Weather
+Install the resulting APK on an Android device or emulator, open miLauncher, find **Sample Weather
 Plugin** under plugin settings, grant access, enable the provider, and select **Sample City** as the
 weather location.
 

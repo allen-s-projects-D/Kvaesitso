@@ -119,7 +119,11 @@ a `condition`, an `icon`, a `location` name, and a `provider` name.
 
 <!--@include: ./common/_plugin_state.md-->
 
-## Examples
+## Existing plugin examples
+
+These third-party projects were originally built for the upstream Kvaesitso plugin API.
+miLauncher retains the existing provider identifiers, but verify each plugin's current compatibility
+before installing it.
 
 - [OpenWeatherMap plugin](https://github.com/Kvaesitso/Plugin-OpenWeatherMap)
 - [Breezy Weather plugin](https://github.com/Kvaesitso/Plugin-BreezyWeather)

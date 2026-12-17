@@ -95,6 +95,10 @@ return `null`. In this case, the launcher will remove it from its database.
 
 <!--@include: ./common/_plugin_state.md-->
 
-## Examples
+## Existing plugin example
+
+The following third-party project was originally built for the upstream Kvaesitso plugin API.
+miLauncher retains the existing provider identifiers, but verify the plugin's current compatibility
+before installing it.
 
 - [OneDrive plugin](https://github.com/Kvaesitso/Plugin-OneDrive)

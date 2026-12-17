@@ -37,5 +37,5 @@ publishing. Once users have installed a plugin, keep its authority and provider 
 
 ## Enable a sample
 
-Install the APK on the same Android user/profile as Kvaesitso. Open plugin settings, grant the
+Install the APK on the same Android user/profile as miLauncher. Open plugin settings, grant the
 access request, enable the plugin, and select it in the relevant feature settings.

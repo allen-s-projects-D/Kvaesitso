@@ -64,27 +64,20 @@ blur](https://source.android.com/docs/core/display/window-blurs). This is a flag
 be enabled by the device manufacturer to indicate that their implementation of the render engine
 supports blur effects and that the GPU is powerful enough to handle them.
 
-## How can I set up the nightly version?
+## How can I install a nightly build?
 
-### Using an F-Droid client
+Nightly builds are produced by the miLauncher GitHub Actions workflow. They are development builds
+and may contain incomplete or unverified changes.
 
-1. Add the MM20 repo to your F-Droid client: `https://fdroid.mm20.de/repo`
-2. After a refresh, you should be able to find Kvaesitso Nightly using the search
+1. Open the [miLauncher nightly build workflow](https://github.com/allen-s-projects-D/miLauncher/actions/workflows/build-nightly.yml).
+2. Select the most recent completed successful run on `main`.
+3. Download the `miLauncher-nightly` artifact from the run's Artifacts section.
+4. Verify the included checksum and signing-certificate details before installing.
 
-### Using Obtainium
+Workflow artifacts are retained for a limited period and are not a substitute for stable releases.
 
-1. In Obtainium, select "Add an app"
-2. Enter the URL : [https://fdroid.mm20.de/](https://fdroid.mm20.de/)
-3. Change the source as "Third Party F-Droid Repos"
-4. In ID/Name of the app, enter : ```nightly```
-5. Then, click Add !
+## Is miLauncher available on Google Play?
 
-You can now enjoy the daily update in Obtainium :)
-
-### Manual download
-
-[Here](https://fdroid.mm20.de/app/de.mm20.launcher2.nightly)
-
-## Will Kvaesitso ever be available on the Play Store?
-
-No, probably not. It's not worth the hassle of dealing with Google's policies and restrictions.
+This repository does not currently advertise a Google Play listing. Use the
+[official GitHub Releases page](https://github.com/allen-s-projects-D/miLauncher/releases) for
+stable APK downloads.

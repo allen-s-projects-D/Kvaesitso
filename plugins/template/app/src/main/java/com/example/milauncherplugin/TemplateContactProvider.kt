@@ -1,4 +1,4 @@
-package com.example.kvaesitsoplugin
+package com.example.milauncherplugin
 
 import android.net.Uri
 import de.mm20.launcher2.plugin.config.QueryPluginConfig

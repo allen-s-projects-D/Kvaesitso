@@ -1,5 +1,21 @@
 # Release engineering and software supply chain
 
+## Project distribution
+
+The official stable APK release page is
+[miLauncher GitHub Releases](https://github.com/allen-s-projects-D/miLauncher/releases).
+Stable release builds are produced by the repository's signed release workflow.
+
+Daily development builds are uploaded as the `miLauncher-nightly` artifact by
+[`build-nightly.yml`](https://github.com/allen-s-projects-D/miLauncher/actions/workflows/build-nightly.yml).
+Workflow artifacts are retained for 30 days and should be treated as development builds, not stable
+release downloads.
+
+This repository does not currently configure a miLauncher-owned F-Droid repository. The previous
+upstream MM20 F-Droid dispatch is not a miLauncher distribution channel; do not publish or link to
+that repository as a miLauncher source. Add F-Droid distribution only after a miLauncher-owned
+repository and rebuild target have been configured.
+
 ## Release signing
 
 Production signing keys are never stored in Git. The release and nightly workflows expect these repository secrets:

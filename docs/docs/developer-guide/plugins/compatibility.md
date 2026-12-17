@@ -16,8 +16,8 @@ The current repository declares `pluginSdk = "2.3.0"` in
 | 2.2.0 | Contact-search provider API | [2.2.0 changelog](/docs/developer-guide/plugins/changelogs/v2.2.0.html) |
 | 2.1.0 / 2.0.0 | Earlier SDK changes | [SDK changelogs](./changelogs/v2.1.0.md) |
 
-The changelog records the corresponding Kvaesitso release, not a guarantee that a new SDK works
-with every older launcher version. Test against the actual launcher versions you intend to support.
+The changelog records the upstream Kvaesitso release that originally introduced each SDK change.
+This historical mapping does not guarantee that a new SDK works with every older miLauncher version. Test against the actual launcher versions you intend to support.
 
 ## No runtime version negotiation
 

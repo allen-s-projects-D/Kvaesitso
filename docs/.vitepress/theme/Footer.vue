@@ -4,20 +4,20 @@
       <div class="link-columns">
         <div class="column">
           <h4>Documentation</h4>
-          <a href="/docs/user-guide">User Guide</a>
-          <a href="/docs/developer-guide">Developer Guide</a>
-          <a href="/docs/contributor-guide">Contributor Guide</a>
-          <a href="/reference/index.html" target="_blank" rel="noreferrer">SDK Reference</a>
+          <a href="/miLauncher/docs/user-guide">User Guide</a>
+          <a href="/miLauncher/docs/developer-guide">Developer Guide</a>
+          <a href="/miLauncher/docs/contributor-guide">Contributor Guide</a>
+          <a href="/miLauncher/reference/index.html" target="_blank" rel="noreferrer">SDK Reference</a>
         </div>
         <div class="column">
           <h4>Legal</h4>
-          <a href="/privacy-policy">Privacy Policy</a>
-          <a href="/license">License</a>
+          <a href="/miLauncher/privacy-policy">Privacy Policy</a>
+          <a href="/miLauncher/license">License</a>
         </div>
         <div class="column">
           <h4>Links</h4>
-          <a href="https://github.com/allen-s-projects-D/Kvaesitso" target="_blank" rel="noreferrer">GitHub</a>
-          <a href="https://github.com/allen-s-projects-D/Kvaesitso/issues" target="_blank" rel="noreferrer">Issue tracker</a>
+          <a href="https://github.com/allen-s-projects-D/miLauncher" target="_blank" rel="noreferrer">GitHub</a>
+          <a href="https://github.com/allen-s-projects-D/miLauncher/issues" target="_blank" rel="noreferrer">Issue tracker</a>
         </div>
       </div>
       <p class="copyright">
