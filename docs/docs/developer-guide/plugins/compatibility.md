@@ -37,7 +37,7 @@ provider class name, and authority stable after publishing.
   `de.mm20.launcher2.action.PLUGIN`.
 - Do not change search paths, query parameters, metadata keys, Bundle keys, or cursor column names
   without a coordinated launcher and SDK migration.
-- Preserve the serialized storage-strategy identifiers: `copy` and `ref`.
+- Preserve both storage-strategy formats: `StoreCopy` / `StoreReference` in the provider config Bundle, and `copy` / `ref` in kotlinx.serialization.
 - Keep result IDs stable across runs and refreshes. `StoreReference` requires `get(id, params)`
   to work without network access.
 - Add new result fields as optional when possible; do not make an existing optional field

@@ -104,7 +104,8 @@ A settings activity can be registered with
 ## Compatibility and quality
 
 The IPC contract includes enum identifiers, ContentProvider method names, paths, query parameters,
-Bundle keys, cursor column names, and serialized enum values. These strings are public protocol:
+Bundle keys, cursor column names, provider-config enum names, and serialized enum values. These
+strings are public protocol:
 changing them can break installed plugins and saved items.
 
 There is no runtime SDK-version negotiation or capability handshake. Pin the SDK version, review

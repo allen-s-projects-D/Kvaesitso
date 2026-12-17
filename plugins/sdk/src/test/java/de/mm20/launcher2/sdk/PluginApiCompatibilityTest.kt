@@ -103,6 +103,13 @@ class PluginApiCompatibilityTest {
     }
 
     @Test
+    fun storageStrategyBundleNamesRemainStable() {
+        // QueryPluginConfig.toBundle() exposes StorageStrategy.name to the launcher.
+        assertEquals("StoreCopy", StorageStrategy.StoreCopy.name)
+        assertEquals("StoreReference", StorageStrategy.StoreReference.name)
+    }
+
+    @Test
     fun storageStrategiesKeepTheirSerializedIdentifiers() {
         assertEquals("\"copy\"", Json.encodeToString(StorageStrategy.StoreCopy))
         assertEquals("\"ref\"", Json.encodeToString(StorageStrategy.StoreReference))
