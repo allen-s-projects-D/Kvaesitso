@@ -1,38 +1,33 @@
 # Launcher Cannot Be Updated
 
-If you are trying to update the launcher, but the installation fails, you are most likely trying
-to crossgrade from the F-Droid version to the GitHub version or vice versa. Both versions use
-different signing keys, so you cannot update one with the other.
+Android only permits an installed app to be updated by an APK with the same application ID and
+a compatible signing certificate. If either differs, Android rejects the installation rather than
+replacing the existing app.
 
-## Kvaesitso versions
+This can happen when switching between the original upstream Kvaesitso build, miLauncher, or APKs
+from different distribution channels. The app ID is intentionally retained for compatibility, but
+the signing certificate can differ between publishers or build channels.
 
-There are two different release versions of Kvaesitso:
+## Before switching builds
 
-- **GitHub version**: This is the version that is released on GitHub. It includes all features and
-  is also available on
-  the [MM20 F-Droid repository](https://fdroid.mm20.de/app/de.mm20.launcher2.release) and on
-  the [IzzyOnDroid F-Droid repository](https://apt.izzysoft.de/fdroid/index/apk/de.mm20.launcher2.release).
-- **F-Droid version**: This version is built and signed, and distributed by the F-Droid maintainers.
-  It is available on
-  the [official F-Droid repository](https://f-droid.org/packages/de.mm20.launcher2.release). Some
-  features disabled that depend on external APIs; most notably, there are fewer
-  weather providers available. Furthermore, new versions are usually released with a delay (a few
-  days up to a week).
+1. Open **Settings → Backup & restore** and create a backup.
+2. Copy the backup somewhere safe outside the app's storage.
+3. Download the intended build from the source that publishes it.
+4. Compare its signing certificate with the certificate of the installed build.
 
-## Check which version you have installed
+If the certificates differ, Android cannot install the new APK over the existing app. After
+confirming that your backup is usable, uninstall the existing package and then install the new APK.
+Restore your launcher backup afterwards.
 
-Go to Settings > About. If the version number is something like `x.y.z`, you have the GitHub version
-installed. If the version number ends in `-fdroid`, you have the F-Droid version installed.
+## Official miLauncher releases
 
-## Switch between versions
-
-You cannot switch versions without uninstalling the current version first. First, backup your
-data in Settings > Backup & restore. Then, uninstall the current version and install the other
-version. You can then restore your data in Settings > Backup & restore > Restore.
+Stable miLauncher APKs are published on the
+[miLauncher GitHub Releases page](https://github.com/allen-s-projects-D/miLauncher/releases).
+Release assets include checksum and signing-certificate information. Do not use legacy upstream
+F-Droid repository links as miLauncher download sources.
 
 ::: warning
-The backup file format isn't guaranteed to be backward compatible. To ensure that all data is restored
-correctly, it is recommended to install the previous version first, restore the backup, then update to
-the latest version. For example, if you want to upgrade from `1.34.2-fdroid` to `1.35.0` (GitHub), install
-`1.34.2` (GitHub) first, restore the backup, then update to `1.35.0` (GitHub).
+Backup compatibility across different launcher versions is not guaranteed. When moving between
+unrelated builds, keep a copy of the backup and verify the destination build before deleting any
+other copy of your launcher data.
 :::
