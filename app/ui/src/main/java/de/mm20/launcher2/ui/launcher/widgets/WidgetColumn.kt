@@ -88,6 +88,10 @@ fun WidgetColumn(
                     WidgetItem(
                         widget = widget,
                         editMode = editMode,
+                        position = i + 1,
+                        itemCount = widgets.size,
+                        onMoveUp = { viewModel.moveUp(i) },
+                        onMoveDown = { viewModel.moveDown(i) },
                         onWidgetAdd = { widget, offset ->
                             viewModel.addWidget(widget, i + offset)
                         },

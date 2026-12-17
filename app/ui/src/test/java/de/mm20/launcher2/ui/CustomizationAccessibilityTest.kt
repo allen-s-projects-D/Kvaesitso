@@ -1,0 +1,56 @@
+package de.mm20.launcher2.ui
+
+import de.mm20.launcher2.preferences.GestureAction
+import de.mm20.launcher2.preferences.WidgetScreenTarget
+import de.mm20.launcher2.ui.launcher.widgets.moveItem
+import de.mm20.launcher2.ui.settings.gestures.GesturePreset
+import de.mm20.launcher2.ui.settings.gestures.createGesturePreset
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertSame
+import org.junit.Test
+
+class CustomizationAccessibilityTest {
+
+    @Test
+    fun widgetMoveMovesItemsInBothDirections() {
+        val original = listOf("clock", "weather", "notes")
+        assertEquals(listOf("weather", "clock", "notes"), moveItem(original, 1, 0))
+        assertEquals(listOf("clock", "notes", "weather"), moveItem(original, 1, 2))
+    }
+
+    @Test
+    fun widgetMoveIgnoresInvalidOrUnchangedPositions() {
+        val original = listOf("clock", "weather")
+        assertSame(original, moveItem(original, -1, 0))
+        assertSame(original, moveItem(original, 0, 2))
+        assertSame(original, moveItem(original, 1, 1))
+    }
+
+    @Test
+    fun balancedPresetUsesCurrentWidgetPageAndSearchActions() {
+        val preset = createGesturePreset(GesturePreset.Balanced, WidgetScreenTarget.Widgets2)
+        assertEquals(GestureAction.Widgets(WidgetScreenTarget.Widgets2), preset.swipeUp)
+        assertEquals(GestureAction.Search, preset.swipeDown)
+        assertEquals(GestureAction.Search, preset.doubleTap)
+        assertEquals(GestureAction.NoAction, preset.homeButton)
+    }
+
+    @Test
+    fun navigationPresetMapsDirectionalGesturesToSystemNavigation() {
+        val preset = createGesturePreset(GesturePreset.Navigation, WidgetScreenTarget.Widgets1)
+        assertEquals(GestureAction.Notifications, preset.swipeLeft)
+        assertEquals(GestureAction.QuickSettings, preset.swipeRight)
+        assertEquals(GestureAction.Widgets(WidgetScreenTarget.Widgets1), preset.swipeUp)
+        assertEquals(GestureAction.LauncherSettings, preset.longPress)
+    }
+
+    @Test
+    fun productivityPresetProvidesQuickAccessWithoutAccessibilityOnlyActions() {
+        val preset = createGesturePreset(GesturePreset.Productivity, WidgetScreenTarget.Default)
+        assertEquals(GestureAction.Notifications, preset.swipeDown)
+        assertEquals(GestureAction.QuickSettings, preset.swipeLeft)
+        assertEquals(GestureAction.Search, preset.swipeRight)
+        assertEquals(GestureAction.LauncherSettings, preset.doubleTap)
+        assertEquals(GestureAction.NoAction, preset.longPress)
+    }
+}

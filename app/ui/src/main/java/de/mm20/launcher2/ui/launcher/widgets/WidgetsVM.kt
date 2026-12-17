@@ -46,17 +46,19 @@ class WidgetsVM(
     }
 
     fun moveUp(index: Int) {
-        val widgets = widgets.value.toMutableList()
-        val widget = widgets.removeAt(index)
-        widgets.add(index - 1, widget)
-        widgetRepository.set(widgets, parentId)
+        moveWidget(index, index - 1)
     }
 
     fun moveDown(index: Int) {
-        val widgets = widgets.value.toMutableList()
-        val widget = widgets.removeAt(index)
-        widgets.add(index + 1, widget)
-        widgetRepository.set(widgets, parentId)
+        moveWidget(index, index + 1)
+    }
+
+    private fun moveWidget(fromIndex: Int, toIndex: Int) {
+        val current = widgets.value
+        val reordered = moveItem(current, fromIndex, toIndex)
+        if (reordered !== current) {
+            widgetRepository.set(reordered, parentId)
+        }
     }
 
     companion object : KoinComponent {
@@ -71,5 +73,15 @@ class WidgetsVM(
                 WidgetsVM(id)
             }
         }
+    }
+}
+
+/** Moves one item without changing the source list or accepting out-of-range positions. */
+internal fun <T> moveItem(items: List<T>, fromIndex: Int, toIndex: Int): List<T> {
+    if (fromIndex !in items.indices || toIndex !in items.indices || fromIndex == toIndex) {
+        return items
+    }
+    return items.toMutableList().apply {
+        add(toIndex, removeAt(fromIndex))
     }
 }

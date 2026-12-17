@@ -5,13 +5,17 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -40,6 +44,7 @@ import de.mm20.launcher2.ui.common.SearchablePicker
 import de.mm20.launcher2.ui.component.ShapedLauncherIcon
 import de.mm20.launcher2.ui.component.preferences.GuardedPreference
 import de.mm20.launcher2.ui.component.preferences.ListPreference
+import de.mm20.launcher2.ui.component.preferences.Preference
 import de.mm20.launcher2.ui.component.preferences.PreferenceCategory
 import de.mm20.launcher2.ui.component.preferences.PreferenceScreen
 import de.mm20.launcher2.ui.ktx.toPixels
@@ -76,9 +81,15 @@ fun GestureSettingsScreen() {
 
 
     val context = LocalContext.current
+    var showPresetPicker by remember { mutableStateOf(false) }
     PreferenceScreen(title = stringResource(R.string.preference_screen_gestures)) {
         item {
             PreferenceCategory {
+                Preference(
+                    title = stringResource(R.string.gesture_presets_title),
+                    summary = stringResource(R.string.gesture_presets_summary),
+                    onClick = { showPresetPicker = true },
+                )
                 val swipeDown by viewModel.swipeDown.collectAsStateWithLifecycle(null)
                 GuardedPreference(
                     locked = hasPermission == false && requiresAccessibilityService(swipeDown),
@@ -198,6 +209,50 @@ fun GestureSettingsScreen() {
                 }
             }
         }
+    }
+
+    if (showPresetPicker) {
+        AlertDialog(
+            onDismissRequest = { showPresetPicker = false },
+            title = { Text(stringResource(R.string.gesture_presets_choose_title)) },
+            text = {
+                Column {
+                    Text(stringResource(R.string.gesture_presets_summary))
+                    TextButton(onClick = {
+                        viewModel.applyPreset(GesturePreset.Balanced)
+                        showPresetPicker = false
+                    }) {
+                        Column {
+                            Text(stringResource(R.string.gesture_preset_balanced))
+                            Text(stringResource(R.string.gesture_preset_balanced_summary))
+                        }
+                    }
+                    TextButton(onClick = {
+                        viewModel.applyPreset(GesturePreset.Navigation)
+                        showPresetPicker = false
+                    }) {
+                        Column {
+                            Text(stringResource(R.string.gesture_preset_navigation))
+                            Text(stringResource(R.string.gesture_preset_navigation_summary))
+                        }
+                    }
+                    TextButton(onClick = {
+                        viewModel.applyPreset(GesturePreset.Productivity)
+                        showPresetPicker = false
+                    }) {
+                        Column {
+                            Text(stringResource(R.string.gesture_preset_productivity))
+                            Text(stringResource(R.string.gesture_preset_productivity_summary))
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showPresetPicker = false }) {
+                    Text(stringResource(android.R.string.cancel))
+                }
+            },
+        )
     }
 }
 

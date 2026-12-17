@@ -52,6 +52,10 @@ fun WidgetItem(
     widget: Widget,
     modifier: Modifier = Modifier,
     editMode: Boolean = false,
+    position: Int = 1,
+    itemCount: Int = 1,
+    onMoveUp: () -> Unit = {},
+    onMoveDown: () -> Unit = {},
     onWidgetAdd: (widget: Widget, offset: Int) -> Unit = { _, _ -> },
     onWidgetUpdate: (widget: Widget) -> Unit = {},
     onWidgetRemove: () -> Unit = {},
@@ -106,6 +110,29 @@ fun WidgetItem(
                         overflow = TextOverflow.Ellipsis,
                         maxLines = 1
                     )
+                    Text(
+                        text = stringResource(R.string.widget_position_of, position, itemCount),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    IconButton(
+                        enabled = position > 1,
+                        onClick = onMoveUp,
+                    ) {
+                        Icon(
+                            painterResource(R.drawable.keyboard_arrow_up_24px),
+                            contentDescription = stringResource(R.string.widget_move_up, widget.getLabel(context)),
+                        )
+                    }
+                    IconButton(
+                        enabled = position < itemCount,
+                        onClick = onMoveDown,
+                    ) {
+                        Icon(
+                            painterResource(R.drawable.keyboard_arrow_down_24px),
+                            contentDescription = stringResource(R.string.widget_move_down, widget.getLabel(context)),
+                        )
+                    }
                     IconButton(onClick = {
                         configure = true
                     }) {
