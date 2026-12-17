@@ -73,6 +73,14 @@ class SearchQueryParserTest {
     }
 
     @Test
+    fun repeatedOrdinaryTermsArePreserved() {
+        Assert.assertEquals(
+            "calendar calendar",
+            SearchQueryParser.parse("calendar calendar").query,
+        )
+    }
+
+    @Test
     fun scopedFiltersOnlyNarrowEnabledCategories() {
         val filters = SearchFilters(
             allowNetwork = true,

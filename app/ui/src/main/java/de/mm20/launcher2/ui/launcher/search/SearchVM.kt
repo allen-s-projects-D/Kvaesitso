@@ -155,10 +155,12 @@ class SearchVM : ViewModel(), KoinComponent {
 
     init {
         viewModelScope.launch {
-            instantOpenApps.collect { enabled ->
+            instantOpenApps.collectLatest { enabled ->
                 if (!enabled) {
                     instantOpenCandidate.value = null
                     lastInstantOpenQuery = null
+                } else if (searchQuery.value.isNotBlank()) {
+                    search(searchQuery.value, forceRestart = true)
                 }
             }
         }
@@ -415,7 +417,7 @@ class SearchVM : ViewModel(), KoinComponent {
                         unitConverterResults.updateItems(results.unitConverters)
                         searchActionResults.updateItems(results.searchActions)
 
-                        bestMatch.value = if (launchOnEnter.value) {
+                        bestMatch.value = if (launchOnEnter.value && searchTerm.isNotBlank()) {
                             findBestGlobalMatch(searchTerm)
                         } else {
                             null

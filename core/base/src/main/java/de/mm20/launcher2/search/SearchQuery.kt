@@ -81,9 +81,11 @@ object SearchQueryParser {
         val scopes = linkedSetOf<SearchQueryScope>()
         val terms = mutableListOf<String>()
 
-        fun addTerm(value: String) {
+        fun addTerm(value: String, deduplicate: Boolean = false) {
             val normalized = value.trim()
-            if (normalized.isNotEmpty() && terms.none { it.equals(normalized, ignoreCase = true) }) {
+            if (normalized.isNotEmpty() &&
+                (!deduplicate || terms.none { it.equals(normalized, ignoreCase = true) })
+            ) {
                 terms += normalized
             }
         }
@@ -114,7 +116,7 @@ object SearchQueryParser {
 
             scopes += scope
             if (argument.isNotBlank() && operator != "type") {
-                addTerm(argument)
+                addTerm(argument, deduplicate = true)
             }
         }
 
