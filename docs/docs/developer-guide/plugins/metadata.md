@@ -51,12 +51,12 @@ The icon for the plugin package. If none is set, the app icon is used instead.
 
 These properties apply to a single plugin. One plugin package can contain multiple plugins, but all plugins of one plugin package are grouped on the same settings screen.
 
-Plugin metadata are either set as attributes on the `<content-provider />` element, or as `<meta-data />` elements that are direct children of the `<content-provider />` element in the `AndroidManifest.xml`:
+Plugin metadata are either set as attributes on the `<provider />` element, or as `<meta-data />` elements that are direct children of the `<provider />` element in the `AndroidManifest.xml`:
 
 ### Label
 
 ```xml
-<content-provider
+<provider
     android:label="@string/plugin_label" />
 ```
 
@@ -65,7 +65,7 @@ This is used in several places in the launcher UI, depending on the type of plug
 ### Icon
 
 ```xml
-<content-provider
+<provider
     android:icon="@drawable/ic_plugin" />
 
 ```

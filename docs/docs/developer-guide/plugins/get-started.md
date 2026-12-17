@@ -1,41 +1,63 @@
 # Get started
 
-## Get the plugin SDK
+## Before you start
 
-Kvaesitso comes with a plugin SDK that abstracts away the low level details of inter-app
-communication and streamlines the process of creating plugins.
+Kvaesitso plugins are Android applications that expose one or more typed ContentProviders. The
+plugin SDK wraps the low-level cursor and Bundle protocol and supplies a per-caller permission
+flow. You need an Android development environment and a package ID that you control.
 
-Add the following dependency to your project:
+Complete examples are included in `samples/weather-provider` and
+`samples/contact-search-provider`. For a new independent project, copy the standalone
+[plugin template](https://github.com/allen-s-projects-D/Kvaesitso/tree/main/plugins/template).
 
-```
-de.mm20.launcher2:plugin-sdk:$version
-```
+## Add the SDK dependency
 
-The current version
-is: [![](https://img.shields.io/maven-central/v/de.mm20.launcher2/plugin-sdk?style=flat-square)](https://central.sonatype.com/artifact/de.mm20.launcher2/plugin-sdk)
+Add Maven Central to your repositories and the current SDK artifact to your app module:
 
-## Create your first plugin
-
-Start by creating a new class and giving it a meaningful name.
-
-```kt
-class MyFirstPlugin
-
+```kotlin
+dependencies {
+    implementation("de.mm20.launcher2:plugin-sdk:2.3.0")
+}
 ```
 
-This class needs to extends one of the plugin base classes. Which class to extend depends on the
-kind of plugin that you want to develop. Please refer to the article of the respective plugin type
-to continue. But first, regardless of plugin type, you need to register your plugin in the
-`AndroidManifest.xml`.
+The source tree's SDK version is tracked in `gradle/libs.versions.toml`. Review the
+[SDK changelog](/docs/developer-guide/plugins/changelogs/v2.3.0.html) before upgrading.
 
-Under the hood, plugins are implemented using Android's content provider APIs. While the plugin SDK
-abstracts most of that away from you, you still need to register the plugin class as a content
-provider in the `AndroidManifest.xml`:
+## Create a provider
+
+Choose the base class that matches your feature. For example, a contact-search provider extends
+`ContactProvider` and implements a suspend search method:
+
+```kotlin
+class MyContactPlugin : ContactProvider(QueryPluginConfig()) {
+    override suspend fun search(
+        query: String,
+        params: SearchParams,
+    ): List<Contact> {
+        // Search local data first. Respect params.allowNetwork before any remote request.
+        return emptyList()
+    }
+}
+```
+
+The constructor takes a `QueryPluginConfig`. Use `StorageStrategy.StoreCopy` for most remote
+providers. Choose `StorageStrategy.StoreReference` only when every saved item can be restored by
+ID without network access; in that case override `get(id, params)`.
+
+## Register the provider
+
+Add the provider under `<application>` in your `AndroidManifest.xml`. The authority must be
+globally unique and must remain unchanged after users install the plugin.
 
 ```xml
-
-<provider android:name=".MyFirstPlugin" android:authorities="your.package.name.authority"
-    android:exported="true">
+<provider
+    android:name=".MyContactPlugin"
+    android:authorities="${applicationId}.contact-search"
+    android:exported="true"
+    android:label="@string/plugin_label">
+    <meta-data
+        android:name="de.mm20.launcher2.plugin.description"
+        android:value="@string/plugin_description" />
     <intent-filter>
         <action android:name="de.mm20.launcher2.action.PLUGIN" />
         <category android:name="android.intent.category.DEFAULT" />
@@ -43,24 +65,29 @@ provider in the `AndroidManifest.xml`:
 </provider>
 ```
 
-- `android:name` is the class name of your plugin class.
-- `android:authorities` must be a globally unique name. It is a good practice to prefix it with your
-  app's package name and add a unique suffix.
-  > [!WARNING]
-  > You must not change this later or things will break.
-- The `<intent-filter />` lets Kvaesitso know that this content provider is a plugin.
+Set package-level label, description, and author metadata on `<application>`; see
+[Metadata](/docs/developer-guide/plugins/metadata.html). Use a different authority for every
+provider in the same app.
 
-## Next steps
+The SDK base providers enforce the launcher's package permission allowlist. Users must grant access
+before protected calls succeed. Do not bypass the base classes or expose other exported APIs
+without equivalent caller checks. See
+[Access Control](/docs/developer-guide/plugins/access-control.html).
 
-Your next steps depend on the type of plugin that you want to develop:
+## Build, install, and enable
 
-- Weather provider
-  plugin: [Weather Provider](/docs/developer-guide/plugins/plugin-types/weather.html)
-- File search
-  plugin: [File Search Provider](/docs/developer-guide/plugins/plugin-types/file-search.html)
-- Places search
-  plugin: [Places Search Provider](/docs/developer-guide/plugins/plugin-types/places-search.html)
-- Contact search
-  plugin: [Contact Search Provider](/docs/developer-guide/plugins/plugin-types/contact-search.html)
-- Calendar provider
-  plugin: [Calendar Provider](/docs/developer-guide/plugins/plugin-types/calendar.html)
+Build and install your Android app as usual. Open Kvaesitso's plugin settings, grant the access
+request, enable the provider, and select it in the relevant feature settings. Then exercise a
+representative query.
+
+## Choose a provider type
+
+- [Weather Provider](/docs/developer-guide/plugins/plugin-types/weather.html)
+- [File Search Provider](/docs/developer-guide/plugins/plugin-types/file-search.html)
+- [Places Search Provider](/docs/developer-guide/plugins/plugin-types/places-search.html)
+- [Contact Search Provider](/docs/developer-guide/plugins/plugin-types/contact-search.html)
+- [Calendar Provider](/docs/developer-guide/plugins/plugin-types/calendar.html)
+
+Then review [compatibility](/docs/developer-guide/plugins/compatibility.html),
+[testing](/docs/developer-guide/plugins/testing.html), [sample plugins](/docs/developer-guide/plugins/samples.html),
+[plugin settings](/docs/developer-guide/plugins/settings.html), and the SDK changelog.
