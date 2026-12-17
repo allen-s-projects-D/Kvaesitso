@@ -1154,4 +1154,22 @@
     <string name="gesture_preset_navigation_summary">Search, notifications, quick settings, and widgets on directional swipes.</string>
     <string name="gesture_preset_productivity">Productivity</string>
     <string name="gesture_preset_productivity_summary">Fast access to notifications, quick settings, search, widgets, and launcher settings.</string>
+
+    <string name="privacy_policy_title">Privacy policy</string>
+    <string name="privacy_settings_title">Privacy &amp; data</string>
+    <string name="privacy_settings_summary">Manage permissions, external services, plugins, and stored data</string>
+    <string name="privacy_settings_android_title">Android permissions</string>
+    <string name="privacy_settings_android_summary">Review or revoke the permissions granted to miLauncher in Android settings</string>
+    <string name="privacy_settings_search_title">Search and online results</string>
+    <string name="privacy_settings_search_summary">Choose which local and online search providers can return results</string>
+    <string name="privacy_settings_integrations_title">Connected services</string>
+    <string name="privacy_settings_integrations_summary">Manage accounts and integrations that communicate with external services</string>
+    <string name="privacy_settings_plugins_title">Plugins and data access</string>
+    <string name="privacy_settings_plugins_summary">Review installed plugins and the data their provider types can access</string>
+    <string name="privacy_settings_backup_title">Backup and restore</string>
+    <string name="privacy_settings_backup_summary">Create or restore a backup you choose and store yourself</string>
+    <string name="privacy_settings_diagnostics_title">Diagnostics and crash reports</string>
+    <string name="privacy_settings_diagnostics_summary">Review local reports and share them only when you choose</string>
+    <string name="privacy_settings_policy_title">Read the privacy policy</string>
+    <string name="privacy_settings_policy_summary">Learn what stays on-device and what may be sent to providers</string>
 </resources>

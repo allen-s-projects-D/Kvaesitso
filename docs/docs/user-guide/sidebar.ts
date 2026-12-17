@@ -10,6 +10,10 @@ export const UserGuideSidebar: DefaultTheme.SidebarItem[] = [
     link: '/docs/user-guide/faq',
   },
   {
+    text: 'Privacy & data',
+    link: '/docs/user-guide/privacy',
+  },
+  {
     text: 'Concepts',
     items: [
       {

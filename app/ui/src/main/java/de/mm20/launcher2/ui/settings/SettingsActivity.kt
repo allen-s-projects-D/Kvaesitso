@@ -126,6 +126,8 @@ import de.mm20.launcher2.ui.settings.plugins.PluginSettingsRoute
 import de.mm20.launcher2.ui.settings.plugins.PluginSettingsScreen
 import de.mm20.launcher2.ui.settings.plugins.PluginsSettingsRoute
 import de.mm20.launcher2.ui.settings.plugins.PluginsSettingsScreen
+import de.mm20.launcher2.ui.settings.privacy.PrivacySettingsRoute
+import de.mm20.launcher2.ui.settings.privacy.PrivacySettingsScreen
 import de.mm20.launcher2.ui.settings.search.SearchSettingsRoute
 import de.mm20.launcher2.ui.settings.search.SearchSettingsScreen
 import de.mm20.launcher2.ui.settings.searchactions.SearchActionsSettingsRoute
@@ -288,6 +290,9 @@ class SettingsActivity : BaseActivity() {
             }
             entry<PluginsSettingsRoute> {
                 PluginsSettingsScreen()
+            }
+            entry<PrivacySettingsRoute> {
+                PrivacySettingsScreen()
             }
             entry<PluginSettingsRoute> {
                 PluginSettingsScreen(it.pluginId)
