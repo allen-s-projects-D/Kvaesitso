@@ -1,5 +1,6 @@
 package de.mm20.launcher2.search
 
+import de.mm20.launcher2.profiles.ProfileManager
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
 
@@ -18,7 +19,7 @@ val searchModule = module {
             get(named<Website>()),
             get(),
             get(),
-            get(),
+            get<ProfileManager>().profiles,
         )
     }
 }

@@ -7,7 +7,7 @@
           <a href="/docs/user-guide">User Guide</a>
           <a href="/docs/developer-guide">Developer Guide</a>
           <a href="/docs/contributor-guide">Contributor Guide</a>
-          <a href="/reference/index.html" target="_blank">SDK Reference</a>
+          <a href="/reference/index.html" target="_blank" rel="noreferrer">SDK Reference</a>
         </div>
         <div class="column">
           <h4>Legal</h4>
@@ -16,15 +16,13 @@
         </div>
         <div class="column">
           <h4>Links</h4>
-          <a href="https://github.com/MM2-0/Kvaesitso" target="_blank"
-            >Github</a
-          >
-          <a href="https://t.me/Kvaesitso" target="_blank">Telegram</a>
+          <a href="https://github.com/allen-s-projects-D/Kvaesitso" target="_blank" rel="noreferrer">GitHub</a>
+          <a href="https://github.com/allen-s-projects-D/Kvaesitso/issues" target="_blank" rel="noreferrer">Issue tracker</a>
         </div>
       </div>
       <p class="copyright">
-        Copyright © 2026 MM2-0 and the Kvaesitso contributors. Built with
-        VitePress.
+        miLauncher is a community-maintained fork of Kvaesitso. Copyright notices and upstream
+        license terms are retained. Built with VitePress.
       </p>
     </div>
   </footer>

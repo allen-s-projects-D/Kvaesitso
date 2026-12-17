@@ -10,6 +10,10 @@ export const DeveloperGuideSidebar: DefaultTheme.SidebarItem[] = [
     link: '/docs/developer-guide/setup',
   },
   {
+    text: 'Release & supply chain',
+    link: '/docs/developer-guide/release',
+  },
+  {
     text: 'External APIs',
     link: '/docs/developer-guide/external-apis/',
     items: [
@@ -59,6 +63,18 @@ export const DeveloperGuideSidebar: DefaultTheme.SidebarItem[] = [
       {
         text: 'Get Started',
         link: '/docs/developer-guide/plugins/get-started',
+      },
+      {
+        text: 'Sample Plugins',
+        link: '/docs/developer-guide/plugins/samples',
+      },
+      {
+        text: 'Compatibility',
+        link: '/docs/developer-guide/plugins/compatibility',
+      },
+      {
+        text: 'Testing',
+        link: '/docs/developer-guide/plugins/testing',
       },
       {
         text: 'Plugin Types',

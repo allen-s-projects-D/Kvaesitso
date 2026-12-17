@@ -14,6 +14,7 @@ dependencyResolutionManagement {
 }
 
 include(":app:app")
+include(":benchmark")
 include(":app:ui")
 
 include(":core:base")
@@ -64,6 +65,8 @@ include(":services:widgets")
 include(":services:favorites")
 
 include(":plugins:sdk")
+include(":samples:weather-provider")
+include(":samples:contact-search-provider")
 include(":data:locations")
 include(":services:plugins")
 include(":core:devicepose")

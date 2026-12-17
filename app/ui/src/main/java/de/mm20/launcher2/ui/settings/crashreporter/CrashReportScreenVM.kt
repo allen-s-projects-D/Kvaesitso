@@ -33,7 +33,7 @@ class CrashReportScreenVM : ViewModel() {
         val url = Uri.Builder()
             .scheme("https")
             .authority("github.com")
-            .path("MM2-0/Kvaesitso/issues/new")
+            .path("allen-s-projects-D/Kvaesitso/issues/new")
             .appendQueryParameter("template", "99-crash-report.yml")
             .appendQueryParameter("title", title)
             .appendQueryParameter("stacktrace", stacktrace)
@@ -81,6 +81,7 @@ class CrashReportScreenVM : ViewModel() {
             CrashReporter.getDeviceInformation(context).toFormattedString()
         )
         intent.putExtra(Intent.EXTRA_STREAM, uri)
+        intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         context.startActivity(Intent.createChooser(intent, "Share via"))
     }
 

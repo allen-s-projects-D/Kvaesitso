@@ -11,11 +11,13 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavKey
 import de.mm20.launcher2.ktx.isAtLeastApiLevel
 import de.mm20.launcher2.preferences.ColorScheme
+import de.mm20.launcher2.preferences.WallpaperColorSource
 import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.preferences.ListPreference
 import de.mm20.launcher2.ui.component.preferences.Preference
 import de.mm20.launcher2.ui.component.preferences.PreferenceCategory
 import de.mm20.launcher2.ui.component.preferences.PreferenceScreen
+import de.mm20.launcher2.ui.component.preferences.SwitchPreference
 import de.mm20.launcher2.ui.locals.LocalBackStack
 import de.mm20.launcher2.ui.locals.LocalBackStack
 import de.mm20.launcher2.ui.settings.colorscheme.ColorSchemesSettingsRoute
@@ -36,6 +38,8 @@ fun AppearanceSettingsScreen() {
     val shapeThemeName by viewModel.shapeThemeName.collectAsStateWithLifecycle(null)
     val transparencyThemeName by viewModel.transparencyThemeName.collectAsStateWithLifecycle(null)
     val compatModeColors by viewModel.compatModeColors.collectAsState()
+    val wallpaperColorSource by viewModel.wallpaperColorSource.collectAsStateWithLifecycle()
+    val highContrastColors by viewModel.highContrastColors.collectAsStateWithLifecycle(false)
 
     val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) {
         if (it == null) {
@@ -119,9 +123,9 @@ fun AppearanceSettingsScreen() {
             }
         }
 
-        if (isAtLeastApiLevel(31)) {
-            item {
-                PreferenceCategory(stringResource(R.string.preference_category_advanced)) {
+        item {
+            PreferenceCategory(stringResource(R.string.preference_category_advanced)) {
+                if (isAtLeastApiLevel(31)) {
                     ListPreference(
                         title = stringResource(R.string.preference_mdy_color_source),
                         items = listOf(
@@ -134,6 +138,27 @@ fun AppearanceSettingsScreen() {
                         }
                     )
                 }
+                if (compatModeColors || !isAtLeastApiLevel(31)) {
+                    ListPreference(
+                        title = stringResource(R.string.preference_wallpaper_color_seed),
+                        items = listOf(
+                            stringResource(R.string.preference_wallpaper_color_primary) to WallpaperColorSource.Primary,
+                            stringResource(R.string.preference_wallpaper_color_secondary) to WallpaperColorSource.Secondary,
+                            stringResource(R.string.preference_wallpaper_color_tertiary) to WallpaperColorSource.Tertiary,
+                            stringResource(R.string.preference_wallpaper_color_most_vibrant) to WallpaperColorSource.MostVibrant,
+                        ),
+                        value = wallpaperColorSource,
+                        onValueChanged = { source ->
+                            if (source != null) viewModel.setWallpaperColorSource(source)
+                        }
+                    )
+                }
+                SwitchPreference(
+                    title = stringResource(R.string.preference_high_contrast_colors),
+                    summary = stringResource(R.string.preference_high_contrast_colors_summary),
+                    value = highContrastColors,
+                    onValueChanged = viewModel::setHighContrastColors,
+                )
             }
         }
     }

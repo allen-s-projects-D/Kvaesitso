@@ -94,5 +94,20 @@ class GestureSettings internal constructor(
         }
     }
 
+    /** Applies a complete preset atomically so observers never see a partially-applied mapping. */
+    fun setAll(settings: GestureSettingsData) {
+        dataStore.update {
+            it.copy(
+                gesturesSwipeDown = settings.swipeDown,
+                gesturesSwipeLeft = settings.swipeLeft,
+                gesturesSwipeRight = settings.swipeRight,
+                gesturesSwipeUp = settings.swipeUp,
+                gesturesDoubleTap = settings.doubleTap,
+                gesturesLongPress = settings.longPress,
+                gesturesHomeButton = settings.homeButton,
+            )
+        }
+    }
+
 
 }

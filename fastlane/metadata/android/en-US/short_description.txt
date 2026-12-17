@@ -1,1 +1,1 @@
-A search-focused, free and open source launcher for Android
+A search-focused, customizable launcher for Android

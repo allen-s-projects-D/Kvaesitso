@@ -4,6 +4,7 @@ import de.mm20.launcher2.preferences.ColorScheme
 import de.mm20.launcher2.preferences.GestureAction
 import de.mm20.launcher2.preferences.IconShape
 import de.mm20.launcher2.preferences.LauncherDataStore
+import de.mm20.launcher2.preferences.WallpaperColorSource
 import de.mm20.launcher2.preferences.ScreenOrientation
 import de.mm20.launcher2.preferences.SearchBarColors
 import de.mm20.launcher2.preferences.SearchBarStyle
@@ -150,6 +151,28 @@ class UiSettings internal constructor(
     fun setCompatModeColors(enabled: Boolean) {
         launcherDataStore.update {
             it.copy(uiCompatModeColors = enabled)
+        }
+    }
+
+    val wallpaperColorSource
+        get() = launcherDataStore.data.map {
+            it.wallpaperColorSource
+        }.distinctUntilChanged()
+
+    val highContrastColors
+        get() = launcherDataStore.data.map {
+            it.uiHighContrastColors
+        }.distinctUntilChanged()
+
+    fun setHighContrastColors(enabled: Boolean) {
+        launcherDataStore.update {
+            it.copy(uiHighContrastColors = enabled)
+        }
+    }
+
+    fun setWallpaperColorSource(source: WallpaperColorSource) {
+        launcherDataStore.update {
+            it.copy(wallpaperColorSource = source)
         }
     }
 

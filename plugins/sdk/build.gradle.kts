@@ -63,6 +63,8 @@ dependencies {
     implementation(libs.androidx.datastore)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.bundles.kotlin)
+
+    testImplementation(libs.bundles.tests)
 }
 
 

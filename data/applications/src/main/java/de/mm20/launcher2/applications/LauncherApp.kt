@@ -59,6 +59,7 @@ internal data class LauncherApp(
      * Second string is the normalized label
      */
     internal var cachedNormalizerResult: Pair<String, String>? = null
+    internal var cachedComponentNormalizerResult: Pair<String, List<String>>? = null
 
 
     constructor(

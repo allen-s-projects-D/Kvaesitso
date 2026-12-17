@@ -1,144 +1,57 @@
-# Privacy Policy
+# miLauncher Privacy Policy
 
-This policy explains what data we collect, how we use it, and the measures we take to protect it.
+*Last updated: December 16, 2026*
 
-## 1. Data Collection
+miLauncher is a community-maintained rebrand and continuation of the Kvaesitso open-source Android launcher. This policy describes the data handled by the launcher and the choices available to you.
 
-Kvaesitso collects and processes data to deliver essential features and improve your experience.
-Unless otherwise specified, all data is stored locally on your device and is inaccessible to other
-apps or users.
+## Data processed on your device
 
-#### **Data Collected by Kvaesitso**
+Depending on the features you enable and the Android permissions you grant, miLauncher may read or create:
 
-- **Installed apps:** Names of apps installed on your device.
-- **App usage:** Frequency of app launches.
-- **Location:** Your current location for weather forecasts (only if you enable automatic location
-  and grant location permissions).
-- **Searchable data:**
-    - **Apps and shortcuts**: Data for indexing installed apps and shortcuts.
-    - **Calendar events**: Title, time, location, attendees, and description.
-    - **Contacts**: Name, phone numbers, email addresses, and photos.
-    - **Local files:** File names, paths, sizes, types, metadata (e.g., EXIF, ID3 tags), and
-      thumbnails.
-    - **Cloud files:** Metadata for supported cloud services (e.g., file name, size, owner).
-- **Media playback metadata:** Details about currently playing media.
-- **Crash and error reports:** Debugging information to identify and resolve issues.
-- **Connected accounts:** Credentials for authorized third-party integrations (e.g., Nextcloud,
-  Owncloud).
+- Installed-app names, package identifiers, shortcuts, and app-launch frequency.
+- Contact names, phone numbers, email addresses, and contact photos when contact search is enabled.
+- Calendar event titles, times, locations, attendees, and descriptions when calendar search is enabled.
+- Local file names, paths, sizes, types, metadata, and thumbnails when file search is enabled.
+- Location information when you enable automatic weather location or a location-aware feature.
+- Media playback metadata when a supported media integration is active.
+- Widget contents, launcher preferences, tags, and other customization data.
+- Local crash and exception reports.
 
-## 2. How We Use Your Data
+The data above is processed locally for launcher features. Disabling a feature or revoking its Android permission prevents the corresponding access, subject to Android's permission and service behavior. You can review permissions from **Settings → Privacy & data → Android permissions**.
 
-- **Local Data Use:** All data is processed locally to enable features such as search, app usage
-  tracking, and weather updates.
-- **Crash Reporting:** Crash data is used to debug and improve the app. Reports are stored locally
-  and shared only if you choose to do so.
-- **Search Functionality:** Search results are generated locally. For third-party services, search
-  queries may be sent to their servers (e.g., weather providers, Wikipedia).
+## Network requests and external providers
 
-## 3. Data Protection
+The launcher itself does not upload crash reports automatically. Network requests occur when you enable or use features that depend on external providers. Examples include online website or Wikipedia searches, weather and location providers, currency services, cloud-storage integrations, and plugins.
 
-We take measures to ensure your data is secure:
+A provider may receive the query, location, account or file request required to return its result. The provider's own privacy policy and retention practices apply. Third-party plugins are independently developed and may process data according to their own policies. Review enabled providers in **Settings → Privacy & data → Search and online results**, **Connected services**, and **Plugins and data access**.
 
-- **Local Storage:** All data is stored on your device in a secure, app-specific directory that
-  cannot be accessed by other apps.
-- **Your Control:** You can delete all app data at any time by uninstalling the app or clearing its
-  storage.
+miLauncher disables cleartext HTTP traffic for the app. Network services must use encrypted HTTPS connections; user-configured services available only over plain HTTP may not connect.
 
-## 4. Built-In Integrations
+## Crash and diagnostic reports
 
-Kvaesitso includes built-in integrations that may connect to external services. These are optional
-and can be enabled or disabled in the app settings.
+Crash and exception reports are stored locally in the app's private storage. They are not transmitted automatically. You can inspect and share a report from the Debug settings. Sharing opens Android's system chooser or a GitHub issue draft; information is sent only after you choose a destination and confirm the share or submit action. Review report contents before sharing because stack traces and device details can include identifying or sensitive information.
 
-### Weather Providers
+## Backups and data retention
 
-Kvaesitso integrates with several weather providers:
+Android Auto Backup retains launcher configuration and selected preferences, but miLauncher excludes its local search database from automatic cloud backup and device transfer. The Nextcloud and ownCloud credential preference files are also excluded.
 
-- **OpenWeatherMap, MET Norway, HERE, Bright Sky (Deutscher Wetterdienst):** Location data (current
-  or manually set) is transmitted periodically to these services to provide accurate weather
-  forecasts.
-- Each provider’s privacy policy applies.
+The built-in backup/restore feature is user-initiated. A backup file may contain more launcher data than Android Auto Backup, including local widget, search, and customization data. Store exported backups somewhere private and share them only with trusted recipients.
 
-### Wikipedia
+Clearing app storage or uninstalling miLauncher removes its local application data. Android account data and external provider accounts may be managed separately by Android or the provider.
 
-When enabled, search queries are sent to Wikipedia servers to display search results. Wikipedia’s
-privacy policy applies.
+## Plugins
 
-## 5. Plugins
+Plugins extend the launcher through explicit provider types. Depending on the provider, a plugin can receive search queries, location requests, or data needed to provide contacts, calendar, files, places, or weather results. Enable only plugins you trust, inspect their metadata and publisher, and consult third-party privacy information where available.
 
-Kvaesitso supports plugins that extend the app's functionality. These plugins can be first-party (
-developed by Kvaesitso developers) or third-party (developed by external developers). Plugins are
-optional and can be enabled or disabled in the app settings.
+## Your controls
 
-### Data Shared with Plugins
+You can:
 
-When you enable a plugin, the following data may be shared with it, depending on the plugin’s
-functionality:
+- Revoke permissions in Android's app settings.
+- Disable local search categories and online providers in Search settings.
+- Disconnect external integrations and disable or remove plugins.
+- Review crash reports and choose whether to share them.
+- Create a manual backup and decide where it is stored.
+- Clear miLauncher storage or uninstall the app to remove its local data.
 
-- **Search Queries:** The search queries you enter into the app’s search bar may be shared with
-  plugins
-  to generate results.
-- **Location Data:** If a plugin requires location information (such as a weather or places search
-  plugin), your current location may be shared with that plugin (only if you have granted location
-  permissions).
-
-### Data Stored by Kvaesitso
-
-Kvaesitso may store copies of the data it receives from plugins locally in its own local storage
-directory. This data is used to enhance performance and provide offline access.
-
-### Plugin Policies
-
-For more detailed information on how data is handled by specific first-party plugins, please refer
-to **Appendix A: Plugin Policies**.
-
-For third-party plugins, please consult the respective plugin's privacy policy for additional
-details on data usage and protection.
-
-## 6. Crash Reports
-
-Crash reports are stored locally and never shared automatically. They include:
-
-- Technical details about the crash.
-- Device information (e.g., model, operating system).
-
-You can share crash reports manually (e.g., via GitHub). Note that shared reports may become public
-and subject to the **GitHub Privacy Policy**.
-
-## 7. Your Rights and Control
-
-- **Data Access:** All data resides on your device, ensuring you retain full control.
-- **Data Deletion:** Uninstalling the app or clearing its data removes all stored information.
-- **Opt-Out:** Optional integrations and plugins can be enabled or disabled at any time.
-
-## Appendix A: Plugin Policies
-
-### Google Apps Plugin
-
-The Google Plugin enables integrations with Google Drive, Calendar, and Tasks.
-
-#### Data Accessed by the Plugin
-
-- **General Google Account Information:** Account name, email address.
-- **Google Drive:** File metadata (e.g., names, types, sizes, owners).
-- **Google Calendar:** Event details (e.g., title, time, location, attendees, description).
-- **Google Tasks:** Task lists, due dates, and notes.
-
-#### How the Data is Used
-
-The data accessed by the plugin is used to provide search results from your Google Drive, Calendar,
-and Tasks within the Kvaesitso app. This allows you to quickly search for and access your files,
-events, and tasks directly from the app. Kvaesitso may store copies of this data locally, in
-accordance with its own privacy policy. The plugin may also cache data locally for performance
-reasons.
-
-#### How the Data is Protected
-
-All data and credentials are stored securely on your device and in an isolated storage directory
-inaccessible to other apps or users. HTTPS is used to encrypt data transmitted between the app and
-Google services. You can always delete local data by clearing the plugin’s data or uninstalling
-the plugin.
-
-#### Data Shared with Third Parties
-
-Search queries may be sent to Google servers if online results are enabled. Google’s Privacy Policy
-applies.
+For source code and questions about this policy, see the [miLauncher repository](https://github.com/allen-s-projects-D/Kvaesitso).

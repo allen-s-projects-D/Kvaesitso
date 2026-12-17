@@ -16,6 +16,15 @@ class SearchUiSettings internal constructor(
         }
     }
 
+    val instantOpenApps
+        get() = launcherDataStore.data.map { it.searchInstantOpenApps }.distinctUntilChanged()
+
+    fun setInstantOpenApps(enabled: Boolean) {
+        launcherDataStore.update {
+            it.copy(searchInstantOpenApps = enabled)
+        }
+    }
+
     val hiddenItemsButton
         get() = launcherDataStore.data.map { it.hiddenItemsShowButton }.distinctUntilChanged()
 

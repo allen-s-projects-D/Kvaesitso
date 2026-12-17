@@ -18,6 +18,7 @@ import de.mm20.launcher2.ui.settings.icons.IconsSettingsRoute
 import de.mm20.launcher2.ui.settings.integrations.IntegrationsSettingsRoute
 import de.mm20.launcher2.ui.settings.locale.LocaleSettingsRoute
 import de.mm20.launcher2.ui.settings.plugins.PluginsSettingsRoute
+import de.mm20.launcher2.ui.settings.privacy.PrivacySettingsRoute
 import de.mm20.launcher2.ui.settings.search.SearchSettingsRoute
 import kotlinx.serialization.Serializable
 
@@ -86,6 +87,14 @@ fun MainSettingsScreen() {
                     summary = stringResource(id = R.string.preference_screen_plugins_summary),
                     onClick = {
                         backStack.add(PluginsSettingsRoute)
+                    }
+                )
+                Preference(
+                    icon = R.drawable.lock_24px,
+                    title = stringResource(R.string.privacy_settings_title),
+                    summary = stringResource(R.string.privacy_settings_summary),
+                    onClick = {
+                        backStack.add(PrivacySettingsRoute)
                     }
                 )
                 Preference(

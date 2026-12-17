@@ -1,0 +1,147 @@
+name: Android build and lint
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-build-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build distribution variants
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle and cache dependencies
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Make Gradle wrapper executable
+        run: chmod +x gradlew
+
+      - name: Assemble debug and release APKs
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in 1 2; do
+            log_file="${RUNNER_TEMP}/gradle-assemble-${attempt}.log"
+            gradle_args=()
+            if [[ "$attempt" -eq 2 ]]; then
+              gradle_args+=(--refresh-dependencies)
+            fi
+
+            set +e
+            ./gradlew --no-daemon --stacktrace --console=plain "${gradle_args[@]}" \
+              assembleDefaultDebug assembleFdroidDebug \
+              assembleDefaultRelease assembleFdroidRelease \
+              :benchmark:assembleBenchmarkBenchmark \
+              :samples:weather-provider:assembleDebug \
+              :samples:contact-search-provider:assembleDebug 2>&1 | tee "$log_file"
+            gradle_status=${PIPESTATUS[0]}
+            set -e
+
+            if [[ "$gradle_status" -eq 0 ]]; then
+              exit 0
+            fi
+
+            # The Kotlin serialization plugin marker is sometimes temporarily
+            # unavailable from the plugin repositories. Retry that resolution only;
+            # do not hide compilation, test, or other build failures.
+            if ! grep -Fq "org.jetbrains.kotlin.plugin.serialization.gradle.plugin:2.5.0" "$log_file" \
+              && ! grep -Fq "Plugin [id: 'org.jetbrains.kotlin.plugin.serialization', version: '2.5.0'" "$log_file"; then
+              exit "$gradle_status"
+            fi
+
+            if [[ "$attempt" -eq 1 ]]; then
+              echo "::warning::Kotlin serialization plugin resolution failed; retrying once with refreshed dependency metadata."
+              sleep 15
+            fi
+          done
+          exit 1
+
+      - name: Upload APK build outputs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-apk-builds
+          path: |
+            app/app/build/outputs/apk/**/*.apk
+            samples/**/build/outputs/apk/**/*.apk
+          if-no-files-found: warn
+          retention-days: 14
+
+  lint:
+    name: Android lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle and cache dependencies
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Make Gradle wrapper executable
+        run: chmod +x gradlew
+
+      - name: Run launcher module lint
+        # Lint every app variant and the UI library. The repository-wide lint task currently
+        # fails on thousands of pre-existing translated-resource issues in core:i18n, unrelated
+        # to the launcher code under review.
+        run: >
+          ./gradlew --no-daemon --stacktrace
+          :app:app:lint :app:ui:lint
+
+      - name: Upload lint reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-lint-reports
+          path: "**/build/reports/lint-results-*.html"
+          if-no-files-found: warn
+          retention-days: 14
+
+  plugin-docs:
+    name: Plugin documentation
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: docs/package-lock.json
+
+      - name: Install documentation dependencies
+        run: npm ci
+        working-directory: docs
+
+      - name: Build VitePress documentation
+        run: npm run docs:build
+        working-directory: docs

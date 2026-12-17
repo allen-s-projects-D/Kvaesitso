@@ -1,0 +1,86 @@
+name: Reproducible release build
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: reproducible-build-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compare-release-apks:
+    name: Compare two clean unsigned release builds
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      TZ: UTC
+      LC_ALL: C.UTF-8
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6.4.1
+
+      - name: Make Gradle wrapper executable
+        run: chmod +x gradlew
+
+      - name: Set source timestamp for deterministic tools
+        shell: bash
+        run: echo "SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)" >> "$GITHUB_ENV"
+
+      - name: Build release APK twice from clean state
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./gradlew --no-daemon --no-build-cache clean :app:app:assembleDefaultRelease
+          first_apk="$(find app/app/build/outputs/apk/default/release -maxdepth 1 -type f -name '*.apk' -print -quit)"
+          test -n "$first_apk"
+          cp "$first_apk" "$RUNNER_TEMP/miLauncher-first.apk"
+          sha256sum "$RUNNER_TEMP/miLauncher-first.apk" > "$RUNNER_TEMP/first.sha256"
+
+          ./gradlew --no-daemon --no-build-cache clean :app:app:assembleDefaultRelease
+          second_apk="$(find app/app/build/outputs/apk/default/release -maxdepth 1 -type f -name '*.apk' -print -quit)"
+          test -n "$second_apk"
+          cp "$second_apk" "$RUNNER_TEMP/miLauncher-second.apk"
+          sha256sum "$RUNNER_TEMP/miLauncher-second.apk" > "$RUNNER_TEMP/second.sha256"
+
+          {
+            echo "commit=$GITHUB_SHA"
+            echo "source_date_epoch=$SOURCE_DATE_EPOCH"
+            echo "timezone=$TZ"
+            echo "locale=$LC_ALL"
+            echo
+            echo "First build:"
+            cat "$RUNNER_TEMP/first.sha256"
+            echo "Second build:"
+            cat "$RUNNER_TEMP/second.sha256"
+          } | tee reproducibility-report.txt
+
+          if ! cmp --silent "$RUNNER_TEMP/miLauncher-first.apk" "$RUNNER_TEMP/miLauncher-second.apk"; then
+            echo "::error::Two clean release builds produced different APK bytes."
+            exit 1
+          fi
+          echo "result=identical" | tee -a reproducibility-report.txt
+
+      - name: Upload reproducibility report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: miLauncher-reproducibility-report
+          path: reproducibility-report.txt
+          if-no-files-found: warn
+          retention-days: 30

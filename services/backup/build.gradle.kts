@@ -48,4 +48,6 @@ dependencies {
 
     implementation(project(":core:base"))
     implementation(project(":core:ktx"))
+
+    testImplementation(libs.bundles.tests)
 }

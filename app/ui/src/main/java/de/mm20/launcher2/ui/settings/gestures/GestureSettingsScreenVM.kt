@@ -23,6 +23,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 
@@ -85,6 +86,14 @@ internal class GestureSettingsScreenVM : ViewModel(), KoinComponent {
     fun setHomeButton(action: GestureAction, searchable: SavableSearchable?) {
         saveShortcut(searchable)
         gestureSettings.setHomeButton(action)
+    }
+
+    fun applyPreset(preset: GesturePreset) {
+        viewModelScope.launch {
+            val widgetsOnHomeScreen = uiSettings.homeScreenWidgets.first()
+            val widgetTarget = presetWidgetTarget(widgetsOnHomeScreen)
+            gestureSettings.setAll(createGesturePreset(preset, widgetTarget))
+        }
     }
 
     private fun saveShortcut(searchable: SavableSearchable?) {
