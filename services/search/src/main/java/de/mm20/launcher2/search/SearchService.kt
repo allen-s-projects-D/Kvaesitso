@@ -31,6 +31,7 @@ interface SearchService {
         query: String,
         filters: SearchFilters,
         initialResults: SearchResults? = null,
+        includeSearchActions: Boolean = true,
     ): Flow<SearchResults>
 
     fun getAllApps(): Flow<AllAppsResults>
@@ -56,6 +57,7 @@ internal class SearchServiceImpl(
         query: String,
         filters: SearchFilters,
         initialResults: SearchResults?,
+        includeSearchActions: Boolean,
     ): Flow<SearchResults> = flow {
         supervisorScope {
             val results = MutableStateFlow(
@@ -71,6 +73,7 @@ internal class SearchServiceImpl(
                         websites = if (filters.websites) it.websites else null,
                         wikipedia = if (filters.articles) it.wikipedia else null,
                         locations = if (filters.places) it.locations else null,
+                        searchActions = if (includeSearchActions) it.searchActions else null,
                     )
                 }
                     ?: SearchResults())
@@ -98,7 +101,7 @@ internal class SearchServiceImpl(
                             is Website -> if (filters.websites) websites.add(it)
                             is Article -> if (filters.articles) wikipedia.add(it)
                             is Location -> if (filters.places) locations.add(it)
-                            is SearchAction -> searchActions.add(it)
+                            is SearchAction -> if (includeSearchActions) searchActions.add(it)
                         }
                     }
                     SearchResults(
@@ -115,13 +118,15 @@ internal class SearchServiceImpl(
                     )
                 }.shareIn(this, SharingStarted.WhileSubscribed(), 1)
 
-            launch {
-                searchActionService.search(query)
-                    .collectLatest { r ->
-                        results.update {
-                            it.copy(searchActions = r)
+            if (includeSearchActions) {
+                launch {
+                    searchActionService.search(query)
+                        .collectLatest { r ->
+                            results.update {
+                                it.copy(searchActions = r)
+                            }
                         }
-                    }
+                }
             }
             if (filters.apps) {
                 launch {
@@ -347,5 +352,6 @@ fun SearchResults.toList(): List<Searchable> {
         websites,
         wikipedia,
         searchActions,
+        locations,
     ).flatten()
 }

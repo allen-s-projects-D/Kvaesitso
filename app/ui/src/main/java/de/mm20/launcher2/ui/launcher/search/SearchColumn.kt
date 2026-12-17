@@ -25,6 +25,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.delay
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -112,9 +113,9 @@ fun SearchColumn(
     val instantOpenCandidate by viewModel.instantOpenCandidate
 
     LaunchedEffect(instantOpenCandidate?.query, instantOpenCandidate?.application?.key) {
-        if (instantOpenCandidate != null) {
-            viewModel.launchInstantOpenCandidate(context)
-        }
+        val candidate = instantOpenCandidate ?: return@LaunchedEffect
+        delay(INSTANT_OPEN_CONFIRMATION_DELAY_MILLIS)
+        viewModel.launchInstantOpenCandidate(context, candidate)
     }
 
     val missingCalendarPermission by viewModel.missingCalendarPermission.collectAsState(false)

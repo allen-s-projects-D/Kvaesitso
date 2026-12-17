@@ -1,0 +1,86 @@
+package de.mm20.launcher2.ui.launcher.search
+
+import de.mm20.launcher2.search.ResultScore
+import de.mm20.launcher2.search.Searchable
+import org.junit.Assert
+import org.junit.Test
+
+class GlobalSearchRankingTest {
+
+    private data class StubResult(
+        override val score: ResultScore,
+    ) : Searchable
+
+    @Test
+    fun selectsTheBestResultAcrossDifferentCategories() {
+        val app = StubResult(ResultScore(0.92f))
+        val contact = StubResult(ResultScore(0.88f))
+
+        val selected = selectGlobalBestMatch(
+            query = "alex",
+            candidates = listOf(
+                GlobalSearchRankingCandidate(app, "app:calendar", "Calendar"),
+                GlobalSearchRankingCandidate(contact, "contact:alex", "Alex Morgan"),
+            ),
+            usageWeights = mapOf("app:calendar" to 0.0, "contact:alex" to 0.2),
+        )
+
+        Assert.assertSame(contact, selected)
+    }
+
+    @Test
+    fun relevanceAndUsageBothInfluenceGlobalRanking() {
+        val exact = StubResult(ResultScore(1f))
+        val frequentlyUsed = StubResult(ResultScore(0.72f))
+
+        val selected = selectGlobalBestMatch(
+            query = "settings",
+            candidates = listOf(
+                GlobalSearchRankingCandidate(exact, "exact", "Settings"),
+                GlobalSearchRankingCandidate(frequentlyUsed, "frequent", "Settings shortcut"),
+            ),
+            usageWeights = mapOf("exact" to 0.0, "frequent" to 1.0),
+        )
+
+        Assert.assertSame(frequentlyUsed, selected)
+    }
+
+    @Test
+    fun unspecifiedScoresAreComputedFromTheDisplayLabel() {
+        val exact = StubResult(ResultScore.Unspecified)
+        val unrelated = StubResult(ResultScore.Unspecified)
+
+        val selected = selectGlobalBestMatch(
+            query = "calendar",
+            candidates = listOf(
+                GlobalSearchRankingCandidate(exact, "calendar", "Calendar"),
+                GlobalSearchRankingCandidate(unrelated, "camera", "Camera"),
+            ),
+            usageWeights = emptyMap(),
+        )
+
+        Assert.assertSame(exact, selected)
+    }
+
+    @Test
+    fun tiesKeepTheExistingCategoryPriority() {
+        val first = StubResult(ResultScore(0.9f))
+        val second = StubResult(ResultScore(0.9f))
+
+        val selected = selectGlobalBestMatch(
+            query = "same",
+            candidates = listOf(
+                GlobalSearchRankingCandidate(first, "first", "Same"),
+                GlobalSearchRankingCandidate(second, "second", "Same"),
+            ),
+            usageWeights = emptyMap(),
+        )
+
+        Assert.assertSame(first, selected)
+    }
+
+    @Test
+    fun emptyCandidateListHasNoBestMatch() {
+        Assert.assertNull(selectGlobalBestMatch("anything", emptyList(), emptyMap()))
+    }
+}

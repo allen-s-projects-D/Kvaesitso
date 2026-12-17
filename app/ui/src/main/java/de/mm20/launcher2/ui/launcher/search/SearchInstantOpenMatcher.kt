@@ -25,3 +25,29 @@ internal fun <T, K> findUniqueInstantOpenMatch(
         .distinctBy(keyOf)
         .singleOrNull()
 }
+
+/**
+ * Re-checks a pending instant-open candidate against the latest result set. This prevents an
+ * early provider emission from launching an app when a second app with the same exact label
+ * arrives before the confirmation delay expires.
+ */
+internal fun <T, K> findStillUniqueInstantOpenMatch(
+    query: String,
+    expectedKey: K,
+    candidates: Iterable<T>,
+    keyOf: (T) -> K,
+    searchTermsOf: (T) -> Iterable<String?>,
+    isEligible: (T) -> Boolean,
+): T? {
+    val match = findUniqueInstantOpenMatch(
+        query = query,
+        candidates = candidates,
+        keyOf = keyOf,
+        searchTermsOf = searchTermsOf,
+    ) ?: return null
+
+    return match.takeIf { keyOf(it) == expectedKey && isEligible(it) }
+}
+
+/** Wait for a short pause so normal typing does not launch an intermediate exact match. */
+internal const val INSTANT_OPEN_CONFIRMATION_DELAY_MILLIS = 650L

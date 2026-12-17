@@ -182,6 +182,10 @@ internal class AppRepositoryImpl(
                                     }
                                 }
                             ),
+                            secondaryFields = listOf(
+                                stringNormalizer.normalize(app.componentName.packageName),
+                                stringNormalizer.normalize(app.componentName.flattenToString()),
+                            ),
                         )
                         if (score.score < 0.8f) return@mapNotNull null
                         app.copy(

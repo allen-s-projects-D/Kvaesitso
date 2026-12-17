@@ -64,4 +64,54 @@ class SearchInstantOpenMatcherTest {
         Assert.assertNull(match("", listOf(app)))
         Assert.assertNull(match("   ", listOf(app)))
     }
+
+    @Test
+    fun confirmationRejectsNewAmbiguousMatches() {
+        val first = App("calendar-personal", "Calendar", packageName = "com.example.calendar")
+        val second = App("calendar-work", "Calendar", packageName = "com.example.calendar.work")
+
+        val result = findStillUniqueInstantOpenMatch(
+            query = "Calendar",
+            expectedKey = first.key,
+            candidates = listOf(first, second),
+            keyOf = { it.key },
+            searchTermsOf = { listOf(it.label, it.override, it.packageName) },
+            isEligible = { true },
+        )
+
+        Assert.assertNull(result)
+    }
+
+    @Test
+    fun confirmationRejectsIneligibleApps() {
+        val app = App("clock", "Clock", packageName = "com.example.clock")
+
+        val result = findStillUniqueInstantOpenMatch(
+            query = "Clock",
+            expectedKey = app.key,
+            candidates = listOf(app),
+            keyOf = { it.key },
+            searchTermsOf = { listOf(it.label, it.override, it.packageName) },
+            isEligible = { false },
+        )
+
+        Assert.assertNull(result)
+    }
+
+    @Test
+    fun confirmationRejectsAResultThatNoLongerMatches() {
+        val renamed = App("clock", "Clock renamed", packageName = "com.example.clock")
+
+        val result = findStillUniqueInstantOpenMatch(
+            query = "Clock",
+            expectedKey = "clock",
+            candidates = listOf(renamed),
+            keyOf = { it.key },
+            searchTermsOf = { listOf(it.label, it.override, it.packageName) },
+            isEligible = { true },
+        )
+
+        Assert.assertNull(result)
+    }
+
 }
