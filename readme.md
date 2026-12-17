@@ -1,6 +1,6 @@
 # miLauncher
 
-<img src="https://raw.githubusercontent.com/allen-s-projects-D/Kvaesitso/main/docs/public/miLauncher-mark.svg" width="128" alt="miLauncher">
+<img src="https://raw.githubusercontent.com/allen-s-projects-D/miLauncher/main/docs/public/miLauncher-mark.svg" width="128" alt="miLauncher">
 
 miLauncher is a search-focused, free and open-source launcher for Android. It is a community-maintained rebrand and continuation of the Kvaesitso codebase.
 
@@ -8,7 +8,7 @@ miLauncher is a search-focused, free and open-source launcher for Android. It is
 
 miLauncher supports Android 8.0 (API 26) and newer.
 
-Prebuilt builds are published through the [GitHub Releases](https://github.com/allen-s-projects-D/Kvaesitso/releases) page when a release is available. Development builds can be produced from this repository by following the build instructions in the developer guide.
+Prebuilt builds are published through the [GitHub Releases](https://github.com/allen-s-projects-D/miLauncher/releases) page when a release is available. Development builds can be produced from this repository by following the build instructions in the developer guide.
 
 Release APKs are signed with the project's release key. Verify the published checksum and signing certificate before installing an APK from an unfamiliar source.
 
@@ -20,7 +20,7 @@ See the [Privacy Policy](docs/privacy-policy.md) and the in-app **Settings → P
 
 ## Report issues and contribute
 
-Report bugs and feature requests in the [repository issue tracker](https://github.com/allen-s-projects-D/Kvaesitso/issues). Before reporting, search for an existing issue and include reproduction steps, relevant logs, Android version, and device information. Remove private information from logs before sharing them.
+Report bugs and feature requests in the [repository issue tracker](https://github.com/allen-s-projects-D/miLauncher/issues). Before reporting, search for an existing issue and include reproduction steps, relevant logs, Android version, and device information. Remove private information from logs before sharing them.
 
 Contributions are welcome. See [contributing.md](contributing.md) and the [developer guide](docs/docs/developer-guide/).
 
