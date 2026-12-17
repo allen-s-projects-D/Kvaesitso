@@ -2,13 +2,13 @@
 
 ## Before you start
 
-Kvaesitso plugins are Android applications that expose one or more typed ContentProviders. The
+miLauncher plugins are Android applications that expose one or more typed ContentProviders. The
 plugin SDK wraps the low-level cursor and Bundle protocol and supplies a per-caller permission
 flow. You need an Android development environment and a package ID that you control.
 
 Complete examples are included in `samples/weather-provider` and
 `samples/contact-search-provider`. For a new independent project, copy the standalone
-[plugin template](https://github.com/allen-s-projects-D/Kvaesitso/tree/main/plugins/template).
+[plugin template](https://github.com/allen-s-projects-D/miLauncher/tree/main/plugins/template).
 
 ## Add the SDK dependency
 
@@ -76,7 +76,7 @@ without equivalent caller checks. See
 
 ## Build, install, and enable
 
-Build and install your Android app as usual. Open Kvaesitso's plugin settings, grant the access
+Build and install your Android app as usual. Open miLauncher's plugin settings, grant the access
 request, enable the provider, and select it in the relevant feature settings. Then exercise a
 representative query.
 

@@ -38,12 +38,12 @@ For each provider, cover:
 Use deterministic fake repositories and HTTP responses. Do not make tests depend on a live API,
 real accounts, or private user data.
 
-## 3. Install against Kvaesitso
+## 3. Install against miLauncher
 
-Build a debug APK and install it on the same Android user/profile as a compatible Kvaesitso build:
+Build a debug APK and install it on the same Android user/profile as a compatible miLauncher build:
 
 1. Install the plugin app.
-2. Open Kvaesitso plugin settings and confirm that the provider is discovered.
+2. Open miLauncher plugin settings and confirm that the provider is discovered.
 3. Grant access and enable the provider.
 4. Exercise a representative query and open several results.
 5. Restart both apps and confirm saved results still restore.
