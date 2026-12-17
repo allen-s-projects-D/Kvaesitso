@@ -45,7 +45,7 @@ jobs:
         working-directory: .
       - run: mv build/dokka/html docs/public/reference
         working-directory: .
-      - name: Use Node.js ${{ matrix.node-version }}
+      - name: Use Node.js 22
         uses: actions/setup-node@v4
         with:
           node-version: "22"
