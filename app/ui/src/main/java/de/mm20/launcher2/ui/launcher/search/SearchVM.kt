@@ -33,6 +33,7 @@ import de.mm20.launcher2.search.SavableSearchable
 import de.mm20.launcher2.search.SearchFilters
 import de.mm20.launcher2.search.SearchQueryParser
 import de.mm20.launcher2.search.SearchQueryScope
+import de.mm20.launcher2.search.scopedTo
 import de.mm20.launcher2.search.SearchResults
 import de.mm20.launcher2.search.SearchService
 import de.mm20.launcher2.search.Searchable
