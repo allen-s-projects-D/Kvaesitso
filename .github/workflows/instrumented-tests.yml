@@ -35,24 +35,96 @@ jobs:
       - name: Make Gradle wrapper executable
         run: chmod +x gradlew
 
-      - name: Run instrumentation tests on Android 15
-        # Pin the upstream fix for the race between sys.boot_completed and input-service registration (PR #495).
-        uses: soloturn/android-emulator-runner@ab495a9b42f2af30f5222bd978136f9b0a85b68a
+      - name: Install Android 15 emulator
         env:
-          # Hosted Linux runners do not expose KVM. Newer emulator builds require this
-          # explicit opt-in before they will use software CPU emulation.
           ANDROID_I_WANT_MY_TCG: "yes"
-        with:
-          api-level: 35
-          target: google_apis
-          arch: x86_64
-          profile: pixel_2
-          disable-animations: true
-          # Match the software-emulated configuration that passed on hosted Linux runners.
-          disable-linux-hw-accel: true
-          emulator-boot-timeout: 900
-          script: ./gradlew --no-daemon --stacktrace :app:app:connectedDefaultDebugAndroidTest
-      - name: Upload instrumentation test reports
+        run: |
+          set -euo pipefail
+          export ANDROID_AVD_HOME="${ANDROID_AVD_HOME:-$HOME/.android/avd}"
+          mkdir -p "$ANDROID_AVD_HOME"
+          yes | sdkmanager --licenses >/dev/null
+          sdkmanager --install \
+            "platform-tools" \
+            "platforms;android-35" \
+            "system-images;android-35;google_apis;x86_64" \
+            "emulator"
+          printf 'no\n' | avdmanager create avd --force \
+            -n "kvaesitso-ci" \
+            --package "system-images;android-35;google_apis;x86_64" \
+            --device "pixel_2"
+          printf 'hw.cpu.ncore=2\n' >> "$ANDROID_AVD_HOME/kvaesitso-ci.avd/config.ini"
+
+      - name: Boot emulator and run instrumentation tests
+        env:
+          ANDROID_I_WANT_MY_TCG: "yes"
+        shell: bash
+        run: |
+          set -euo pipefail
+          port=5554
+          serial="emulator-${port}"
+          avd_name="kvaesitso-ci"
+          emulator_log="${RUNNER_TEMP}/android-emulator.log"
+
+          adb start-server
+          emulator -port "$port" -avd "$avd_name" \
+            -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -accel off \
+            >"$emulator_log" 2>&1 &
+          emulator_pid=$!
+
+          cleanup() {
+            adb -s "$serial" emu kill >/dev/null 2>&1 || true
+            if kill -0 "$emulator_pid" 2>/dev/null; then
+              kill "$emulator_pid" >/dev/null 2>&1 || true
+            fi
+          }
+          trap cleanup EXIT
+
+          timeout 180 adb -s "$serial" wait-for-device
+
+          boot_deadline=$((SECONDS + 900))
+          boot_completed=false
+          while (( SECONDS < boot_deadline )); do
+            boot_state="$(adb -s "$serial" shell getprop sys.boot_completed 2>/dev/null | tr -d '[:space:]' || true)"
+            if [[ "$boot_state" == "1" ]]; then
+              boot_completed=true
+              break
+            fi
+            sleep 2
+          done
+
+          if [[ "$boot_completed" != "true" ]]; then
+            echo "Android emulator did not finish booting within 15 minutes."
+            tail -n 120 "$emulator_log" || true
+            exit 1
+          fi
+
+          # sys.boot_completed can precede system-service registration. Wait for the
+          # input service before sending a key event, rather than racing Android startup.
+          input_ready=false
+          for attempt in $(seq 1 90); do
+            service_state="$(adb -s "$serial" shell service check input 2>&1 || true)"
+            if [[ "$service_state" == *"found"* && "$service_state" != *"not found"* ]]; then
+              input_ready=true
+              break
+            fi
+            sleep 1
+          done
+
+          if [[ "$input_ready" != "true" ]]; then
+            echo "Android input service did not become available."
+            tail -n 120 "$emulator_log" || true
+            exit 1
+          fi
+
+          adb -s "$serial" shell input keyevent 82
+          adb -s "$serial" shell settings put global window_animation_scale 0.0
+          adb -s "$serial" shell settings put global transition_animation_scale 0.0
+          adb -s "$serial" shell settings put global animator_duration_scale 0.0
+          adb devices -l
+
+          ./gradlew --no-daemon --stacktrace --console=plain :app:app:connectedDefaultDebugAndroidTest
+
+      - name: Upload instrumentation test reports and emulator log
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -60,5 +132,6 @@ jobs:
           path: |
             app/app/build/reports/androidTests/connected/**
             app/app/build/outputs/androidTest-results/connected/**
+            ${{ runner.temp }}/android-emulator.log
           if-no-files-found: warn
           retention-days: 14
