@@ -23,11 +23,11 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v4
 
-      - name: Set up JDK 17
+      - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: "21"
 
       - name: Set up Gradle and cache dependencies
         uses: gradle/actions/setup-gradle@v4
@@ -44,7 +44,7 @@ jobs:
         with:
           name: unit-test-reports
           path: |
-            **/build/test-results/test/*.xml
-            **/build/reports/tests/test/**
+            **/build/test-results/**/*.xml
+            **/build/reports/tests/**
           if-no-files-found: warn
           retention-days: 14
