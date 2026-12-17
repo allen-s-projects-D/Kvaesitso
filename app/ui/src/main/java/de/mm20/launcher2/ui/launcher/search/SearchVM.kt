@@ -355,9 +355,36 @@ class SearchVM : ViewModel(), KoinComponent {
                         workAppResults.clear()
                         privateSpaceAppResults.clear()
 
-                        appResults.updateItems(
-                            results.apps?.filterNot { hiddenKeys.contains(it.key) }?.applyRanking(searchTerm)
-                        )
+                        val apps = results.apps?.filterNot { hiddenKeys.contains(it.key) }
+                        val shortcuts = results.shortcuts?.filterNot { hiddenKeys.contains(it.key) }
+                        val files = results.files?.filterNot { hiddenKeys.contains(it.key) }
+                        val contacts = results.contacts?.filterNot { hiddenKeys.contains(it.key) }
+                        val calendars = results.calendars?.filterNot { hiddenKeys.contains(it.key) }
+                        val locations = results.locations?.filterNot { hiddenKeys.contains(it.key) }
+                        val articles = results.wikipedia?.filterNot { hiddenKeys.contains(it.key) }
+                        val websites = results.websites?.filterNot { hiddenKeys.contains(it.key) }
+                        val lastLocation = devicePoseProvider.lastCachedLocation
+                        val shouldFindBestMatch = launchOnEnter.value && searchTerm.isNotBlank()
+
+                        val rankingCandidates = buildList<SavableSearchable> {
+                            if (shouldFindBestMatch || (apps?.size ?: 0) > 1) apps?.let { addAll(it) }
+                            if (shouldFindBestMatch || (shortcuts?.size ?: 0) > 1) shortcuts?.let { addAll(it) }
+                            if (shouldFindBestMatch || (files?.size ?: 0) > 1) files?.let { addAll(it) }
+                            if (shouldFindBestMatch || (contacts?.size ?: 0) > 1) contacts?.let { addAll(it) }
+                            if (shouldFindBestMatch || (calendars?.size ?: 0) > 1) calendars?.let { addAll(it) }
+                            if ((shouldFindBestMatch || lastLocation == null) &&
+                                (shouldFindBestMatch || (locations?.size ?: 0) > 1)
+                            ) locations?.let { addAll(it) }
+                            if (shouldFindBestMatch || (articles?.size ?: 0) > 1) articles?.let { addAll(it) }
+                            if (shouldFindBestMatch || (websites?.size ?: 0) > 1) websites?.let { addAll(it) }
+                        }
+                        val rankingWeights = mutableMapOf<String, Double>()
+                        rankingCandidates.map { it.key }.distinct().chunked(999).forEach { keys ->
+                            rankingWeights.putAll(searchableRepository.getWeights(keys).first())
+                        }
+                        val weights = rankingWeights.toMap()
+
+                        appResults.updateItems(apps?.applyRanking(searchTerm, weights))
 
                         val instantOpenScopeAllowed = parsedQuery.scopes.isEmpty() ||
                             parsedQuery.scopes == setOf(SearchQueryScope.Apps)
@@ -388,35 +415,31 @@ class SearchVM : ViewModel(), KoinComponent {
                             }
                         }
 
-                        appShortcutResults.updateItems(
-                            results.shortcuts?.filterNot { hiddenKeys.contains(it.key) }?.applyRanking(searchTerm)
-                        )
-                        fileResults.updateItems(
-                            results.files?.filterNot { hiddenKeys.contains(it.key) }?.applyRanking(searchTerm)
-                        )
-                        contactResults.updateItems(
-                            results.contacts?.filterNot { hiddenKeys.contains(it.key) }?.applyRanking(searchTerm)
-                        )
-                        calendarResults.updateItems(
-                            results.calendars?.filterNot { hiddenKeys.contains(it.key) }?.applyRanking(searchTerm)
-                        )
-                        locationResults.updateItems(
-                            results.locations?.filterNot { hiddenKeys.contains(it.key) }?.let { locations ->
-                                devicePoseProvider.lastCachedLocation?.let { lastLocation ->
-                                    locations.asSequence()
-                                        .sortedWith { a, b ->
-                                            a.distanceTo(lastLocation).compareTo(b.distanceTo(lastLocation))
-                                        }
-                                        .distinctBy { it.key }
-                                        .toList()
-                                } ?: locations.applyRanking(searchTerm)
-                            }
-                        )
-                        articleResults.updateItems(results.wikipedia?.applyRanking(searchTerm))
-                        websiteResults.updateItems(results.websites?.applyRanking(searchTerm))
+                        appShortcutResults.updateItems(shortcuts?.applyRanking(searchTerm, weights))
+                        fileResults.updateItems(files?.applyRanking(searchTerm, weights))
+                        contactResults.updateItems(contacts?.applyRanking(searchTerm, weights))
+                        calendarResults.updateItems(calendars?.applyRanking(searchTerm, weights))
+                        locationResults.updateItems(locations?.let { items ->
+                            lastLocation?.let { currentLocation ->
+                                items.asSequence()
+                                    .sortedWith { a, b ->
+                                        a.distanceTo(currentLocation).compareTo(b.distanceTo(currentLocation))
+                                    }
+                                    .distinctBy { it.key }
+                                    .toList()
+                            } ?: items.applyRanking(searchTerm, weights)
+                        })
+                        articleResults.updateItems(articles?.applyRanking(searchTerm, weights))
+                        websiteResults.updateItems(websites?.applyRanking(searchTerm, weights))
                         calculatorResults.updateItems(results.calculators)
                         unitConverterResults.updateItems(results.unitConverters)
                         searchActionResults.updateItems(results.searchActions)
+
+                        bestMatch.value = if (shouldFindBestMatch) {
+                            findBestGlobalMatch(searchTerm, weights)
+                        } else {
+                            null
+                        }
 
                         bestMatch.value = if (launchOnEnter.value && searchTerm.isNotBlank()) {
                             findBestGlobalMatch(searchTerm)
@@ -428,7 +451,7 @@ class SearchVM : ViewModel(), KoinComponent {
         }
     }
 
-    private suspend fun findBestGlobalMatch(query: String): Searchable? {
+    private fun findBestGlobalMatch(query: String, weights: Map<String, Double>): Searchable? {
         val candidates = mutableListOf<GlobalSearchRankingCandidate>()
 
         fun addSearchables(items: Iterable<SavableSearchable>) {
@@ -458,8 +481,6 @@ class SearchVM : ViewModel(), KoinComponent {
             )
         }
 
-        val keys = candidates.mapNotNull { it.key }.distinct()
-        val weights = if (keys.isEmpty()) emptyMap() else searchableRepository.getWeights(keys).first()
         return selectGlobalBestMatch(query, candidates, weights)
     }
 
@@ -532,10 +553,12 @@ class SearchVM : ViewModel(), KoinComponent {
         expandedCategory.value = category
     }
 
-    private suspend fun <T : SavableSearchable> List<T>.applyRanking(query: String): List<T> {
+    private fun <T : SavableSearchable> List<T>.applyRanking(
+        query: String,
+        weights: Map<String, Double>,
+    ): List<T> {
         if (size <= 1) return this
         val sequence = asSequence()
-        val weights = searchableRepository.getWeights(map { it.key }).first()
         val sorted = sequence.sortedWith { a, b ->
             val aWeight = weights[a.key] ?: 0.0
             val bWeight = weights[b.key] ?: 0.0

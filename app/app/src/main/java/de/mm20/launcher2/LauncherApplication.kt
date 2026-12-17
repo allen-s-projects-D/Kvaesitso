@@ -51,8 +51,9 @@ import kotlin.coroutines.CoroutineContext
 
 class LauncherApplication : Application(), CoroutineScope, ImageLoaderFactory {
 
-    override val coroutineContext: CoroutineContext
-        get() = Dispatchers.Main + SupervisorJob()
+    private val applicationJob = SupervisorJob()
+
+    override val coroutineContext: CoroutineContext = Dispatchers.Main + applicationJob
 
     override fun onCreate() {
         super.onCreate()

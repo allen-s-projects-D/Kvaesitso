@@ -171,21 +171,28 @@ internal class AppRepositoryImpl(
                 } else {
                     appResults.addAll(apps.mapNotNull { app ->
                         val cachedLabel = app.cachedNormalizerResult
-                        val score = ResultScore.from(
-                            query = normalizedQuery,
-                            primaryFields = listOf(
-                                if (cachedLabel?.first == normalizerId) {
-                                    cachedLabel.second
-                                } else {
-                                    stringNormalizer.normalize(app.label).also {
-                                        app.cachedNormalizerResult = normalizerId to it
-                                    }
-                                }
-                            ),
-                            secondaryFields = listOf(
+                        val normalizedLabel = if (cachedLabel?.first == normalizerId) {
+                            cachedLabel.second
+                        } else {
+                            stringNormalizer.normalize(app.label).also {
+                                app.cachedNormalizerResult = normalizerId to it
+                            }
+                        }
+                        val cachedComponents = app.cachedComponentNormalizerResult
+                        val normalizedComponents = if (cachedComponents?.first == normalizerId) {
+                            cachedComponents.second
+                        } else {
+                            listOf(
                                 stringNormalizer.normalize(app.componentName.packageName),
                                 stringNormalizer.normalize(app.componentName.flattenToString()),
-                            ),
+                            ).also {
+                                app.cachedComponentNormalizerResult = normalizerId to it
+                            }
+                        }
+                        val score = ResultScore.from(
+                            query = normalizedQuery,
+                            primaryFields = listOf(normalizedLabel),
+                            secondaryFields = normalizedComponents,
                         )
                         if (score.score < 0.8f) return@mapNotNull null
                         app.copy(
