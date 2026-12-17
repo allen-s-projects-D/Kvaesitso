@@ -22,10 +22,10 @@ class BackupComponentRunnerTest {
         runBackupableComponents(
             components = components,
             action = { component ->
-                if (component.name == "broken") throw IOException("component failure")
-                completed += component.name
+                if (component.testName() == "broken") throw IOException("component failure")
+                completed += component.testName()
             },
-            onFailure = { component, _ -> failures += component.name },
+            onFailure = { component, _ -> failures += component.testName() },
         )
 
         Assert.assertEquals(listOf("first", "last"), completed)
@@ -42,7 +42,7 @@ class BackupComponentRunnerTest {
                 runBackupableComponents(
                     components = listOf(NamedBackupable("cancel")),
                     action = { throw cancellation },
-                    onFailure = { component, _ -> failures += component.name },
+                    onFailure = { component, _ -> failures += component.testName() },
                 )
             }
         }
@@ -50,6 +50,8 @@ class BackupComponentRunnerTest {
         Assert.assertSame(cancellation, thrown)
         Assert.assertTrue(failures.isEmpty())
     }
+
+    private fun Backupable.testName(): String = (this as NamedBackupable).name
 
     private class NamedBackupable(val name: String) : Backupable {
         override suspend fun backup(toDir: File) = Unit
