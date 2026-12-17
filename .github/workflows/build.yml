@@ -50,7 +50,9 @@ jobs:
             ./gradlew --no-daemon --stacktrace --console=plain "${gradle_args[@]}" \
               assembleDefaultDebug assembleFdroidDebug \
               assembleDefaultRelease assembleFdroidRelease \
-              :benchmark:assembleBenchmark 2>&1 | tee "$log_file"
+              :benchmark:assembleBenchmark \
+              :samples:weather-provider:assembleDebug \
+              :samples:contact-search-provider:assembleDebug 2>&1 | tee "$log_file"
             gradle_status=${PIPESTATUS[0]}
             set -e
 
@@ -78,7 +80,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: android-apk-builds
-          path: app/app/build/outputs/apk/**/*.apk
+          path: |
+            app/app/build/outputs/apk/**/*.apk
+            samples/**/build/outputs/apk/**/*.apk
           if-no-files-found: warn
           retention-days: 14
 
