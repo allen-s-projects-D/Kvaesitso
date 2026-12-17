@@ -47,7 +47,6 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$ANDROID_AVD_HOME"
-          yes | sdkmanager --licenses >/dev/null
           sdkmanager --install \
             "platforms;android-35" \
             "system-images;android-35;google_apis;x86_64"
