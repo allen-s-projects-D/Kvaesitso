@@ -67,14 +67,15 @@ jobs:
           apksigner="$(find "$sdk_dir/build-tools" -type f -name apksigner -print | sort -V | tail -n 1)"
           test -x "$apksigner"
           "$apksigner" verify --verbose --print-certs "$apk" > signing-certificate.txt
-          sha256sum "$apk" > SHA256SUMS
+          cp "$apk" miLauncher-nightly.apk
+          sha256sum miLauncher-nightly.apk > SHA256SUMS
 
       - name: Upload nightly APK and verification metadata
         uses: actions/upload-artifact@v4
         with:
           name: miLauncher-nightly
           path: |
-            app/app/build/outputs/apk/default/nightly/app-default-nightly.apk
+            miLauncher-nightly.apk
             SHA256SUMS
             signing-certificate.txt
           if-no-files-found: error

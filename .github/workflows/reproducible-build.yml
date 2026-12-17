@@ -22,7 +22,6 @@ jobs:
     env:
       TZ: UTC
       LC_ALL: C.UTF-8
-      SOURCE_DATE_EPOCH: ${{ github.event.repository.pushed_at }}
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -38,6 +37,10 @@ jobs:
 
       - name: Make Gradle wrapper executable
         run: chmod +x gradlew
+
+      - name: Set source timestamp for deterministic tools
+        shell: bash
+        run: echo "SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)" >> "$GITHUB_ENV"
 
       - name: Build release APK twice from clean state
         shell: bash
