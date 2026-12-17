@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <paths>
-    <external-path name="external_files" path="." />
-    <root-path name="external_storage" path="/storage/" />
-    <cache-path
-        name="cache"
-        path="."/>
+    <!-- Share crash reports and generated files only from app-private directories. -->
+    <files-path name="files" path="." />
+    <cache-path name="cache" path="." />
 </paths>

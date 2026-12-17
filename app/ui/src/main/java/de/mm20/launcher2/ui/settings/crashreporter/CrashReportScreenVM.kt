@@ -33,7 +33,7 @@ class CrashReportScreenVM : ViewModel() {
         val url = Uri.Builder()
             .scheme("https")
             .authority("github.com")
-            .path("MM2-0/Kvaesitso/issues/new")
+            .path("allen-s-projects-D/Kvaesitso/issues/new")
             .appendQueryParameter("template", "99-crash-report.yml")
             .appendQueryParameter("title", title)
             .appendQueryParameter("stacktrace", stacktrace)
