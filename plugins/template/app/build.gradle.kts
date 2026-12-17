@@ -3,11 +3,11 @@ plugins {
 }
 
 android {
-    namespace = "com.example.kvaesitsoplugin"
+    namespace = "com.example.milauncherplugin"
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "com.example.kvaesitsoplugin"
+        applicationId = "com.example.milauncherplugin"
         minSdk = 26
         targetSdk = 37
         versionCode = 1

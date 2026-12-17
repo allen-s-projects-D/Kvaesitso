@@ -48,7 +48,7 @@ jobs:
       - name: Use Node.js ${{ matrix.node-version }}
         uses: actions/setup-node@v4
         with:
-          node-version: ${{ matrix.node-version }}
+          node-version: "22"
       - run: npm ci
         working-directory: docs
       - run: npm run docs:build

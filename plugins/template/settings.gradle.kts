@@ -17,5 +17,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "KvaesitsoPluginTemplate"
+rootProject.name = "miLauncherPluginTemplate"
 include(":app")
