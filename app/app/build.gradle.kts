@@ -4,6 +4,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.android.application)
+    alias(libs.plugins.androidx.baselineprofile)
 }
 
 android {
@@ -58,6 +59,13 @@ android {
                 "proguard-rules.pro"
             )
         }
+        create("benchmark") {
+            initWith(getByName("release"))
+            applicationIdSuffix = ".benchmark"
+            matchingFallbacks += listOf("release")
+            signingConfig = signingConfigs.getByName("debug")
+        }
+
         debug {
             applicationIdSuffix = ".debug"
             isDebuggable = true
@@ -108,6 +116,9 @@ android {
     }
 }
 
+baselineProfile {
+    mergeIntoMain = true
+}
 
 dependencies {
     implementation(libs.bundles.kotlin)
@@ -120,6 +131,7 @@ dependencies {
     implementation(libs.coil.svg)
 
     implementation(libs.koin.android)
+    implementation(libs.androidx.profileinstaller)
 
     implementation(project(":services:accounts"))
     implementation(project(":data:applications"))
@@ -174,4 +186,5 @@ dependencies {
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
+    baselineProfile(project(":benchmark"))
 }
