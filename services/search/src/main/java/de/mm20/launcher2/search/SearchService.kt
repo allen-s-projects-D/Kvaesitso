@@ -5,14 +5,17 @@ import de.mm20.launcher2.calculator.CalculatorRepository
 import de.mm20.launcher2.data.customattrs.CustomAttributesRepository
 import de.mm20.launcher2.data.customattrs.utils.withCustomLabels
 import de.mm20.launcher2.profiles.Profile
-import de.mm20.launcher2.profiles.ProfileManager
 import de.mm20.launcher2.search.data.Calculator
 import de.mm20.launcher2.search.data.UnitConverter
 import de.mm20.launcher2.searchactions.SearchActionService
 import de.mm20.launcher2.searchactions.actions.SearchAction
 import de.mm20.launcher2.unitconverter.UnitConverterRepository
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.collectLatest
@@ -25,6 +28,7 @@ import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.supervisorScope
+import kotlinx.collections.immutable.persistentListOf
 
 interface SearchService {
     fun search(
@@ -50,8 +54,29 @@ internal class SearchServiceImpl(
     private val websiteRepository: SearchableRepository<Website>,
     private val searchActionService: SearchActionService,
     private val customAttributesRepository: CustomAttributesRepository,
-    private val profileManager: ProfileManager,
+    private val profileFlow: Flow<List<Profile>>,
+    private val providerFailureLogger: (String, Exception) -> Unit = { provider, error ->
+        Log.w("SearchService", "Search provider '$provider' failed", error)
+    },
 ) : SearchService {
+
+    /**
+     * A failed provider must not cancel sibling category searches. Handle both a failure thrown
+     * while creating the Flow and one emitted later while collecting it.
+     */
+    private fun <T> CoroutineScope.launchProvider(
+        providerName: String,
+        provider: suspend () -> Flow<T>,
+        onResult: suspend (T) -> Unit,
+    ): Job = launch {
+        try {
+            provider().collectLatest { onResult(it) }
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Exception) {
+            providerFailureLogger(providerName, error)
+        }
+    }
 
     override fun search(
         query: String,
@@ -79,6 +104,11 @@ internal class SearchServiceImpl(
                     ?: SearchResults())
 
             val customAttrResults = customAttributesRepository.search(query)
+                .catch { error ->
+                    if (error is CancellationException) throw error
+                    providerFailureLogger("custom attributes", error as? Exception ?: RuntimeException(error))
+                    emit(persistentListOf())
+                }
                 .map { items ->
                     val apps = mutableListOf<Application>()
                     val shortcuts = mutableListOf<AppShortcut>()
@@ -119,157 +149,161 @@ internal class SearchServiceImpl(
                 }.shareIn(this, SharingStarted.WhileSubscribed(), 1)
 
             if (includeSearchActions) {
-                launch {
-                    searchActionService.search(query)
-                        .collectLatest { r ->
-                            results.update {
-                                it.copy(searchActions = r)
-                            }
-                        }
+                launchProvider(
+                    providerName = "search actions",
+                    provider = { searchActionService.search(query) },
+                ) { actions ->
+                    results.update { it.copy(searchActions = actions) }
                 }
             }
             if (filters.apps) {
-                launch {
-                    appRepository.search(query, filters.allowNetwork)
-                        .combine(customAttrResults) { apps, customAttrs ->
-                            if (customAttrs.apps != null) apps + customAttrs.apps
-                            else apps
-                        }
-                        .withCustomLabels(customAttributesRepository)
-                        .collectLatest { r ->
-                            results.update {
-                                it.copy(apps = r)
+                launchProvider(
+                    providerName = "applications",
+                    provider = {
+                        appRepository.search(query, filters.allowNetwork)
+                            .combine(customAttrResults) { apps, customAttrs ->
+                                if (customAttrs.apps != null) apps + customAttrs.apps else apps
                             }
-                        }
+                            .withCustomLabels(customAttributesRepository) {
+                                providerFailureLogger("application custom labels", it)
+                            }
+                    },
+                ) { apps ->
+                    results.update { it.copy(apps = apps) }
                 }
             }
             if (filters.shortcuts) {
-                launch {
-                    appShortcutRepository.search(query, filters.allowNetwork)
-                        .combine(customAttrResults) { shortcuts, customAttrs ->
-                            if (customAttrs.shortcuts != null) shortcuts + customAttrs.shortcuts
-                            else shortcuts
-                        }
-                        .withCustomLabels(customAttributesRepository)
-                        .collectLatest { r ->
-                            results.update {
-                                it.copy(shortcuts = r)
+                launchProvider(
+                    providerName = "app shortcuts",
+                    provider = {
+                        appShortcutRepository.search(query, filters.allowNetwork)
+                            .combine(customAttrResults) { shortcuts, customAttrs ->
+                                if (customAttrs.shortcuts != null) shortcuts + customAttrs.shortcuts else shortcuts
                             }
-                        }
+                            .withCustomLabels(customAttributesRepository) {
+                                providerFailureLogger("shortcut custom labels", it)
+                            }
+                    },
+                ) { shortcuts ->
+                    results.update { it.copy(shortcuts = shortcuts) }
                 }
             }
             if (filters.contacts) {
-                launch {
-                    contactRepository.search(query, filters.allowNetwork)
-                        .combine(customAttrResults) { contacts, customAttrs ->
-                            if (customAttrs.contacts != null) contacts + customAttrs.contacts
-                            else contacts
-                        }
-                        .withCustomLabels(customAttributesRepository)
-                        .collectLatest { r ->
-                            results.update {
-                                it.copy(contacts = r)
+                launchProvider(
+                    providerName = "contacts",
+                    provider = {
+                        contactRepository.search(query, filters.allowNetwork)
+                            .combine(customAttrResults) { contacts, customAttrs ->
+                                if (customAttrs.contacts != null) contacts + customAttrs.contacts else contacts
                             }
-                        }
+                            .withCustomLabels(customAttributesRepository) {
+                                providerFailureLogger("contact custom labels", it)
+                            }
+                    },
+                ) { contacts ->
+                    results.update { it.copy(contacts = contacts) }
                 }
             }
             if (filters.events) {
-                launch {
-                    calendarRepository.search(query, filters.allowNetwork)
-                        .combine(customAttrResults) { calendars, customAttrs ->
-                            if (customAttrs.calendars != null) calendars + customAttrs.calendars
-                            else calendars
-                        }
-                        .withCustomLabels(customAttributesRepository)
-                        .collectLatest { r ->
-                            results.update {
-                                it.copy(calendars = r)
+                launchProvider(
+                    providerName = "calendar",
+                    provider = {
+                        calendarRepository.search(query, filters.allowNetwork)
+                            .combine(customAttrResults) { calendars, customAttrs ->
+                                if (customAttrs.calendars != null) calendars + customAttrs.calendars else calendars
                             }
-                        }
+                            .withCustomLabels(customAttributesRepository) {
+                                providerFailureLogger("calendar custom labels", it)
+                            }
+                    },
+                ) { calendars ->
+                    results.update { it.copy(calendars = calendars) }
                 }
             }
             if (filters.tools) {
-                launch {
-                    calculatorRepository.search(query).collectLatest { r ->
-                        results.update {
-                            it.copy(calculators = r?.let { listOf(it) }
-                                ?: listOf())
-                        }
+                launchProvider("calculator", { calculatorRepository.search(query) }) { calculator ->
+                    results.update {
+                        it.copy(calculators = if (calculator == null) emptyList() else listOf(calculator))
                     }
                 }
-                launch {
-                    unitConverterRepository.search(query)
-                        .collectLatest { r ->
-                            results.update {
-                                it.copy(unitConverters = r?.let { listOf(it) }
-                                    ?: listOf())
-                            }
-                        }
+                launchProvider("unit converter", { unitConverterRepository.search(query) }) { converter ->
+                    results.update {
+                        it.copy(unitConverters = if (converter == null) emptyList() else listOf(converter))
+                    }
                 }
             }
             if (filters.websites) {
-                launch {
-                    websiteRepository.search(query, filters.allowNetwork)
-                        .combine(customAttrResults) { websites, customAttrs ->
-                            if (customAttrs.websites != null) websites + customAttrs.websites
-                            else websites
-                        }
-                        .withCustomLabels(customAttributesRepository)
-                        .collectLatest { r ->
-                            results.update {
-                                it.copy(websites = r)
+                launchProvider(
+                    providerName = "websites",
+                    provider = {
+                        websiteRepository.search(query, filters.allowNetwork)
+                            .combine(customAttrResults) { websites, customAttrs ->
+                                if (customAttrs.websites != null) websites + customAttrs.websites else websites
                             }
-                        }
+                            .withCustomLabels(customAttributesRepository) {
+                                providerFailureLogger("website custom labels", it)
+                            }
+                    },
+                ) { websites ->
+                    results.update { it.copy(websites = websites) }
                 }
             }
             if (filters.articles) {
-                launch {
-                    delay(750)
-                    articleRepository.search(query, filters.allowNetwork)
-                        .combine(customAttrResults) { articles, customAttrs ->
-                            if (customAttrs.wikipedia != null) articles + customAttrs.wikipedia
-                            else articles
+                launchProvider(
+                    providerName = "articles",
+                    provider = {
+                        flow {
+                            delay(750)
+                            emitAll(
+                                articleRepository.search(query, filters.allowNetwork)
+                                    .combine(customAttrResults) { articles, customAttrs ->
+                                        if (customAttrs.wikipedia != null) articles + customAttrs.wikipedia else articles
+                                    }
+                                    .withCustomLabels(customAttributesRepository) {
+                                        providerFailureLogger("article custom labels", it)
+                                    }
+                            )
                         }
-                        .withCustomLabels(customAttributesRepository)
-                        .collectLatest { r ->
-                            results.update {
-                                it.copy(wikipedia = r)
-                            }
-                        }
+                    },
+                ) { articles ->
+                    results.update { it.copy(wikipedia = articles) }
                 }
             }
             if (filters.places) {
-                launch {
-                    delay(250)
-                    locationRepository.search(query, filters.allowNetwork)
-                        .combine(customAttrResults) { locations, customAttrs ->
-                            if (customAttrs.locations != null) locations + customAttrs.locations
-                            else locations
+                launchProvider(
+                    providerName = "places",
+                    provider = {
+                        flow {
+                            delay(250)
+                            emitAll(
+                                locationRepository.search(query, filters.allowNetwork)
+                                    .combine(customAttrResults) { locations, customAttrs ->
+                                        if (customAttrs.locations != null) locations + customAttrs.locations else locations
+                                    }
+                                    .withCustomLabels(customAttributesRepository) {
+                                        providerFailureLogger("place custom labels", it)
+                                    }
+                            )
                         }
-                        .withCustomLabels(customAttributesRepository)
-                        .collectLatest { r ->
-                            results.update {
-                                it.copy(locations = r)
-                            }
-                        }
+                    },
+                ) { locations ->
+                    results.update { it.copy(locations = locations) }
                 }
             }
             if (filters.files) {
-                launch {
-                    fileRepository.search(
-                        query,
-                        filters.allowNetwork
-                    )
-                        .combine(customAttrResults) { files, customAttrs ->
-                            if (customAttrs.files != null) files + customAttrs.files
-                            else files
-                        }
-                        .withCustomLabels(customAttributesRepository)
-                        .collectLatest { r ->
-                            results.update {
-                                it.copy(files = r)
+                launchProvider(
+                    providerName = "files",
+                    provider = {
+                        fileRepository.search(query, filters.allowNetwork)
+                            .combine(customAttrResults) { files, customAttrs ->
+                                if (customAttrs.files != null) files + customAttrs.files else files
                             }
-                        }
+                            .withCustomLabels(customAttributesRepository) {
+                                providerFailureLogger("file custom labels", it)
+                            }
+                    },
+                ) { files ->
+                    results.update { it.copy(files = files) }
                 }
             }
             emitAll(results)
@@ -277,13 +311,22 @@ internal class SearchServiceImpl(
     }
 
     override fun getAllApps(): Flow<AllAppsResults> {
-        return profileManager.profiles.flatMapLatest { profiles ->
+        return profileFlow.flatMapLatest { profiles ->
             val standardProfile = profiles.find { it.type == Profile.Type.Personal }
             val workProfile = profiles.find { it.type == Profile.Type.Work }
             val privateSpace = profiles.find { it.type == Profile.Type.Private }
-            appRepository.search("", false)
-                .withCustomLabels(customAttributesRepository)
-                .map { apps ->
+            flow {
+                emitAll(
+                    appRepository.search("", false)
+                        .withCustomLabels(customAttributesRepository) {
+                            providerFailureLogger("application custom labels", it)
+                        }
+                )
+            }.catch { error ->
+                if (error is CancellationException) throw error
+                providerFailureLogger("applications", error as? Exception ?: RuntimeException(error))
+                emit(emptyList())
+            }.map { apps ->
                     val standardProfileApps = mutableListOf<Application>()
                     val workProfileApps = mutableListOf<Application>()
                     val privateSpaceApps = mutableListOf<Application>()
