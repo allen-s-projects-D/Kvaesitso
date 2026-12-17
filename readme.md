@@ -1,100 +1,31 @@
-# Kvaesitso
+# miLauncher
 
-<img src="https://raw.githubusercontent.com/MM2-0/Kvaesitso/main/assets/icons/ic_launcher.png" width="128">
+<img src="https://raw.githubusercontent.com/allen-s-projects-D/Kvaesitso/main/docs/public/miLauncher-mark.svg" width="128" alt="miLauncher">
 
-Kvaesitso is a search focused, free and open source launcher for Android.
-
-[Website and documentation](https://kvaesitso.mm20.de)
+miLauncher is a search-focused, free and open-source launcher for Android. It is a community-maintained rebrand and continuation of the Kvaesitso codebase.
 
 ## Installation
 
-Kvaesitso can be installed on Android devices running Android 8.0 or higher, but a Google Pixel
-device running Android 11 or higher is recommended for the best experience.
+miLauncher supports Android 8.0 (API 26) and newer.
 
-> [!IMPORTANT]
-> Kvaesitso is not signed with a verified developer's key. You need to allow apps from unverified
-> developers in order to install it.
->
-> See [https://support.google.com/android/answer/17588095](https://support.google.com/android/answer/17588095)
+Prebuilt builds are published through the [GitHub Releases](https://github.com/allen-s-projects-D/Kvaesitso/releases) page when a release is available. Development builds can be produced from this repository by following the build instructions in the developer guide.
 
+Release APKs are signed with the project's release key. Verify the published checksum and signing certificate before installing an APK from an unfamiliar source.
 
-### Using an F-Droid client and MM20's repo
+## Privacy
 
-The preferred way of installation is using the [F-Droid](https://f-droid.org) application. That way
-you will always be notified about updates. Kvaesitso is available in the official F-Droid
-repository, but all features depending on non-foss external APIs were removed.
-For feature-complete builds you can add [MM20's repository](https://fdroid.mm20.de). Just scan the
-code below or open
-the link on your phone:
+miLauncher keeps indexed personal data on-device and requests Android permissions for features that need them. Online search providers and plugins can transmit queries or other explicitly required data to external services. Crash reports are stored locally and are only shared when you initiate sharing.
 
-<img src="https://fdroid.mm20.de/repo/index.png" width="150" alt="QR code">
+See the [Privacy Policy](docs/privacy-policy.md) and the in-app **Settings → Privacy & data** page for controls.
 
-https://fdroid.mm20.de/repo/
+## Report issues and contribute
 
-The same version is also available
-in [IzzyOnDroid's repository](https://apt.izzysoft.de/fdroid/index/apk/de.mm20.launcher2.release).
+Report bugs and feature requests in the [repository issue tracker](https://github.com/allen-s-projects-D/Kvaesitso/issues). Before reporting, search for an existing issue and include reproduction steps, relevant logs, Android version, and device information. Remove private information from logs before sharing them.
 
-### Manual installation
+Contributions are welcome. See [contributing.md](contributing.md) and the [developer guide](docs/docs/developer-guide/).
 
-You can also download the latest release from
-the [releases page](https://github.com/MM2-0/Kvaesitso/releases/latest) and install it manually.
+## Project lineage and license
 
-## Report issues
+miLauncher is based on the open-source Kvaesitso project. Upstream copyright notices and license terms are retained. The launcher is distributed under GPL-3.0-or-later; the plugin SDK modules (`plugins/sdk` and `core/shared`) are licensed under Apache-2.0.
 
-If you notice any bugs or issues create a new issue in
-the [issue tracker](https://github.com/MM2-0/Kvaesitso/issues). Before you do, please search the
-existing issues for any similar issues. Please include any relevant information such as steps to
-reproduce, stack traces, logs, and device information. These information can be founder under
-Settings > Debug > Crash reporter and Settings > Debug > Export debug information.
-
-## Feature requests
-
-If you have an idea for a new feature, just create a new issue. However, there is no guarantee that
-they will be implemented.
-
-## Contribute
-
-Contributions are always welcome. If you want to fix any existing issues just create a new pull
-request. If you plan to implement any (bigger) new features, please
-create an issue first so we can discuss if and how this feature should be implemented.
-
-If you want to help translating,
-see [how to translate the project.](https://kvaesitso.mm20.de/docs/contributor-guide/i18n)
-
-<a href="https://i18n.mm20.de/engage/kvaesitso/">
-<img src="https://i18n.mm20.de/widgets/kvaesitso/-/287x66-grey.png" alt ="Translation Status">
-</a>
-
-## Links
-
-- User guide: https://kvaesitso.mm20.de/docs/user-guide
-- F-Droid-Repository: https://fdroid.mm20.de
-
-## Thanks to
-
-- [@EliotAku](https://github.com/EliotAku) for the app icon
-- All [translators and code contributors](https://github.com/MM2-0/Kvaesitso/graphs/contributors)
-
-## License
-
-This software is free software licensed under the GNU General Public License 3.0.
-
-```
-
-Copyright (C) 2021–2026 MM2-0 and the Kvaesitso contributors
-
-This program is free software: you can redistribute it and/or modify
-it under the terms of the GNU General Public License as published by
-the Free Software Foundation, either version 3 of the License, or
-(at your option) any later version.
-
-This program is distributed in the hope that it will be useful,
-but WITHOUT ANY WARRANTY; without even the implied warranty of
-MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-GNU General Public License for more details.
-
-You should have received a copy of the GNU General Public License
-along with this program.  If not, see <https://www.gnu.org/licenses/>.
-```
-
-The plugin SDK modules (`plugins/sdk` and `core/shared`) are licensed under the Apache License 2.0.
+Copyright notices identify the original authors and contributors. The miLauncher name and artwork identify this fork and do not transfer ownership of upstream contributions.
