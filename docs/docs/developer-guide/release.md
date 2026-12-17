@@ -28,9 +28,18 @@ Existing installations can only be upgraded by APKs signed with the same certifi
 ## Dependency auditing
 
 - Dependabot checks the Gradle catalog and wrapper, GitHub Actions, and documentation npm dependencies weekly.
-- Pull requests that change dependencies run GitHub Dependency Review and fail when a newly introduced vulnerability is rated high or critical.
+- Once GitHub Dependency Graph is enabled, pull requests that change dependencies run GitHub Dependency Review and fail when a newly introduced vulnerability is rated high or critical.
 - A scheduled Gradle dependency submission publishes the resolved Gradle graph to GitHub's Dependency Graph so repository security alerts can be generated.
 - The Gradle version catalog pins direct dependency versions, the npm lockfile locks documentation dependencies, and the Gradle wrapper distribution has a committed SHA-256 checksum.
+
+### Enable GitHub dependency analysis
+
+The repository's current settings have Dependency Graph disabled, so the first run reports a warning and skips Dependency Review/graph submission rather than failing unrelated build checks. A maintainer must:
+
+1. Open repository **Settings → Code security & analysis** and enable **Dependency graph**.
+2. Under **Settings → Secrets and variables → Actions → Variables**, add the repository variable `DEPENDENCY_GRAPH_ENABLED` with value `true`.
+
+After those settings are applied, pull requests receive the high-severity dependency review gate and main-branch/scheduled runs submit the resolved Gradle dependency graph. Dependabot version-update PRs remain configured independently.
 
 Review update PRs for compatibility, licensing, Android API changes, transitive dependencies, and security advisories. Do not accept a version update solely because an automated tool proposes it.
 
