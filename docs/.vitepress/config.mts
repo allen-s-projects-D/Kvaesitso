@@ -26,7 +26,7 @@ export default defineConfig({
       provider: 'local',
     },
     editLink: {
-      pattern: 'https://github.com/allen-s-projects-D/Kvaesitso/edit/main/docs/:path',
+      pattern: 'https://github.com/allen-s-projects-D/miLauncher/edit/main/docs/:path',
     },
   },
   head: [['link', { rel: 'icon', href: '/miLauncher-mark.svg' }]],
