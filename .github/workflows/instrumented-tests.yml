@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   emulator-tests:
-    name: Launcher and plugin integration (Android emulator)
+    name: Launcher smoke tests (Android emulator)
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
