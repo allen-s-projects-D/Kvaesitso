@@ -198,7 +198,7 @@ jobs:
             local gradle_status
             local delay
             local log_file
-            local retry_args
+            local -a retry_args=()
 
             while (( attempt <= max_attempts )); do
               log_file="${RUNNER_TEMP}/gradle-${task_label}-${attempt}.log"
