@@ -60,4 +60,24 @@ class CustomizationAccessibilityTest {
         assertEquals(GestureAction.LauncherSettings, preset.doubleTap)
         assertEquals(GestureAction.NoAction, preset.longPress)
     }
+
+    @Test
+    fun widgetMovesPreserveEveryItemAndTheirRelativeOrder() {
+        val original = listOf("clock", "weather", "notes", "favorites", "music")
+        val moved = moveItem(original, 0, 3)
+
+        assertEquals(listOf("weather", "notes", "favorites", "clock", "music"), moved)
+        assertEquals(original.size, moved.size)
+        assertEquals(original.toSet(), moved.toSet())
+    }
+
+    @Test
+    fun everyGesturePresetKeepsTheSelectedWidgetDestination() {
+        val target = WidgetScreenTarget.Widgets3
+
+        for (preset in GesturePreset.values()) {
+            val settings = createGesturePreset(preset, target)
+            assertEquals(GestureAction.Widgets(target), settings.swipeUp)
+        }
+    }
 }
