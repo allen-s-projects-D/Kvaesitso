@@ -27,6 +27,7 @@ class LauncherLifecycleAccessibilityTest {
     @Test
     fun searchControlExposesAccessibleActionsAndSurvivesActivityRecreation() {
         composeRule.mainClock.autoAdvance = false
+        composeRule.mainClock.advanceTimeBy(1_000)
 
         val search = composeRule.onNodeWithContentDescription("Search")
         search.assertIsDisplayed()
@@ -48,6 +49,7 @@ class LauncherLifecycleAccessibilityTest {
     @Test
     fun launcherRemainsUsableWithIncreasedSystemFontScale() {
         composeRule.mainClock.autoAdvance = false
+        composeRule.mainClock.advanceTimeBy(1_000)
 
         val originalScale = runShell("settings get system font_scale")
             .takeIf { it.matches(Regex("""\d+(\.\d+)?""")) }
@@ -57,6 +59,7 @@ class LauncherLifecycleAccessibilityTest {
             runShell("settings put system font_scale 1.3")
             composeRule.activityRule.scenario.recreate()
             composeRule.waitForIdle()
+            composeRule.mainClock.advanceTimeBy(1_000)
 
             var appliedScale = 0f
             composeRule.activityRule.scenario.onActivity {
@@ -69,6 +72,7 @@ class LauncherLifecycleAccessibilityTest {
             runShell("settings put system font_scale $originalScale")
             composeRule.activityRule.scenario.recreate()
             composeRule.waitForIdle()
+            composeRule.mainClock.advanceTimeBy(1_000)
         }
     }
 
