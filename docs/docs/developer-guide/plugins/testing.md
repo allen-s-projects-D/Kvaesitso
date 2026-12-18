@@ -49,7 +49,21 @@ Build a debug APK and install it on the same Android user/profile as a compatibl
 
 The repository sample apps are offline and use synthetic data.
 
-## 4. Automated launcher/plugin integration tests
+## 4. Automated provider instrumentation tests
+
+The offline contact sample includes Android instrumentation tests for its exported provider. They
+exercise discovery, permission denial and grant/revocation, stable result IDs, empty and unmatched
+queries, unsupported paths, and caller-cancelled requests.
+
+Run the provider tests on a connected device or emulator:
+
+    ./gradlew :samples:contact-search-provider:connectedDebugAndroidTest
+
+The dedicated sample-provider workflow runs this suite on pull requests and pushes to main. The
+launcher/plugin integration workflow also runs the complete provider suite after its
+permission-sensitive launcher checks.
+
+## 5. Automated launcher/plugin integration tests
 
 The Android instrumented-test workflow installs the contact-search sample APK beside the launcher
 debug APK on an Android emulator. It then exercises the real cross-package ContentProvider boundary
@@ -91,7 +105,7 @@ The current plugin protocol has no runtime SDK/launcher version handshake, so th
 historical binary-compatibility matrix. When a plugin adopts newer APIs, document its minimum
 supported launcher version and test against each launcher release it claims to support.
 
-## 5. Before publishing
+## 6. Before publishing
 
 - Pin the SDK version and note the minimum launcher version for newly introduced APIs.
 - Verify the provider authority is unique and will not change.
