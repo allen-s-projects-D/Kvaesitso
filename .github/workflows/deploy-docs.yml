@@ -57,6 +57,11 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: 'docs/.vitepress/dist'
+      - name: Explain skipped Pages deployment
+        if: ${{ github.event.repository.has_pages != true }}
+        run: echo "::notice::Documentation was built and uploaded, but GitHub Pages is disabled for this repository. Enable Pages with GitHub Actions as the publishing source to deploy the site."
+
       - name: Deploy to GitHub Pages
         id: deployment
+        if: ${{ github.event.repository.has_pages == true }}
         uses: actions/deploy-pages@v4
