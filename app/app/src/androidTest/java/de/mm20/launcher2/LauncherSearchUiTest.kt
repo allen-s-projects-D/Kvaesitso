@@ -24,6 +24,7 @@ class LauncherSearchUiTest {
         // The launcher contains perpetual animations; freeze the Compose clock so the
         // idling resource does not wait for animations that are designed never to finish.
         composeRule.mainClock.autoAdvance = false
+        composeRule.mainClock.advanceTimeBy(1_000)
 
         val searchField = composeRule.onNodeWithContentDescription("Search")
         searchField.assertExists()
