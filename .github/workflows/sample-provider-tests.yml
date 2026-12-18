@@ -63,11 +63,11 @@ jobs:
           sdkmanager --install \
             "platforms;android-35" \
             "system-images;android-35;google_apis;x86_64"
-          printf 'no\\n' | avdmanager create avd --force \
+          printf 'no\n' | avdmanager create avd --force \
             -n "milauncher-ci" \
             --package "system-images;android-35;google_apis;x86_64" \
             --device "pixel_2"
-          printf 'hw.cpu.ncore=2\\n' >> "$ANDROID_AVD_HOME/milauncher-ci.avd/config.ini"
+          printf 'hw.cpu.ncore=2\n' >> "$ANDROID_AVD_HOME/milauncher-ci.avd/config.ini"
 
       - name: Boot emulator and run sample-provider tests
         env:
