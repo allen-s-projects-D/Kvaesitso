@@ -141,7 +141,7 @@ class PluginIntegrationTest {
     fun launcherCannotReadProtectedPluginDataAfterPermissionRevocation() {
         assumeTrue(
             "This test is enabled by the emulator workflow after the sample fixture revokes access",
-            instrumentation.arguments.getString("pluginPermissionExpectation") == "revoked",
+            InstrumentationRegistry.getArguments().getString("pluginPermissionExpectation") == "revoked",
         )
 
         assertThrows(SecurityException::class.java) {
