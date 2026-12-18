@@ -49,6 +49,7 @@ class LauncherLifecycleAccessibilityTest {
             }
         }
         composeRule.activityRule.scenario.recreate()
+        composeRule.mainClock.advanceTimeBy(1_000)
         composeRule.waitForIdle()
     }
 
@@ -84,6 +85,7 @@ class LauncherLifecycleAccessibilityTest {
         search.assertTextEquals("app:settings")
 
         composeRule.activityRule.scenario.recreate()
+        composeRule.mainClock.advanceTimeBy(1_000)
         composeRule.waitForIdle()
         composeRule.onNodeWithContentDescription("Search").assertIsDisplayed()
     }
@@ -100,6 +102,7 @@ class LauncherLifecycleAccessibilityTest {
         try {
             runShell("settings put system font_scale 1.3")
             composeRule.activityRule.scenario.recreate()
+            composeRule.mainClock.advanceTimeBy(1_000)
             composeRule.waitForIdle()
             composeRule.mainClock.advanceTimeBy(1_000)
 
@@ -113,6 +116,7 @@ class LauncherLifecycleAccessibilityTest {
         } finally {
             runShell("settings put system font_scale $originalScale")
             composeRule.activityRule.scenario.recreate()
+            composeRule.mainClock.advanceTimeBy(1_000)
             composeRule.waitForIdle()
             composeRule.mainClock.advanceTimeBy(1_000)
         }
