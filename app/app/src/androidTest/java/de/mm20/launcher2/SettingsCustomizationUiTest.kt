@@ -40,6 +40,42 @@ class SettingsCustomizationUiTest {
     }
 
     @Test
+    fun gridAppearanceControlsAreAvailable() {
+        val context = composeRule.activity
+        composeRule.onNodeWithText(context.getString(R.string.preference_screen_icons))
+            .performClick()
+
+        listOf(
+            R.string.preference_grid_horizontal_spacing,
+            R.string.preference_grid_vertical_spacing,
+            R.string.preference_grid_label_size,
+            R.string.preference_grid_label_lines,
+            R.string.preference_grid_label_weight,
+        ).forEach { resource ->
+            composeRule.onNodeWithText(context.getString(resource))
+                .performScrollTo()
+                .assertIsDisplayed()
+        }
+    }
+
+    @Test
+    fun screenOrientationOffersDevicePortraitAndLandscapeModes() {
+        val context = composeRule.activity
+        composeRule.onNodeWithText(context.getString(R.string.preference_screen_homescreen))
+            .performClick()
+        composeRule.onNodeWithText(context.getString(R.string.preference_screen_orientation))
+            .performScrollTo()
+            .performClick()
+
+        composeRule.onNodeWithText(context.getString(R.string.preference_orientation_follow_device))
+            .assertIsDisplayed()
+        composeRule.onNodeWithText(context.getString(R.string.preference_orientation_portrait))
+            .assertIsDisplayed()
+        composeRule.onNodeWithText(context.getString(R.string.preference_orientation_landscape))
+            .assertIsDisplayed()
+    }
+
+    @Test
     fun gesturePresetCanBeAppliedFromTheSettingsInterface() {
         val context = composeRule.activity
 

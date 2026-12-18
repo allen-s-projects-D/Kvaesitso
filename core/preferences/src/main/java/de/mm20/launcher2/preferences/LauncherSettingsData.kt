@@ -113,6 +113,11 @@ data class LauncherSettingsData internal constructor(
     val gridLabels: Boolean = true,
     val gridList: Boolean = false,
     val gridListIcons: Boolean = true,
+    val gridHorizontalSpacing: Int = 4,
+    val gridVerticalSpacing: Int = 4,
+    val gridLabelTextSize: Int = 12,
+    val gridLabelMaxLines: Int = 1,
+    val gridLabelWeight: GridLabelWeight = GridLabelWeight.Normal,
 
     val searchBarStyle: SearchBarStyle = SearchBarStyle.Transparent,
     val searchBarColors: SearchBarColors = SearchBarColors.Auto,
@@ -343,6 +348,13 @@ enum class SearchBarColors {
     Auto,
     Light,
     Dark,
+}
+
+@Serializable
+enum class GridLabelWeight {
+    Normal,
+    Medium,
+    Bold,
 }
 
 @Serializable

@@ -22,3 +22,14 @@ You can also use the search field to search for icons in installed icon packs.
 ## Tags
 
 Assign and remove [tags](../concepts/tags).
+
+
+## Grid and screen layout customization
+
+Open **Settings → Icons → Grid** to tune the launcher result grid. You can change icon size,
+column count, horizontal and vertical spacing, label size, label line count, and label weight.
+These settings are persisted and apply to grid-based app and search results. Use **Reset grid
+layout** to restore the defaults without changing icon packs or theme selections.
+
+Open **Settings → Home screen → Screen orientation** to choose whether the launcher follows the
+device, stays in portrait, or stays in landscape.

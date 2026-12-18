@@ -23,7 +23,6 @@ import de.mm20.launcher2.preferences.ui.GestureSettings
 import de.mm20.launcher2.preferences.ui.UiSettings
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import org.koin.core.component.KoinComponent
@@ -138,11 +137,11 @@ class HomescreenSettingsScreenVM(
         uiSettings.setDockRows(rows)
     }
 
-    val fixedRotation = uiSettings.orientation.map { it != ScreenOrientation.Auto }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), null)
+    val orientation = uiSettings.orientation
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), ScreenOrientation.Auto)
 
-    fun setFixedRotation(fixedRotation: Boolean) {
-        uiSettings.setOrientation(if (fixedRotation) ScreenOrientation.Portrait else ScreenOrientation.Auto)
+    fun setOrientation(orientation: ScreenOrientation) {
+        uiSettings.setOrientation(orientation)
     }
 
     val widgetEditButton = uiSettings.widgetEditButton

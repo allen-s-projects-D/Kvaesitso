@@ -47,12 +47,14 @@ import androidx.navigation3.runtime.NavKey
 import de.mm20.launcher2.icons.IconPack
 import de.mm20.launcher2.icons.LauncherIcon
 import de.mm20.launcher2.preferences.IconShape
+import de.mm20.launcher2.preferences.GridLabelWeight
 import de.mm20.launcher2.preferences.ui.GridSettings
 import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.DismissableBottomSheet
 import de.mm20.launcher2.ui.component.ShapedLauncherIcon
 import de.mm20.launcher2.ui.component.getShape
 import de.mm20.launcher2.ui.component.preferences.GuardedPreference
+import de.mm20.launcher2.ui.component.preferences.ListPreference
 import de.mm20.launcher2.ui.component.preferences.Preference
 import de.mm20.launcher2.ui.component.preferences.PreferenceCategory
 import de.mm20.launcher2.ui.component.preferences.PreferenceScreen
@@ -102,9 +104,9 @@ fun IconsSettingsScreen() {
                 SliderPreference(
                     title = stringResource(R.string.preference_grid_icon_size),
                     value = grid.iconSize,
-                    step = 8,
-                    min = 32,
-                    max = 64,
+                    step = 4,
+                    min = 24,
+                    max = 80,
                     onValueChanged = {
                         viewModel.setIconSize(it)
                     }
@@ -117,6 +119,56 @@ fun IconsSettingsScreen() {
                         viewModel.setShowLabels(it)
                     }
                 )
+                AnimatedVisibility(!grid.showList) {
+                    Column {
+                        SliderPreference(
+                            title = stringResource(R.string.preference_grid_horizontal_spacing),
+                            value = grid.horizontalSpacing,
+                            min = 0,
+                            max = 20,
+                            step = 2,
+                            onValueChanged = viewModel::setHorizontalSpacing,
+                        )
+                        SliderPreference(
+                            title = stringResource(R.string.preference_grid_vertical_spacing),
+                            value = grid.verticalSpacing,
+                            min = 0,
+                            max = 20,
+                            step = 2,
+                            onValueChanged = viewModel::setVerticalSpacing,
+                        )
+                    }
+                }
+                AnimatedVisibility(!grid.showList && grid.showLabels) {
+                    Column {
+                        SliderPreference(
+                            title = stringResource(R.string.preference_grid_label_size),
+                            value = grid.labelTextSize,
+                            min = 10,
+                            max = 18,
+                            step = 1,
+                            onValueChanged = viewModel::setLabelTextSize,
+                        )
+                        SliderPreference(
+                            title = stringResource(R.string.preference_grid_label_lines),
+                            value = grid.labelMaxLines,
+                            min = 1,
+                            max = 3,
+                            step = 1,
+                            onValueChanged = viewModel::setLabelMaxLines,
+                        )
+                        ListPreference(
+                            title = stringResource(R.string.preference_grid_label_weight),
+                            items = listOf(
+                                stringResource(R.string.preference_grid_label_weight_normal) to GridLabelWeight.Normal,
+                                stringResource(R.string.preference_grid_label_weight_medium) to GridLabelWeight.Medium,
+                                stringResource(R.string.preference_grid_label_weight_bold) to GridLabelWeight.Bold,
+                            ),
+                            value = grid.labelWeight,
+                            onValueChanged = viewModel::setLabelWeight,
+                        )
+                    }
+                }
                 SwitchPreference(
                     title = stringResource(R.string.preference_grid_list_style),
                     summary = stringResource(R.string.preference_grid_list_style_summary),
@@ -145,6 +197,11 @@ fun IconsSettingsScreen() {
                     onValueChanged = {
                         viewModel.setColumnCount(it)
                     }
+                )
+                Preference(
+                    title = stringResource(R.string.preference_grid_reset),
+                    summary = stringResource(R.string.preference_grid_reset_summary),
+                    onClick = viewModel::resetGridSettings,
                 )
             }
         }

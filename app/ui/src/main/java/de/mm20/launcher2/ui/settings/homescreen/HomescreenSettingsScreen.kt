@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavKey
+import de.mm20.launcher2.preferences.ScreenOrientation
 import de.mm20.launcher2.preferences.SearchBarColors
 import de.mm20.launcher2.preferences.SearchBarStyle
 import de.mm20.launcher2.preferences.SystemBarColors
@@ -69,7 +70,7 @@ fun HomescreenSettingsScreen() {
 
     val dock by viewModel.dock.collectAsStateWithLifecycle(null)
     val dockRows by viewModel.dockRows.collectAsStateWithLifecycle(1)
-    val fixedRotation by viewModel.fixedRotation.collectAsStateWithLifecycle(null)
+    val orientation by viewModel.orientation.collectAsStateWithLifecycle(ScreenOrientation.Auto)
     val widgetsOnHomeScreen by viewModel.widgetsOnHomeScreen.collectAsStateWithLifecycle(null)
     val editButton by viewModel.widgetEditButton.collectAsStateWithLifecycle(null)
     val searchBarStyle by viewModel.searchBarStyle.collectAsStateWithLifecycle(null)
@@ -88,13 +89,15 @@ fun HomescreenSettingsScreen() {
     PreferenceScreen(title = stringResource(id = R.string.preference_screen_homescreen)) {
         item {
             PreferenceCategory {
-                SwitchPreference(
-                    title = stringResource(R.string.preference_layout_fixed_rotation),
-                    summary = stringResource(R.string.preference_layout_fixed_rotation_summary),
-                    value = fixedRotation == true,
-                    onValueChanged = {
-                        viewModel.setFixedRotation(it)
-                    },
+                ListPreference(
+                    title = stringResource(R.string.preference_screen_orientation),
+                    items = listOf(
+                        stringResource(R.string.preference_orientation_follow_device) to ScreenOrientation.Auto,
+                        stringResource(R.string.preference_orientation_portrait) to ScreenOrientation.Portrait,
+                        stringResource(R.string.preference_orientation_landscape) to ScreenOrientation.Landscape,
+                    ),
+                    value = orientation,
+                    onValueChanged = viewModel::setOrientation,
                 )
             }
         }
