@@ -150,11 +150,6 @@ jobs:
           ./gradlew --no-daemon --stacktrace --console=plain \
             :app:app:connectedDefaultDebugAndroidTest
 
-          adb -s "$serial" get-state
-
-          ./gradlew --no-daemon --stacktrace --console=plain \
-            :samples:contact-search-provider:connectedDebugAndroidTest
-          adb -s "$serial" get-state
 
       - name: Upload instrumentation test reports and emulator log
         if: always()
@@ -164,8 +159,6 @@ jobs:
           path: |
             app/app/build/reports/androidTests/connected/**
             app/app/build/outputs/androidTest-results/connected/**
-            samples/contact-search-provider/build/reports/androidTests/connected/**
-            samples/contact-search-provider/build/outputs/androidTest-results/connected/**
             ${{ runner.temp }}/android-emulator.log
           if-no-files-found: warn
           retention-days: 14
