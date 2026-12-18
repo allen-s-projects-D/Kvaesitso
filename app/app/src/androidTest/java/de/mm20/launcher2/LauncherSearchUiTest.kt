@@ -4,11 +4,11 @@ import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.mm20.launcher2.ui.launcher.LauncherActivity
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -21,6 +21,10 @@ class LauncherSearchUiTest {
 
     @Test
     fun operatorQueryCanBeEnteredAndReturnsAnInstalledApplication() {
+        // The launcher contains perpetual animations. Keep the Compose test clock deterministic
+        // so Espresso does not wait forever for an animation that is designed never to finish.
+        composeRule.mainClock.autoAdvance = false
+
         val searchField = composeRule.onNodeWithContentDescription("Search")
         searchField.assertExists()
         searchField.performClick()
@@ -31,6 +35,9 @@ class LauncherSearchUiTest {
             composeRule.onAllNodesWithText("Settings").fetchSemanticsNodes().isNotEmpty()
         }
 
-        composeRule.onNodeWithText("Settings").assertExists()
+        assertTrue(
+            "The search result should expose Settings",
+            composeRule.onAllNodesWithText("Settings").fetchSemanticsNodes().isNotEmpty(),
+        )
     }
 }

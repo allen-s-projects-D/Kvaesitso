@@ -52,7 +52,23 @@ Build a debug APK and install it on the same Android user/profile as a compatibl
 
 The repository sample apps are offline and use synthetic data.
 
-## 4. Before publishing
+## 4. Automated provider instrumentation tests
+
+The offline contact sample includes Android instrumentation tests for the exported provider. They
+install the sample APK on an emulator and exercise discovery without permission, permission denial,
+grant and revocation, stable result IDs, empty and unmatched queries, unsupported paths, and
+caller-cancelled requests.
+
+Run the provider tests on a connected device or emulator:
+
+```sh
+./gradlew :samples:contact-search-provider:connectedDebugAndroidTest
+```
+
+The main emulator workflow runs these checks alongside the launcher UI tests. Keep provider tests
+offline and synthetic so they are repeatable and do not require a real account or private data.
+
+## 5. Before publishing
 
 - Pin the SDK version and note the minimum launcher version for newly introduced APIs.
 - Verify the provider authority is unique and will not change.
