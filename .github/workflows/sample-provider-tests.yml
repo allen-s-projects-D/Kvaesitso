@@ -1,0 +1,157 @@
+name: Sample contact provider instrumentation
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sample-provider-instrumented-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  sample-provider-tests:
+    name: Sample provider instrumentation (Android emulator)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle and cache dependencies
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Make Gradle wrapper executable
+        run: chmod +x gradlew
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: "platform-tools emulator"
+
+      - name: Enable KVM for Android emulator when available
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -e /dev/kvm ]]; then
+            sudo chmod 666 /dev/kvm || true
+          fi
+          if "$ANDROID_HOME/emulator/emulator" -accel-check >/dev/null 2>&1; then
+            echo "KVM acceleration is available."
+          else
+            echo "KVM acceleration is unavailable; the emulator will use software emulation."
+          fi
+
+      - name: Install Android 15 emulator
+        env:
+          ANDROID_I_WANT_MY_TCG: "yes"
+          ANDROID_AVD_HOME: ${{ runner.temp }}/android-avd
+        run: |
+          set -euo pipefail
+          mkdir -p "$ANDROID_AVD_HOME"
+          sdkmanager --install \
+            "platforms;android-35" \
+            "system-images;android-35;google_apis;x86_64"
+          printf 'no\\n' | avdmanager create avd --force \
+            -n "milauncher-ci" \
+            --package "system-images;android-35;google_apis;x86_64" \
+            --device "pixel_2"
+          printf 'hw.cpu.ncore=2\\n' >> "$ANDROID_AVD_HOME/milauncher-ci.avd/config.ini"
+
+      - name: Boot emulator and run sample-provider tests
+        env:
+          ANDROID_I_WANT_MY_TCG: "yes"
+          ANDROID_AVD_HOME: ${{ runner.temp }}/android-avd
+        shell: bash
+        run: |
+          set -euo pipefail
+          port=5554
+          serial="emulator-${port}"
+          avd_name="milauncher-ci"
+          emulator_log="${RUNNER_TEMP}/android-emulator.log"
+
+          acceleration=off
+          if "$ANDROID_HOME/emulator/emulator" -accel-check >/dev/null 2>&1; then
+            acceleration=on
+          fi
+          echo "Starting Android emulator with acceleration=$acceleration"
+
+          adb start-server
+          "$ANDROID_HOME/emulator/emulator" -port "$port" -avd "$avd_name" \
+            -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim \
+            -accel "$acceleration" >"$emulator_log" 2>&1 &
+          emulator_pid=$!
+
+          cleanup() {
+            adb -s "$serial" emu kill >/dev/null 2>&1 || true
+            if kill -0 "$emulator_pid" 2>/dev/null; then
+              kill "$emulator_pid" >/dev/null 2>&1 || true
+            fi
+          }
+          trap cleanup EXIT
+
+          timeout 180 adb -s "$serial" wait-for-device
+
+          boot_deadline=$((SECONDS + 900))
+          boot_completed=false
+          while (( SECONDS < boot_deadline )); do
+            boot_state="$(adb -s "$serial" shell getprop sys.boot_completed 2>/dev/null | tr -d '[:space:]' || true)"
+            if [[ "$boot_state" == "1" ]]; then
+              boot_completed=true
+              break
+            fi
+            sleep 2
+          done
+
+          if [[ "$boot_completed" != "true" ]]; then
+            echo "Android emulator did not finish booting within 15 minutes."
+            tail -n 120 "$emulator_log" || true
+            exit 1
+          fi
+
+          input_ready=false
+          for attempt in $(seq 1 300); do
+            service_state="$(adb -s "$serial" shell service check input 2>&1 || true)"
+            if [[ "$service_state" == *"found"* && "$service_state" != *"not found"* ]]; then
+              input_ready=true
+              break
+            fi
+            sleep 1
+          done
+
+          if [[ "$input_ready" != "true" ]]; then
+            echo "Android input service did not become available within five minutes."
+            tail -n 120 "$emulator_log" || true
+            exit 1
+          fi
+
+          adb -s "$serial" shell input keyevent 82
+          adb -s "$serial" shell settings put global window_animation_scale 0.0
+          adb -s "$serial" shell settings put global transition_animation_scale 0.0
+          adb -s "$serial" shell settings put global animator_duration_scale 0.0
+
+          ./gradlew --no-daemon --stacktrace --console=plain \
+            :samples:contact-search-provider:connectedDebugAndroidTest
+
+      - name: Upload sample-provider test reports and emulator log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sample-provider-instrumented-test-reports
+          path: |
+            samples/contact-search-provider/build/reports/androidTests/connected/**
+            samples/contact-search-provider/build/outputs/androidTest-results/connected/**
+            ${{ runner.temp }}/android-emulator.log
+          if-no-files-found: warn
+          retention-days: 14
