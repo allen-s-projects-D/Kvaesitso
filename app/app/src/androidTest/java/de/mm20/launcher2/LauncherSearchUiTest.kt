@@ -21,6 +21,8 @@ class LauncherSearchUiTest {
 
     @Test
     fun operatorQueryCanBeEnteredAndReturnsAnInstalledApplication() {
+        composeRule.mainClock.autoAdvance = false
+
         val searchField = composeRule.onNodeWithContentDescription("Search")
         searchField.assertExists()
         searchField.performClick()

@@ -82,7 +82,7 @@ abstract class QueryPluginApi<TQuery, TResult>(
                     return@suspendCancellableCoroutine
                 }
 
-                val results = cursor.getData() ?: emptyList()
+                val results = cursor.use { it.getData() } ?: emptyList()
                 it.resume(results)
             }
         }
@@ -121,7 +121,7 @@ abstract class QueryPluginApi<TQuery, TResult>(
                 return@suspendCancellableCoroutine
             }
 
-            val result = cursor.getData()?.firstOrNull()
+            val result = cursor.use { it.getData()?.firstOrNull() }
 
             if (result == null) {
                 it.resume(Result.success(null))
@@ -166,13 +166,15 @@ abstract class QueryPluginApi<TQuery, TResult>(
                 return@suspendCancellableCoroutine
             }
 
-            if (cursor.extras?.getBoolean(SearchPluginContract.Extras.NotUpdated) == true) {
-                cursor.close()
+            val (notUpdated, result) = cursor.use {
+                it.extras?.getBoolean(SearchPluginContract.Extras.NotUpdated) == true to
+                    it.getData()?.firstOrNull()
+            }
+
+            if (notUpdated) {
                 it.resume(Result.failure(NotUpdated()))
                 return@suspendCancellableCoroutine
             }
-
-            val result = cursor.getData()?.firstOrNull()
 
             if (result == null) {
                 it.resume(Result.success(null))

@@ -1,17 +1,15 @@
 # Plugin testing
 
-Test a plugin at three levels: compile-time SDK compatibility, provider behavior, and installation
-against the launcher.
+Test a plugin at four levels: compile-time SDK compatibility, provider behavior, launcher/plugin
+integration, and publication readiness.
 
 ## 1. Compile against the SDK
 
 Run the repository checks from its root:
 
-```sh
-./gradlew :plugins:sdk:test
-./gradlew :samples:weather-provider:assembleDebug
-./gradlew :samples:contact-search-provider:assembleDebug
-```
+    ./gradlew :plugins:sdk:test
+    ./gradlew :samples:weather-provider:assembleDebug
+    ./gradlew :samples:contact-search-provider:assembleDebug
 
 For an external plugin repository, use the published SDK dependency and run its Android unit tests
 and app build. Keep the SDK version pinned in version control.
@@ -25,15 +23,14 @@ For each provider, cover:
 
 - Empty, exact, partial, no-match, and malformed queries.
 - Stable, unique result IDs across repeated searches and process restarts.
-- Missing/deleted items: return `null` only when the item is gone.
+- Missing/deleted items: return null only when the item is gone.
 - Temporary offline, authentication, rate-limit, and server errors: report a failure rather than
   pretending an item was deleted.
-- `allowNetwork = false`: assert that no network client is called.
-- Locale handling through `SearchParams.lang`.
-- Cancellation: stop work when the request is canceled and propagate
-  `CancellationException`.
+- allowNetwork = false: assert that no network client is called.
+- Locale handling through SearchParams.lang.
+- Cancellation: stop work when the request is canceled and propagate CancellationException.
 - Permission denial and setup-required states.
-- Saved-item restoration for the selected `StorageStrategy`.
+- Saved-item restoration for the selected StorageStrategy.
 
 Use deterministic fake repositories and HTTP responses. Do not make tests depend on a live API,
 real accounts, or private user data.
@@ -52,7 +49,49 @@ Build a debug APK and install it on the same Android user/profile as a compatibl
 
 The repository sample apps are offline and use synthetic data.
 
-## 4. Before publishing
+## 4. Automated launcher/plugin integration tests
+
+The Android instrumented-test workflow installs the contact-search sample APK beside the launcher
+debug APK on an Android emulator. It then exercises the real cross-package ContentProvider boundary
+from the launcher package:
+
+- Package installation and discovery through PluginScanner, including both sample providers.
+- Permission grant, protected provider calls, and permission revocation through the SDK
+  PluginPermissionManager.
+- Launcher PluginApi parsing of both StoreCopy and StoreReference configuration Bundles.
+- Search result cursor serialization, including result IDs, names, and content URIs.
+- Offline search with network=false. The sample app intentionally does not request INTERNET
+  permission, and the workflow disables emulator Wi-Fi and cellular data for this suite.
+- The actual PluginContactSerializer/PluginContactDeserializer saved-result path for both
+  StoreCopy and StoreReference strategies.
+- StoreReference rehydration through the provider root/{id} path after the plugin process is killed
+  and restarted.
+
+The workflow uses a sample-app instrumentation fixture to grant or revoke the launcher debug app,
+its instrumentation-test APK, and the data:contacts instrumentation test app in the plugin SDK's
+DataStore. Android instrumentation can make provider calls under either package identity depending
+on the Context used by the test.
+The fixture is test-only and is a no-op unless CI passes an explicit action and package list. The
+launcher instrumentation suite then checks access from the real caller identity.
+
+Run the integration checks on a connected Android emulator or device:
+
+    ./gradlew :plugins:sdk:test
+    ./gradlew :samples:contact-search-provider:connectedDebugAndroidTest
+    ./gradlew :data:contacts:connectedAndroidTest
+    ./gradlew :app:app:connectedDefaultDebugAndroidTest
+
+The GitHub Actions workflow performs the permission setup, launcher tests, revocation, and
+post-revocation checks automatically. Its instrumentation reports and emulator log are uploaded
+as workflow artifacts.
+
+The compatibility test covers the checked-in launcher and SDK pair (SDK 2.3.0 in the version
+catalog), while PluginApiCompatibilityTest pins the public wire identifiers and serialized values.
+The current plugin protocol has no runtime SDK/launcher version handshake, so this is not a
+historical binary-compatibility matrix. When a plugin adopts newer APIs, document its minimum
+supported launcher version and test against each launcher release it claims to support.
+
+## 5. Before publishing
 
 - Pin the SDK version and note the minimum launcher version for newly introduced APIs.
 - Verify the provider authority is unique and will not change.
