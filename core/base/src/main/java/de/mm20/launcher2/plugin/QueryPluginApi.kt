@@ -82,7 +82,7 @@ abstract class QueryPluginApi<TQuery, TResult>(
                     return@suspendCancellableCoroutine
                 }
 
-                val results = cursor.getData() ?: emptyList()
+                val results = cursor.use { it.getData() } ?: emptyList()
                 it.resume(results)
             }
         }
@@ -121,7 +121,7 @@ abstract class QueryPluginApi<TQuery, TResult>(
                 return@suspendCancellableCoroutine
             }
 
-            val result = cursor.getData()?.firstOrNull()
+            val result = cursor.use { it.getData()?.firstOrNull() }
 
             if (result == null) {
                 it.resume(Result.success(null))
@@ -166,13 +166,18 @@ abstract class QueryPluginApi<TQuery, TResult>(
                 return@suspendCancellableCoroutine
             }
 
-            if (cursor.extras?.getBoolean(SearchPluginContract.Extras.NotUpdated) == true) {
-                cursor.close()
-                it.resume(Result.failure(NotUpdated()))
+            val refreshResult: Pair<Boolean, TResult?> = cursor.use { resultCursor ->
+                val isNotUpdated =
+                    resultCursor.extras?.getBoolean(SearchPluginContract.Extras.NotUpdated) == true
+                val refreshedResult = resultCursor.getData()?.firstOrNull()
+                isNotUpdated to refreshedResult
+            }
+            val (notUpdated, result) = refreshResult
+
+            if (notUpdated) {
+                it.resume(Result.failure<TResult?>(NotUpdated()))
                 return@suspendCancellableCoroutine
             }
-
-            val result = cursor.getData()?.firstOrNull()
 
             if (result == null) {
                 it.resume(Result.success(null))

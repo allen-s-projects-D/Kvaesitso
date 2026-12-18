@@ -24,5 +24,19 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </provider>
+
+        <provider
+            android:name=".SampleSavedContactSearchPlugin"
+            android:authorities="${applicationId}.savedcontacts"
+            android:exported="true"
+            android:label="@string/plugin_provider_label">
+            <meta-data
+                android:name="de.mm20.launcher2.plugin.description"
+                android:value="@string/plugin_provider_description" />
+            <intent-filter>
+                <action android:name="de.mm20.launcher2.action.PLUGIN" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </provider>
     </application>
 </manifest>
