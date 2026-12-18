@@ -1,5 +1,7 @@
 # Feature Requests
 
-If you have an idea for a new feature, just create a new issue. Please be as descriptive as possible, this will greatly enhance your chances of not simply being ignored.
+**GitHub Issues is currently disabled for this repository**, so the public feature-request form is not available.
 
-Approved requests will be marked with the <Badge type="info">[enhancement](https://github.com/allen-s-projects-D/miLauncher/labels/enhancement)</Badge> label. However this does not give any information about how soon the feature will be implemented.
+When issue intake is enabled, describe the problem you are trying to solve, the workflow affected, and the outcome you expect. Explain why existing launcher settings or plugins do not already address the need. Focus on the user problem rather than prescribing a specific implementation.
+
+Please do not open an implementation pull request solely to register an idea. Pull requests should contain a concrete change and follow the [contribution guide](./pull-requests).

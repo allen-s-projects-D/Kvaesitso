@@ -1,6 +1,6 @@
 # miLauncher Privacy Policy
 
-*Last updated: December 16, 2026*
+*Last updated: December 18, 2026*
 
 miLauncher is a community-maintained rebrand and continuation of the Kvaesitso open-source Android launcher. This policy describes the data handled by the launcher and the choices available to you.
 
@@ -29,7 +29,7 @@ miLauncher disables cleartext HTTP traffic for the app. Network services must us
 
 ## Crash and diagnostic reports
 
-Crash and exception reports are stored locally in the app's private storage. They are not transmitted automatically. You can inspect and share a report from the Debug settings. Sharing opens Android's system chooser or a GitHub issue draft; information is sent only after you choose a destination and confirm the share or submit action. Review report contents before sharing because stack traces and device details can include identifying or sensitive information.
+Crash and exception reports are stored locally in the app's private storage. They are not transmitted automatically. You can inspect and share a report from the Debug settings. Sharing opens Android's system chooser or a report destination; information is sent only after you choose a destination and confirm the share or submit action. Review report contents before sharing because stack traces and device details can include identifying or sensitive information.
 
 ## Backups and data retention
 

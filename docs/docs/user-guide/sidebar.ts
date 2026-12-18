@@ -6,6 +6,10 @@ export const UserGuideSidebar: DefaultTheme.SidebarItem[] = [
     link: '/docs/user-guide/',
   },
   {
+    text: 'Download and install',
+    link: '/docs/user-guide/downloads',
+  },
+  {
     text: 'Frequently Asked Questions',
     link: '/docs/user-guide/faq',
   },
@@ -122,7 +126,7 @@ export const UserGuideSidebar: DefaultTheme.SidebarItem[] = [
         link: '/docs/user-guide/troubleshooting/crashreporter',
       },
       {
-        text: 'Reccuring Permission Requests',
+        text: 'Recurring Permission Requests',
         link: '/docs/user-guide/troubleshooting/granted-permissions',
       },
       {
