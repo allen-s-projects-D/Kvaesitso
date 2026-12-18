@@ -76,6 +76,20 @@ class SettingsCustomizationUiTest {
     }
 
     @Test
+    fun surfaceOpacityAndBorderControlsAreAvailable() {
+        val context = composeRule.activity
+        composeRule.onNodeWithText(context.getString(R.string.preference_screen_appearance))
+            .performClick()
+
+        composeRule.onNodeWithText(context.getString(R.string.preference_surface_opacity))
+            .performScrollTo()
+            .assertIsDisplayed()
+        composeRule.onNodeWithText(context.getString(R.string.preference_surface_border))
+            .performScrollTo()
+            .assertIsDisplayed()
+    }
+
+    @Test
     fun gesturePresetCanBeAppliedFromTheSettingsInterface() {
         val context = composeRule.activity
 

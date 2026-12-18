@@ -146,20 +146,20 @@ class UiSettings internal constructor(
     val cardStyle
         get() = launcherDataStore.data.map {
             CardStyle(
-                opacity = it.surfacesOpacity,
-                borderWidth = it.surfacesBorderWidth,
+                opacity = it.surfacesOpacity.coerceIn(0.2f, 1f),
+                borderWidth = it.surfacesBorderWidth.coerceIn(0, 4),
             )
         }
 
     fun setCardOpacity(opacity: Float) {
         launcherDataStore.update {
-            it.copy(surfacesOpacity = opacity)
+            it.copy(surfacesOpacity = opacity.coerceIn(0.2f, 1f))
         }
     }
 
     fun setCardBorderWidth(borderWidth: Int) {
         launcherDataStore.update {
-            it.copy(surfacesBorderWidth = borderWidth)
+            it.copy(surfacesBorderWidth = borderWidth.coerceIn(0, 4))
         }
     }
 

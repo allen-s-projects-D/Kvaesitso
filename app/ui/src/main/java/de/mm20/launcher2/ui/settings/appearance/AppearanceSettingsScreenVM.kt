@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import de.mm20.launcher2.preferences.ColorScheme
 import de.mm20.launcher2.preferences.WallpaperColorSource
+import de.mm20.launcher2.preferences.ui.CardStyle
 import de.mm20.launcher2.preferences.ui.UiSettings
 import de.mm20.launcher2.themes.ThemeRepository
 import kotlinx.coroutines.flow.SharingStarted
@@ -72,5 +73,16 @@ class AppearanceSettingsScreenVM : ViewModel(), KoinComponent {
 
     fun setHighContrastColors(enabled: Boolean) {
         uiSettings.setHighContrastColors(enabled)
+    }
+
+    val cardStyle = uiSettings.cardStyle
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), CardStyle())
+
+    fun setCardOpacity(opacity: Float) {
+        uiSettings.setCardOpacity(opacity)
+    }
+
+    fun setCardBorderWidth(borderWidth: Int) {
+        uiSettings.setCardBorderWidth(borderWidth)
     }
 }

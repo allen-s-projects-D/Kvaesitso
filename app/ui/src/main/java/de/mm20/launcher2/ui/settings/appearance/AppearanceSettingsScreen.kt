@@ -17,6 +17,7 @@ import de.mm20.launcher2.ui.component.preferences.ListPreference
 import de.mm20.launcher2.ui.component.preferences.Preference
 import de.mm20.launcher2.ui.component.preferences.PreferenceCategory
 import de.mm20.launcher2.ui.component.preferences.PreferenceScreen
+import de.mm20.launcher2.ui.component.preferences.SliderPreference
 import de.mm20.launcher2.ui.component.preferences.SwitchPreference
 import de.mm20.launcher2.ui.locals.LocalBackStack
 import de.mm20.launcher2.ui.locals.LocalBackStack
@@ -40,6 +41,7 @@ fun AppearanceSettingsScreen() {
     val compatModeColors by viewModel.compatModeColors.collectAsState()
     val wallpaperColorSource by viewModel.wallpaperColorSource.collectAsStateWithLifecycle()
     val highContrastColors by viewModel.highContrastColors.collectAsStateWithLifecycle(false)
+    val cardStyle by viewModel.cardStyle.collectAsStateWithLifecycle()
 
     val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) {
         if (it == null) {
@@ -64,6 +66,26 @@ fun AppearanceSettingsScreen() {
                         if (newValue == null) return@ListPreference
                         viewModel.setColorScheme(newValue)
                     }
+                )
+            }
+        }
+        item {
+            PreferenceCategory(title = stringResource(R.string.preference_category_surfaces)) {
+                SliderPreference(
+                    title = stringResource(R.string.preference_surface_opacity),
+                    value = cardStyle.opacity,
+                    min = 0.2f,
+                    max = 1f,
+                    step = 0.05f,
+                    onValueChanged = viewModel::setCardOpacity,
+                )
+                SliderPreference(
+                    title = stringResource(R.string.preference_surface_border),
+                    value = cardStyle.borderWidth,
+                    min = 0,
+                    max = 4,
+                    step = 1,
+                    onValueChanged = viewModel::setCardBorderWidth,
                 )
             }
         }

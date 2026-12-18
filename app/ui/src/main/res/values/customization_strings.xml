@@ -14,4 +14,7 @@
     <string name="preference_orientation_follow_device">Follow device</string>
     <string name="preference_orientation_portrait">Portrait</string>
     <string name="preference_orientation_landscape">Landscape</string>
+    <string name="preference_category_surfaces">Surfaces</string>
+    <string name="preference_surface_opacity">Card opacity</string>
+    <string name="preference_surface_border">Card outline thickness</string>
 </resources>
