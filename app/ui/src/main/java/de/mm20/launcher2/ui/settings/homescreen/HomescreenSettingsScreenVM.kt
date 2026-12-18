@@ -19,6 +19,7 @@ import de.mm20.launcher2.preferences.SearchBarColors
 import de.mm20.launcher2.preferences.SearchBarStyle
 import de.mm20.launcher2.preferences.SystemBarColors
 import de.mm20.launcher2.preferences.ui.ClockWidgetSettings
+import de.mm20.launcher2.preferences.ui.DockSettings
 import de.mm20.launcher2.preferences.ui.GestureSettings
 import de.mm20.launcher2.preferences.ui.UiSettings
 import kotlinx.coroutines.flow.SharingStarted
@@ -136,6 +137,16 @@ class HomescreenSettingsScreenVM(
     fun setDockRows(rows: Int) {
         uiSettings.setDockRows(rows)
     }
+
+    val dockSettings = uiSettings.dockSettings
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), DockSettings())
+
+    fun setDockColumnCount(columns: Int) = uiSettings.setDockColumnCount(columns)
+    fun setDockIconSize(size: Int) = uiSettings.setDockIconSize(size)
+    fun setDockLabels(showLabels: Boolean) = uiSettings.setDockLabels(showLabels)
+    fun setDockHorizontalSpacing(spacing: Int) = uiSettings.setDockHorizontalSpacing(spacing)
+    fun setDockVerticalSpacing(spacing: Int) = uiSettings.setDockVerticalSpacing(spacing)
+    fun resetDockSettings() = uiSettings.resetDockSettings()
 
     val orientation = uiSettings.orientation
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), ScreenOrientation.Auto)

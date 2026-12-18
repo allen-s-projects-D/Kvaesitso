@@ -43,6 +43,7 @@ import de.mm20.launcher2.preferences.ScreenOrientation
 import de.mm20.launcher2.preferences.SearchBarColors
 import de.mm20.launcher2.preferences.SearchBarStyle
 import de.mm20.launcher2.preferences.SystemBarColors
+import de.mm20.launcher2.preferences.ui.DockSettings
 import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.DismissableBottomSheet
 import de.mm20.launcher2.ui.component.SearchBar
@@ -70,6 +71,7 @@ fun HomescreenSettingsScreen() {
 
     val dock by viewModel.dock.collectAsStateWithLifecycle(null)
     val dockRows by viewModel.dockRows.collectAsStateWithLifecycle(1)
+    val dockSettings by viewModel.dockSettings.collectAsStateWithLifecycle(DockSettings())
     val orientation by viewModel.orientation.collectAsStateWithLifecycle(ScreenOrientation.Auto)
     val widgetsOnHomeScreen by viewModel.widgetsOnHomeScreen.collectAsStateWithLifecycle(null)
     val editButton by viewModel.widgetEditButton.collectAsStateWithLifecycle(null)
@@ -121,15 +123,56 @@ fun HomescreenSettingsScreen() {
                     },
                 )
                 AnimatedVisibility(dock == true) {
-                    SliderPreference(
-                        title = stringResource(R.string.preference_clockwidget_dock_rows),
-                        value = dockRows,
-                        min = 1,
-                        max = 4,
-                        onValueChanged = {
-                            viewModel.setDockRows(it)
-                        }
-                    )
+                    Column {
+                        SliderPreference(
+                            title = stringResource(R.string.preference_clockwidget_dock_rows),
+                            value = dockRows,
+                            min = 1,
+                            max = 4,
+                            onValueChanged = viewModel::setDockRows,
+                        )
+                        SliderPreference(
+                            title = stringResource(R.string.preference_clockwidget_dock_columns),
+                            value = dockSettings.columnCount,
+                            min = 3,
+                            max = 12,
+                            onValueChanged = viewModel::setDockColumnCount,
+                        )
+                        SliderPreference(
+                            title = stringResource(R.string.preference_clockwidget_dock_icon_size),
+                            value = dockSettings.iconSize,
+                            min = 24,
+                            max = 80,
+                            step = 4,
+                            onValueChanged = viewModel::setDockIconSize,
+                        )
+                        SliderPreference(
+                            title = stringResource(R.string.preference_clockwidget_dock_horizontal_spacing),
+                            value = dockSettings.horizontalSpacing,
+                            min = 0,
+                            max = 20,
+                            step = 2,
+                            onValueChanged = viewModel::setDockHorizontalSpacing,
+                        )
+                        SliderPreference(
+                            title = stringResource(R.string.preference_clockwidget_dock_vertical_spacing),
+                            value = dockSettings.verticalSpacing,
+                            min = 0,
+                            max = 20,
+                            step = 2,
+                            onValueChanged = viewModel::setDockVerticalSpacing,
+                        )
+                        SwitchPreference(
+                            title = stringResource(R.string.preference_clockwidget_dock_labels),
+                            value = dockSettings.showLabels,
+                            onValueChanged = viewModel::setDockLabels,
+                        )
+                        Preference(
+                            title = stringResource(R.string.preference_clockwidget_dock_reset),
+                            summary = stringResource(R.string.preference_clockwidget_dock_reset_summary),
+                            onClick = viewModel::resetDockSettings,
+                        )
+                    }
                 }
                 SwitchPreference(
                     title = stringResource(R.string.preference_widgets_on_home_screen),
