@@ -37,6 +37,9 @@ android {
             jvmTarget.set(JvmTarget.JVM_11)
         }
     }
+    lint {
+        baseline = file("lint-baseline.xml")
+    }
     namespace = "de.mm20.launcher2.i18n"
 }
 

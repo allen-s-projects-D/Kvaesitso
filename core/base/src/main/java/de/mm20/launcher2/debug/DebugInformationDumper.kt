@@ -6,12 +6,13 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.text.SimpleDateFormat
-import java.util.*
+import java.util.Date
+import java.util.Locale
 
 class DebugInformationDumper {
 
     suspend fun dump(context: Context): String {
-        val df = SimpleDateFormat("yyyy-MM-dd-HHmmss")
+        val df = SimpleDateFormat("yyyy-MM-dd-HHmmss", Locale.US)
         val file = File(
             context.getExternalFilesDir(null),
             "kvaesitso-log-${df.format(Date(System.currentTimeMillis()))}"
@@ -25,7 +26,7 @@ class DebugInformationDumper {
                     .use { input ->
                         var line = input.readLine()
                         while (line != null) {
-                            fos.write("$line\n")
+                            fos.write("${line}\n")
                             line = input.readLine()
                         }
                     }
@@ -35,7 +36,7 @@ class DebugInformationDumper {
     }
 
     suspend fun exportDatabases(context: Context): String {
-        val df = SimpleDateFormat("yyyy-MM-dd-HHmmss")
+        val df = SimpleDateFormat("yyyy-MM-dd-HHmmss", Locale.US)
         val exportFile = File(
             context.getExternalFilesDir(null),
             "room-${df.format(Date(System.currentTimeMillis()))}.db"
