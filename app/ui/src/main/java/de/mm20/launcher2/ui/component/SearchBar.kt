@@ -34,7 +34,6 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -66,7 +65,7 @@ fun SearchBar(
 ) {
 
     val transition = updateTransition(level, label = "Searchbar")
-    val context = LocalContext.current
+    val searchPlaceholder = stringResource(R.string.search_bar_placeholder)
 
     val elevation by transition.animateDp(
         label = "elevation",
@@ -160,7 +159,7 @@ fun SearchBar(
                     ) {
                         if (value.isEmpty()) {
                             Text(
-                                text = stringResource(R.string.search_bar_placeholder),
+                                text = searchPlaceholder,
                                 style = MaterialTheme.typography.titleMedium,
                                 color = contentColor
                             )
@@ -173,7 +172,7 @@ fun SearchBar(
                                 .focusRequester(focusRequester)
                                 .fillMaxWidth()
                                 .semantics {
-                                    contentDescription = context.getString(R.string.search_bar_placeholder)
+                                    contentDescription = searchPlaceholder
                                 },
                             textStyle = MaterialTheme.typography.titleMedium.copy(
                                 color = contentColor

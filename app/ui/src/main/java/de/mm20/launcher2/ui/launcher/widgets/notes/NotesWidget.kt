@@ -47,6 +47,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -76,7 +77,13 @@ fun NotesWidget(
     onWidgetAdd: (widget: Widget, offset: Int) -> Unit,
 ) {
     val context = LocalContext.current
+    val locale = LocalLocale.current.platformLocale
     val snackbarHostState = LocalSnackbarHostState.current
+    val fileWriteErrorDescription = stringResource(R.string.note_widget_file_write_error_description)
+    val fileReadErrorDescription = stringResource(R.string.note_widget_file_read_error_description)
+    val noteDismissedMessage = stringResource(R.string.notes_widget_dismissed)
+    val undoActionLabel = stringResource(R.string.action_undo)
+    val exportFilenameFormat = stringResource(R.string.notes_widget_export_filename)
     val lifecycleOwner = LocalLifecycleOwner.current
 
     var showConflictResolveSheet by remember { mutableStateOf(false) }
@@ -222,7 +229,7 @@ fun NotesWidget(
                         colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
                         onClick = {
                             readWriteErrorSheetText =
-                                context.getString(R.string.note_widget_file_write_error_description)
+                                fileWriteErrorDescription
                         }) {
                         Icon(
                             modifier = Modifier
@@ -238,7 +245,7 @@ fun NotesWidget(
                         colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
                         onClick = {
                             readWriteErrorSheetText =
-                                context.getString(R.string.note_widget_file_read_error_description)
+                                fileReadErrorDescription
                         }) {
                         Icon(
                             modifier = Modifier
@@ -352,8 +359,8 @@ fun NotesWidget(
 
                                     lifecycleOwner.lifecycleScope.launch {
                                         val result = snackbarHostState.showSnackbar(
-                                            message = context.getString(R.string.notes_widget_dismissed),
-                                            actionLabel = context.getString(R.string.action_undo),
+                                            message = noteDismissedMessage,
+                                            actionLabel = undoActionLabel,
                                             duration = SnackbarDuration.Short,
                                         )
                                         if (result == SnackbarResult.ActionPerformed) {
@@ -380,11 +387,10 @@ fun NotesWidget(
         onDismiss = { readWriteErrorSheetText = null },
         onRelink = {
             linkFileLauncher.launch(
-                context.getString(
-                    R.string.notes_widget_export_filename,
-                    ZonedDateTime.now().format(
-                        DateTimeFormatter.ISO_INSTANT
-                    )
+                String.format(
+                    locale,
+                    exportFilenameFormat,
+                    ZonedDateTime.now().format(DateTimeFormatter.ISO_INSTANT)
                 )
             )
         },
