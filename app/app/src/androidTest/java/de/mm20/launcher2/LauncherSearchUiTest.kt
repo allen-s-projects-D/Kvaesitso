@@ -43,8 +43,9 @@ class LauncherSearchUiTest {
                 uiSettings.searchBarStyle.first { it == SearchBarStyle.Solid }
             }
         }
+        composeRule.mainClock.autoAdvance = false
         composeRule.activityRule.scenario.recreate()
-        composeRule.waitForIdle()
+        composeRule.mainClock.advanceTimeBy(1_000)
     }
 
     @After
