@@ -81,6 +81,7 @@ class LauncherLifecycleAccessibilityTest {
         )
 
         search.performClick()
+        composeRule.mainClock.advanceTimeBy(1_000)
         search.performTextInput("app:settings")
         search.assertTextEquals("app:settings")
 
@@ -98,6 +99,7 @@ class LauncherLifecycleAccessibilityTest {
             recreatedSearch.fetchSemanticsNode().config.contains(SemanticsActions.SetText),
         )
         recreatedSearch.performClick()
+        composeRule.mainClock.advanceTimeBy(1_000)
         recreatedSearch.performTextInput("app:settings")
         recreatedSearch.assertTextEquals("app:settings")
     }
