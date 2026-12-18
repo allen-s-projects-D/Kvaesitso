@@ -87,7 +87,19 @@ class LauncherLifecycleAccessibilityTest {
         composeRule.activityRule.scenario.recreate()
         composeRule.mainClock.advanceTimeBy(1_000)
         composeRule.waitForIdle()
-        composeRule.onNodeWithContentDescription("Search").assertIsDisplayed()
+
+        // Search text is session state and is reset on activity recreation. The field itself
+        // must remain accessible and accept a new query after the activity is rebuilt.
+        val recreatedSearch = composeRule.onNodeWithContentDescription("Search")
+        recreatedSearch.assertIsDisplayed()
+            .assertHasClickAction()
+        assertTrue(
+            "Recreated search must expose a set-text accessibility action",
+            recreatedSearch.fetchSemanticsNode().config.contains(SemanticsActions.SetText),
+        )
+        recreatedSearch.performClick()
+        recreatedSearch.performTextInput("app:settings")
+        recreatedSearch.assertTextEquals("app:settings")
     }
 
     @Test
