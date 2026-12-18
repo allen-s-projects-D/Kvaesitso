@@ -14,7 +14,9 @@ permissions:
 
 concurrency:
   group: performance-benchmarks-${{ github.ref }}
-  cancel-in-progress: false
+  # New commits supersede stale diagnostics runs on the same ref instead of waiting
+  # behind an outdated emulator/benchmark session.
+  cancel-in-progress: true
 
 jobs:
   performance:
