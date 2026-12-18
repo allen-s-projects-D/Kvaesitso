@@ -24,6 +24,7 @@ class LauncherSearchUiTest {
         // The launcher contains perpetual animations. Keep the Compose test clock deterministic
         // so Espresso does not wait forever for an animation that is designed never to finish.
         composeRule.mainClock.autoAdvance = false
+        composeRule.mainClock.advanceTimeBy(1_000)
 
         val searchField = composeRule.onNodeWithContentDescription("Search")
         searchField.assertExists()
