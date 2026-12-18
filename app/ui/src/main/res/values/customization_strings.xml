@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preference_grid_horizontal_spacing">Horizontal spacing</string>
+    <string name="preference_grid_vertical_spacing">Vertical spacing</string>
+    <string name="preference_grid_label_size">Label text size</string>
+    <string name="preference_grid_label_lines">Label lines</string>
+    <string name="preference_grid_label_weight">Label weight</string>
+    <string name="preference_grid_label_weight_normal">Normal</string>
+    <string name="preference_grid_label_weight_medium">Medium</string>
+    <string name="preference_grid_label_weight_bold">Bold</string>
+    <string name="preference_grid_reset">Reset grid layout</string>
+    <string name="preference_grid_reset_summary">Restore the default icon size, spacing, labels and columns</string>
+    <string name="preference_screen_orientation">Screen orientation</string>
+    <string name="preference_orientation_follow_device">Follow device</string>
+    <string name="preference_orientation_portrait">Portrait</string>
+    <string name="preference_orientation_landscape">Landscape</string>
+</resources>

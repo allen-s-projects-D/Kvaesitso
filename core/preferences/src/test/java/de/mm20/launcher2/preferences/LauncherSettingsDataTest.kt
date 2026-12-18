@@ -21,6 +21,12 @@ class LauncherSettingsDataTest {
         Assert.assertEquals(WallpaperColorSource.Primary, settings.wallpaperColorSource)
         Assert.assertFalse(settings.searchInstantOpenApps)
         Assert.assertFalse(settings.uiHighContrastColors)
+        Assert.assertEquals(4, settings.gridHorizontalSpacing)
+        Assert.assertEquals(4, settings.gridVerticalSpacing)
+        Assert.assertEquals(12, settings.gridLabelTextSize)
+        Assert.assertEquals(1, settings.gridLabelMaxLines)
+        Assert.assertEquals(GridLabelWeight.Normal, settings.gridLabelWeight)
+        Assert.assertEquals(ScreenOrientation.Auto, settings.uiOrientation)
     }
 
     @Test
@@ -29,6 +35,12 @@ class LauncherSettingsDataTest {
             wallpaperColorSource = WallpaperColorSource.MostVibrant,
             searchInstantOpenApps = true,
             uiHighContrastColors = true,
+            gridHorizontalSpacing = 12,
+            gridVerticalSpacing = 16,
+            gridLabelTextSize = 16,
+            gridLabelMaxLines = 3,
+            gridLabelWeight = GridLabelWeight.Bold,
+            uiOrientation = ScreenOrientation.Landscape,
         )
 
         val decoded = json.decodeFromString<LauncherSettingsData>(
@@ -38,6 +50,12 @@ class LauncherSettingsDataTest {
         Assert.assertEquals(settings.wallpaperColorSource, decoded.wallpaperColorSource)
         Assert.assertEquals(settings.searchInstantOpenApps, decoded.searchInstantOpenApps)
         Assert.assertEquals(settings.uiHighContrastColors, decoded.uiHighContrastColors)
+        Assert.assertEquals(settings.gridHorizontalSpacing, decoded.gridHorizontalSpacing)
+        Assert.assertEquals(settings.gridVerticalSpacing, decoded.gridVerticalSpacing)
+        Assert.assertEquals(settings.gridLabelTextSize, decoded.gridLabelTextSize)
+        Assert.assertEquals(settings.gridLabelMaxLines, decoded.gridLabelMaxLines)
+        Assert.assertEquals(settings.gridLabelWeight, decoded.gridLabelWeight)
+        Assert.assertEquals(settings.uiOrientation, decoded.uiOrientation)
     }
 
     @Test
@@ -47,6 +65,12 @@ class LauncherSettingsDataTest {
         Assert.assertEquals(WallpaperColorSource.Primary, decoded.wallpaperColorSource)
         Assert.assertFalse(decoded.searchInstantOpenApps)
         Assert.assertFalse(decoded.uiHighContrastColors)
+        Assert.assertEquals(4, decoded.gridHorizontalSpacing)
+        Assert.assertEquals(4, decoded.gridVerticalSpacing)
+        Assert.assertEquals(12, decoded.gridLabelTextSize)
+        Assert.assertEquals(1, decoded.gridLabelMaxLines)
+        Assert.assertEquals(GridLabelWeight.Normal, decoded.gridLabelWeight)
+        Assert.assertEquals(ScreenOrientation.Auto, decoded.uiOrientation)
     }
 
     @Test

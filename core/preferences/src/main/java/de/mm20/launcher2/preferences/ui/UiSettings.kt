@@ -3,6 +3,7 @@ package de.mm20.launcher2.preferences.ui
 import de.mm20.launcher2.preferences.ColorScheme
 import de.mm20.launcher2.preferences.GestureAction
 import de.mm20.launcher2.preferences.IconShape
+import de.mm20.launcher2.preferences.GridLabelWeight
 import de.mm20.launcher2.preferences.LauncherDataStore
 import de.mm20.launcher2.preferences.WallpaperColorSource
 import de.mm20.launcher2.preferences.ScreenOrientation
@@ -25,6 +26,11 @@ data class GridSettings(
     val showLabels: Boolean = true,
     val showList: Boolean = false,
     val showListIcons: Boolean = true,
+    val horizontalSpacing: Int = 4,
+    val verticalSpacing: Int = 4,
+    val labelTextSize: Int = 12,
+    val labelMaxLines: Int = 1,
+    val labelWeight: GridLabelWeight = GridLabelWeight.Normal,
 )
 
 class UiSettings internal constructor(
@@ -50,8 +56,13 @@ class UiSettings internal constructor(
                 showLabels = it.gridLabels,
                 showList = it.gridList,
                 showListIcons = it.gridListIcons,
-                iconSize = it.gridIconSize,
-                columnCount = it.gridColumnCount,
+                iconSize = it.gridIconSize.coerceIn(24, 80),
+                columnCount = it.gridColumnCount.coerceIn(3, 12),
+                horizontalSpacing = it.gridHorizontalSpacing.coerceIn(0, 20),
+                verticalSpacing = it.gridVerticalSpacing.coerceIn(0, 20),
+                labelTextSize = it.gridLabelTextSize.coerceIn(10, 18),
+                labelMaxLines = it.gridLabelMaxLines.coerceIn(1, 3),
+                labelWeight = it.gridLabelWeight,
             )
         }
 
@@ -82,6 +93,53 @@ class UiSettings internal constructor(
     fun setGridShowListIcons(showIcons: Boolean) {
         launcherDataStore.update {
             it.copy(gridListIcons = showIcons)
+        }
+    }
+
+    fun setGridHorizontalSpacing(spacing: Int) {
+        launcherDataStore.update {
+            it.copy(gridHorizontalSpacing = spacing.coerceIn(0, 20))
+        }
+    }
+
+    fun setGridVerticalSpacing(spacing: Int) {
+        launcherDataStore.update {
+            it.copy(gridVerticalSpacing = spacing.coerceIn(0, 20))
+        }
+    }
+
+    fun setGridLabelTextSize(size: Int) {
+        launcherDataStore.update {
+            it.copy(gridLabelTextSize = size.coerceIn(10, 18))
+        }
+    }
+
+    fun setGridLabelMaxLines(lines: Int) {
+        launcherDataStore.update {
+            it.copy(gridLabelMaxLines = lines.coerceIn(1, 3))
+        }
+    }
+
+    fun setGridLabelWeight(weight: GridLabelWeight) {
+        launcherDataStore.update {
+            it.copy(gridLabelWeight = weight)
+        }
+    }
+
+    fun resetGridSettings() {
+        launcherDataStore.update {
+            it.copy(
+                gridColumnCount = 5,
+                gridIconSize = 48,
+                gridLabels = true,
+                gridList = false,
+                gridListIcons = true,
+                gridHorizontalSpacing = 4,
+                gridVerticalSpacing = 4,
+                gridLabelTextSize = 12,
+                gridLabelMaxLines = 1,
+                gridLabelWeight = GridLabelWeight.Normal,
+            )
         }
     }
 

@@ -43,10 +43,12 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.roundToIntRect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.mm20.launcher2.search.AppShortcut
@@ -75,6 +77,7 @@ import de.mm20.launcher2.ui.launcher.search.website.WebsiteItemGridPopup
 import de.mm20.launcher2.ui.launcher.search.wikipedia.ArticleItemGridPopup
 import de.mm20.launcher2.ui.launcher.transitions.EnterHomeTransitionParams
 import de.mm20.launcher2.ui.launcher.transitions.HandleEnterHomeTransition
+import de.mm20.launcher2.preferences.GridLabelWeight
 import de.mm20.launcher2.ui.locals.LocalGridSettings
 import de.mm20.launcher2.ui.locals.LocalWindowSize
 import de.mm20.launcher2.ui.overlays.Overlay
@@ -87,11 +90,12 @@ fun GridItem(
     modifier: Modifier = Modifier,
     item: SavableSearchable,
     showLabels: Boolean = true,
-    labelMaxLines: Int = 1,
+    labelMaxLines: Int = LocalGridSettings.current.labelMaxLines,
     highlight: Boolean = false
 ) {
+    val gridSettings = LocalGridSettings.current
     val viewModel: SearchableItemVM = listItemViewModel(key = "search-${item.key}")
-    val iconSize = LocalGridSettings.current.iconSize.dp.toPixels()
+    val iconSize = gridSettings.iconSize.dp.toPixels()
 
     LaunchedEffect(item, iconSize) {
         viewModel.init(item, iconSize.toInt())
@@ -111,7 +115,10 @@ fun GridItem(
 
     Column(
         modifier = modifier
-            .padding(4.dp)
+            .padding(
+                horizontal = gridSettings.horizontalSpacing.dp,
+                vertical = gridSettings.verticalSpacing.dp,
+            )
             .combinedClickable(
                 onClick = {
                     if (!launchOnPress || !viewModel.launch(context, bounds)) {
@@ -146,7 +153,7 @@ fun GridItem(
                         bounds
                     ) { _, _ ->
                         ShapedLauncherIcon(
-                            size = LocalGridSettings.current.iconSize.dp,
+                            size = gridSettings.iconSize.dp,
                             icon = { icon })
                     }
                 }
@@ -181,7 +188,7 @@ fun GridItem(
                             iconShape
                         )
                         else Modifier,
-                size = LocalGridSettings.current.iconSize.dp,
+                size = gridSettings.iconSize.dp,
                 badge = { badge },
                 icon = { icon },
             )
@@ -193,8 +200,15 @@ fun GridItem(
                     .padding(vertical = 4.dp),
                 text = item.labelOverride ?: item.label,
                 textAlign = TextAlign.Center,
-                style = MaterialTheme.typography.bodySmall,
-                maxLines = labelMaxLines,
+                style = MaterialTheme.typography.bodySmall.copy(
+                    fontSize = gridSettings.labelTextSize.sp,
+                    fontWeight = when (gridSettings.labelWeight) {
+                        GridLabelWeight.Normal -> FontWeight.Normal
+                        GridLabelWeight.Medium -> FontWeight.Medium
+                        GridLabelWeight.Bold -> FontWeight.Bold
+                    },
+                ),
+                maxLines = labelMaxLines.coerceAtMost(gridSettings.labelMaxLines).coerceIn(1, 3),
                 overflow = TextOverflow.Ellipsis,
                 color = MaterialTheme.colorScheme.onBackground,
             )

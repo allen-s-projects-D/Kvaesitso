@@ -14,6 +14,7 @@ import de.mm20.launcher2.icons.LauncherIcon
 import de.mm20.launcher2.permissions.PermissionGroup
 import de.mm20.launcher2.permissions.PermissionsManager
 import de.mm20.launcher2.preferences.IconShape
+import de.mm20.launcher2.preferences.GridLabelWeight
 import de.mm20.launcher2.preferences.ui.BadgeSettings
 import de.mm20.launcher2.preferences.ui.IconSettings
 import de.mm20.launcher2.preferences.ui.UiSettings
@@ -59,6 +60,30 @@ class IconsSettingsScreenVM(
 
     fun setShowListIcons(showIcons: Boolean) {
         uiSettings.setGridShowListIcons(showIcons)
+    }
+
+    fun setHorizontalSpacing(spacing: Int) {
+        uiSettings.setGridHorizontalSpacing(spacing)
+    }
+
+    fun setVerticalSpacing(spacing: Int) {
+        uiSettings.setGridVerticalSpacing(spacing)
+    }
+
+    fun setLabelTextSize(size: Int) {
+        uiSettings.setGridLabelTextSize(size)
+    }
+
+    fun setLabelMaxLines(lines: Int) {
+        uiSettings.setGridLabelMaxLines(lines)
+    }
+
+    fun setLabelWeight(weight: GridLabelWeight) {
+        uiSettings.setGridLabelWeight(weight)
+    }
+
+    fun resetGridSettings() {
+        uiSettings.resetGridSettings()
     }
 
     val iconShape = uiSettings.iconShape
