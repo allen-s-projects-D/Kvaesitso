@@ -1,6 +1,7 @@
 package de.mm20.launcher2.microbenchmark
 
 import androidx.benchmark.junit4.BenchmarkRule
+import androidx.benchmark.junit4.measureRepeated
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.mm20.launcher2.search.ResultScore
 import org.junit.Rule
