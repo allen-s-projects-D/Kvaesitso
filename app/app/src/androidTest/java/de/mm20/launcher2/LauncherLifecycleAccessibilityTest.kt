@@ -53,7 +53,7 @@ class LauncherLifecycleAccessibilityTest {
         composeRule.mainClock.autoAdvance = false
         composeRule.activityRule.scenario.recreate()
         composeRule.mainClock.advanceTimeBy(1_000)
-        composeRule.waitForIdle()
+        composeRule.mainClock.advanceTimeBy(1_000)
     }
 
     @After
@@ -86,11 +86,12 @@ class LauncherLifecycleAccessibilityTest {
         search.performClick()
         composeRule.mainClock.advanceTimeBy(1_000)
         search.performTextInput("app:settings")
+        composeRule.mainClock.advanceTimeBy(1_000)
         search.assertTextEquals("app:settings")
 
         composeRule.activityRule.scenario.recreate()
         composeRule.mainClock.advanceTimeBy(1_000)
-        composeRule.waitForIdle()
+        composeRule.mainClock.advanceTimeBy(1_000)
 
         // Search text is session state and is reset on activity recreation. The field itself
         // must remain accessible and accept a new query after the activity is rebuilt.
@@ -120,7 +121,7 @@ class LauncherLifecycleAccessibilityTest {
             runShell("settings put system font_scale 1.3")
             composeRule.activityRule.scenario.recreate()
             composeRule.mainClock.advanceTimeBy(1_000)
-            composeRule.waitForIdle()
+            composeRule.mainClock.advanceTimeBy(1_000)
             composeRule.mainClock.advanceTimeBy(1_000)
 
             var appliedScale = 0f
@@ -134,7 +135,7 @@ class LauncherLifecycleAccessibilityTest {
             runShell("settings put system font_scale $originalScale")
             composeRule.activityRule.scenario.recreate()
             composeRule.mainClock.advanceTimeBy(1_000)
-            composeRule.waitForIdle()
+            composeRule.mainClock.advanceTimeBy(1_000)
             composeRule.mainClock.advanceTimeBy(1_000)
         }
     }
