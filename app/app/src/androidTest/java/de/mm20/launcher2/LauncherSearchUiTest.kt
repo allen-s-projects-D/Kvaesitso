@@ -8,12 +8,12 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.mm20.launcher2.ui.launcher.LauncherActivity
+import org.junit.Assert.assertTrue
 import de.mm20.launcher2.preferences.SearchBarStyle
 import de.mm20.launcher2.preferences.ui.UiSettings
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
-import org.junit.Assert.assertTrue
 import org.junit.After
 import org.junit.Before
 import org.koin.core.component.KoinComponent
@@ -64,8 +64,8 @@ class LauncherSearchUiTest {
 
     @Test
     fun operatorQueryCanBeEnteredAndReturnsAnInstalledApplication() {
-        // The launcher contains perpetual animations; freeze the Compose clock so the
-        // idling resource does not wait for animations that are designed never to finish.
+        // The launcher contains perpetual animations. Keep the Compose test clock deterministic
+        // so Espresso does not wait forever for an animation that is designed never to finish.
         composeRule.mainClock.autoAdvance = false
         composeRule.mainClock.advanceTimeBy(1_000)
 
@@ -83,7 +83,7 @@ class LauncherSearchUiTest {
         }
 
         assertTrue(
-            "The search results should include Settings",
+            "The search result should expose Settings",
             composeRule.onAllNodesWithText("Settings").fetchSemanticsNodes().isNotEmpty(),
         )
     }
