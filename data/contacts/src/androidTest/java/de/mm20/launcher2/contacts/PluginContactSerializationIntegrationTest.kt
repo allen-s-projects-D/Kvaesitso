@@ -77,9 +77,9 @@ class PluginContactSerializationIntegrationTest {
         assertContact(initial as PluginContact, StorageStrategy.StoreReference)
 
         awaitPluginProcessId()
-        // QueryPluginApi closes every cursor before returning, so the provider is no longer
-        // retained by a leaked client reference and Android can terminate it as a background process.
-        shell("am kill " + SAMPLE_PACKAGE)
+        // Force-stop terminates the provider even if Android still retains a provider binding.
+        // It preserves app data, allowing the subsequent content request to verify restoration.
+        shell("am force-stop " + SAMPLE_PACKAGE)
         awaitPluginProcessExit()
 
         val restored = restore(serialized)
