@@ -128,7 +128,10 @@ class PluginIntegrationTest {
         assertEquals("saved-ada", original.id)
 
         awaitPluginProcessId()
-        shell("am kill " + SAMPLE_PACKAGE)
+        // A provider bound from earlier ContentResolver calls is not considered a background
+        // process by ActivityManager, so `am kill` can leave it alive. Force-stop terminates
+        // all package processes and lets the subsequent provider query exercise a clean restart.
+        shell("am force-stop --user current " + SAMPLE_PACKAGE)
         awaitPluginProcessExit()
 
         val restored = queryContact(rootUri(SAVED_CONTACT_AUTHORITY, original.id))
