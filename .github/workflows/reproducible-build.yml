@@ -2,7 +2,10 @@ name: Reproducible release build
 
 on:
   pull_request:
-    branches: [main]
+    branches:
+      - main
+      - feat/expanded-launcher-customization
+      - feat/advanced-motion-design-logs
   push:
     branches: [main]
   workflow_dispatch:

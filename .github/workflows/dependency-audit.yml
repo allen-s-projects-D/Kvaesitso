@@ -2,7 +2,10 @@ name: Dependency audit
 
 on:
   pull_request:
-    branches: [main]
+    branches:
+      - main
+      - feat/expanded-launcher-customization
+      - feat/advanced-motion-design-logs
   push:
     branches: [main]
   schedule:
