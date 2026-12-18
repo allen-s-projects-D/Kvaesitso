@@ -16,7 +16,7 @@ class CrashReport(
 ) {
     companion object {
         suspend fun fromFile(file: File, loadStackTrace: Boolean): CrashReport {
-            val df = SimpleDateFormat("yyyy-MM-dd HH:mm:ss")
+            val df = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US)
             val time = df.parse(file.name.replace(Regex("[a-zA-Z_.]"), ""))
             val content = if (loadStackTrace) {
                 withContext(Dispatchers.IO) {

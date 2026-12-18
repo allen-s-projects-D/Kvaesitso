@@ -10,6 +10,10 @@ export const DeveloperGuideSidebar: DefaultTheme.SidebarItem[] = [
     link: '/docs/developer-guide/setup',
   },
   {
+    text: 'Repository linting',
+    link: '/docs/developer-guide/linting',
+  },
+  {
     text: 'Release & supply chain',
     link: '/docs/developer-guide/release',
   },

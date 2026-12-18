@@ -9,6 +9,7 @@ import de.mm20.launcher2.icons.TextLayer
 import de.mm20.launcher2.ktx.tryStartActivity
 import java.net.URLEncoder
 import java.text.SimpleDateFormat
+import java.util.Locale
 
 interface CalendarEvent : SavableSearchable {
     val color: Int?
@@ -31,7 +32,7 @@ interface CalendarEvent : SavableSearchable {
 
 
     override fun getPlaceholderIcon(context: Context): StaticLauncherIcon {
-        val df = SimpleDateFormat("dd")
+        val df = SimpleDateFormat("dd", Locale.getDefault())
         return StaticLauncherIcon(
             foregroundLayer = TextLayer(
                 text = df.format(startTime ?: endTime),
@@ -46,12 +47,7 @@ interface CalendarEvent : SavableSearchable {
         context.tryStartActivity(
             Intent(Intent.ACTION_VIEW)
                 .setData(
-                    "geo:0,0?q=${
-                        URLEncoder.encode(
-                            location,
-                            "utf8"
-                        )
-                    }".toUri()
+                    "geo:0,0?q=${URLEncoder.encode(location, "utf8")}".toUri()
                 )
                 .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         )

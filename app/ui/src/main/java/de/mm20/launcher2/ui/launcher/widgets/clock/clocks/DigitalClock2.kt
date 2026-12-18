@@ -9,12 +9,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import de.mm20.launcher2.ui.locals.LocalDarkTheme
 import java.text.SimpleDateFormat
-import java.util.Locale
 
 @Composable
 fun DigitalClock2(
@@ -28,6 +27,7 @@ fun DigitalClock2(
 ) {
 
     val verticalLayout = !compact
+    val locale = LocalLocale.current.platformLocale
     val color = if (useThemeColor) {
         if (!darkColors) {
             if (LocalDarkTheme.current) MaterialTheme.colorScheme.onPrimaryContainer
@@ -56,7 +56,7 @@ fun DigitalClock2(
             "hh:mm"
         }
     }
-    val formatter = SimpleDateFormat(formatString, Locale.getDefault())
+    val formatter = SimpleDateFormat(formatString, locale)
     Text(
         modifier = Modifier.padding(top = if (verticalLayout) 12.dp else 0.dp,
             bottom = if (verticalLayout) 12.dp else 0.dp,

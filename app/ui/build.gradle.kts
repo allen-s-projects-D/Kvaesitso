@@ -65,7 +65,7 @@ android {
     }
 
     lint {
-        abortOnError = false
+        abortOnError = true
     }
     namespace = "de.mm20.launcher2.ui"
 }
