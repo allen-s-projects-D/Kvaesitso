@@ -90,6 +90,29 @@ class SettingsCustomizationUiTest {
     }
 
     @Test
+    fun dockOffersIndependentGridLayoutControls() {
+        val context = composeRule.activity
+        composeRule.onNodeWithText(context.getString(R.string.preference_screen_homescreen))
+            .performClick()
+        composeRule.onNodeWithText(context.getString(R.string.preference_clockwidget_favorites_part))
+            .performScrollTo()
+            .performClick()
+
+        listOf(
+            R.string.preference_clockwidget_dock_columns,
+            R.string.preference_clockwidget_dock_icon_size,
+            R.string.preference_clockwidget_dock_horizontal_spacing,
+            R.string.preference_clockwidget_dock_vertical_spacing,
+            R.string.preference_clockwidget_dock_labels,
+            R.string.preference_clockwidget_dock_reset,
+        ).forEach { resource ->
+            composeRule.onNodeWithText(context.getString(resource))
+                .performScrollTo()
+                .assertIsDisplayed()
+        }
+    }
+
+    @Test
     fun gesturePresetCanBeAppliedFromTheSettingsInterface() {
         val context = composeRule.activity
 

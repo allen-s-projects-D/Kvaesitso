@@ -33,6 +33,14 @@ data class GridSettings(
     val labelWeight: GridLabelWeight = GridLabelWeight.Normal,
 )
 
+data class DockSettings(
+    val columnCount: Int = 5,
+    val iconSize: Int = 48,
+    val showLabels: Boolean = false,
+    val horizontalSpacing: Int = 4,
+    val verticalSpacing: Int = 4,
+)
+
 class UiSettings internal constructor(
     private val launcherDataStore: LauncherDataStore,
 ) {
@@ -435,7 +443,50 @@ class UiSettings internal constructor(
 
     fun setDockRows(rows: Int) {
         launcherDataStore.update {
-            it.copy(homeScreenDockRows = rows)
+            it.copy(homeScreenDockRows = rows.coerceIn(1, 4))
+        }
+    }
+
+    val dockSettings
+        get() = launcherDataStore.data.map { settings ->
+            DockSettings(
+                columnCount = (settings.homeScreenDockColumnCount ?: settings.gridColumnCount).coerceIn(3, 12),
+                iconSize = (settings.homeScreenDockIconSize ?: settings.gridIconSize).coerceIn(24, 80),
+                showLabels = settings.homeScreenDockLabels,
+                horizontalSpacing = (settings.homeScreenDockHorizontalSpacing ?: settings.gridHorizontalSpacing).coerceIn(0, 20),
+                verticalSpacing = (settings.homeScreenDockVerticalSpacing ?: settings.gridVerticalSpacing).coerceIn(0, 20),
+            )
+        }.distinctUntilChanged()
+
+    fun setDockColumnCount(columns: Int) {
+        launcherDataStore.update { it.copy(homeScreenDockColumnCount = columns.coerceIn(3, 12)) }
+    }
+
+    fun setDockIconSize(size: Int) {
+        launcherDataStore.update { it.copy(homeScreenDockIconSize = size.coerceIn(24, 80)) }
+    }
+
+    fun setDockLabels(showLabels: Boolean) {
+        launcherDataStore.update { it.copy(homeScreenDockLabels = showLabels) }
+    }
+
+    fun setDockHorizontalSpacing(spacing: Int) {
+        launcherDataStore.update { it.copy(homeScreenDockHorizontalSpacing = spacing.coerceIn(0, 20)) }
+    }
+
+    fun setDockVerticalSpacing(spacing: Int) {
+        launcherDataStore.update { it.copy(homeScreenDockVerticalSpacing = spacing.coerceIn(0, 20)) }
+    }
+
+    fun resetDockSettings() {
+        launcherDataStore.update {
+            it.copy(
+                homeScreenDockColumnCount = null,
+                homeScreenDockIconSize = null,
+                homeScreenDockHorizontalSpacing = null,
+                homeScreenDockVerticalSpacing = null,
+                homeScreenDockLabels = false,
+            )
         }
     }
 

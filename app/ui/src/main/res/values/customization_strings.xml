@@ -17,4 +17,11 @@
     <string name="preference_category_surfaces">Surfaces</string>
     <string name="preference_surface_opacity">Card opacity</string>
     <string name="preference_surface_border">Card outline thickness</string>
+    <string name="preference_clockwidget_dock_columns">Dock columns</string>
+    <string name="preference_clockwidget_dock_icon_size">Dock icon size</string>
+    <string name="preference_clockwidget_dock_horizontal_spacing">Dock horizontal spacing</string>
+    <string name="preference_clockwidget_dock_vertical_spacing">Dock vertical spacing</string>
+    <string name="preference_clockwidget_dock_labels">Show dock labels</string>
+    <string name="preference_clockwidget_dock_reset">Reset dock layout</string>
+    <string name="preference_clockwidget_dock_reset_summary">Use the main grid settings for dock size, columns and spacing</string>
 </resources>

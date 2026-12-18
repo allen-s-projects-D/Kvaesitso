@@ -65,6 +65,11 @@ data class LauncherSettingsData internal constructor(
 
     val homeScreenDock: Boolean = false,
     val homeScreenDockRows: Int = 1,
+    val homeScreenDockColumnCount: Int? = null,
+    val homeScreenDockIconSize: Int? = null,
+    val homeScreenDockHorizontalSpacing: Int? = null,
+    val homeScreenDockVerticalSpacing: Int? = null,
+    val homeScreenDockLabels: Boolean = false,
     val homeScreenWidgets: Boolean = false,
 
     val favoritesEnabled: Boolean = true,

@@ -29,6 +29,11 @@ class LauncherSettingsDataTest {
         Assert.assertEquals(ScreenOrientation.Auto, settings.uiOrientation)
         Assert.assertEquals(1f, settings.surfacesOpacity, 0f)
         Assert.assertEquals(0, settings.surfacesBorderWidth)
+        Assert.assertNull(settings.homeScreenDockColumnCount)
+        Assert.assertNull(settings.homeScreenDockIconSize)
+        Assert.assertNull(settings.homeScreenDockHorizontalSpacing)
+        Assert.assertNull(settings.homeScreenDockVerticalSpacing)
+        Assert.assertFalse(settings.homeScreenDockLabels)
     }
 
     @Test
@@ -45,6 +50,11 @@ class LauncherSettingsDataTest {
             uiOrientation = ScreenOrientation.Landscape,
             surfacesOpacity = 0.65f,
             surfacesBorderWidth = 3,
+            homeScreenDockColumnCount = 7,
+            homeScreenDockIconSize = 60,
+            homeScreenDockHorizontalSpacing = 10,
+            homeScreenDockVerticalSpacing = 12,
+            homeScreenDockLabels = true,
         )
 
         val decoded = json.decodeFromString<LauncherSettingsData>(
@@ -62,6 +72,11 @@ class LauncherSettingsDataTest {
         Assert.assertEquals(settings.uiOrientation, decoded.uiOrientation)
         Assert.assertEquals(settings.surfacesOpacity, decoded.surfacesOpacity, 0.001f)
         Assert.assertEquals(settings.surfacesBorderWidth, decoded.surfacesBorderWidth)
+        Assert.assertEquals(settings.homeScreenDockColumnCount, decoded.homeScreenDockColumnCount)
+        Assert.assertEquals(settings.homeScreenDockIconSize, decoded.homeScreenDockIconSize)
+        Assert.assertEquals(settings.homeScreenDockHorizontalSpacing, decoded.homeScreenDockHorizontalSpacing)
+        Assert.assertEquals(settings.homeScreenDockVerticalSpacing, decoded.homeScreenDockVerticalSpacing)
+        Assert.assertEquals(settings.homeScreenDockLabels, decoded.homeScreenDockLabels)
     }
 
     @Test
@@ -77,6 +92,11 @@ class LauncherSettingsDataTest {
         Assert.assertEquals(1, decoded.gridLabelMaxLines)
         Assert.assertEquals(GridLabelWeight.Normal, decoded.gridLabelWeight)
         Assert.assertEquals(ScreenOrientation.Auto, decoded.uiOrientation)
+        Assert.assertNull(decoded.homeScreenDockColumnCount)
+        Assert.assertNull(decoded.homeScreenDockIconSize)
+        Assert.assertNull(decoded.homeScreenDockHorizontalSpacing)
+        Assert.assertNull(decoded.homeScreenDockVerticalSpacing)
+        Assert.assertFalse(decoded.homeScreenDockLabels)
     }
 
     @Test

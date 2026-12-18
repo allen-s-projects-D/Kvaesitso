@@ -40,3 +40,12 @@ device, stays in portrait, or stays in landscape.
 Open **Settings → Appearance → Surfaces** to change the opacity and outline thickness of
 launcher cards. This setting applies across cards and popups that use the shared LauncherCard
 component, independently of the selected transparency theme.
+
+
+## Favorites dock layout
+
+Open **Settings → Home screen** and enable the clock's Favorites dock to configure its layout.
+The dock has independent row and column counts, icon size, horizontal and vertical spacing, and
+an optional label toggle. New and existing installations inherit the main grid's size, columns,
+and spacing until an individual dock setting is changed. **Reset dock layout** restores that
+inheritance without changing the main search grid.
