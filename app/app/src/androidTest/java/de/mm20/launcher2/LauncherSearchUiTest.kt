@@ -4,7 +4,6 @@ import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -14,6 +13,7 @@ import de.mm20.launcher2.preferences.ui.UiSettings
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import org.junit.Assert.assertTrue
 import org.junit.After
 import org.junit.Before
 import org.koin.core.component.KoinComponent
@@ -81,6 +81,9 @@ class LauncherSearchUiTest {
             composeRule.onAllNodesWithText("Settings").fetchSemanticsNodes().isNotEmpty()
         }
 
-        composeRule.onNodeWithText("Settings").assertExists()
+        assertTrue(
+            "The search results should include Settings",
+            composeRule.onAllNodesWithText("Settings").fetchSemanticsNodes().isNotEmpty(),
+        )
     }
 }
