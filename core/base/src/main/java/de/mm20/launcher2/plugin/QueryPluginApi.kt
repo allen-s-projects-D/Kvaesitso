@@ -166,13 +166,15 @@ abstract class QueryPluginApi<TQuery, TResult>(
                 return@suspendCancellableCoroutine
             }
 
-            val (notUpdated, result) = cursor.use {
-                it.extras?.getBoolean(SearchPluginContract.Extras.NotUpdated) == true to
-                    it.getData()?.firstOrNull()
+            val (notUpdated, result): Pair<Boolean, TResult?> = cursor.use { resultCursor ->
+                val isNotUpdated =
+                    resultCursor.extras?.getBoolean(SearchPluginContract.Extras.NotUpdated) == true
+                val refreshedResult = resultCursor.getData()?.firstOrNull()
+                isNotUpdated to refreshedResult
             }
 
             if (notUpdated) {
-                it.resume(Result.failure(NotUpdated()))
+                it.resume(Result.failure<TResult?>(NotUpdated()))
                 return@suspendCancellableCoroutine
             }
 
