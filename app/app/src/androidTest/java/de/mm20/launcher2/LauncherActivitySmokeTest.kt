@@ -16,6 +16,8 @@ class LauncherActivitySmokeTest {
             var activityIsUsable = false
             scenario.onActivity { activity ->
                 activityIsUsable = !activity.isFinishing && !activity.isDestroyed
+                // Finish explicitly so the smoke test does not rely on implicit scenario cleanup.
+                activity.finish()
             }
             Assert.assertTrue("LauncherActivity did not reach a usable state", activityIsUsable)
         }
