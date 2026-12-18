@@ -12,6 +12,15 @@ import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import de.mm20.launcher2.ui.launcher.LauncherActivity
+import de.mm20.launcher2.preferences.SearchBarStyle
+import de.mm20.launcher2.preferences.ui.UiSettings
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import org.junit.After
+import org.junit.Before
+import org.koin.core.component.KoinComponent
+import org.koin.core.component.inject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -20,6 +29,39 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class LauncherLifecycleAccessibilityTest {
+
+
+    private val uiSettings: UiSettings by lazy {
+        object : KoinComponent {
+            val settings: UiSettings by inject()
+        }.settings
+    }
+
+    private var originalSearchBarStyle: SearchBarStyle? = null
+
+    @Before
+    fun showSearchBarForUiTest() {
+        runBlocking {
+            originalSearchBarStyle = uiSettings.searchBarStyle.first()
+            uiSettings.setSearchBarStyle(SearchBarStyle.Solid)
+            withTimeout(5_000) {
+                uiSettings.searchBarStyle.first { it == SearchBarStyle.Solid }
+            }
+        }
+        composeRule.activityRule.scenario.recreate()
+        composeRule.waitForIdle()
+    }
+
+    @After
+    fun restoreSearchBarPreference() {
+        val originalStyle = originalSearchBarStyle ?: return
+        runBlocking {
+            uiSettings.setSearchBarStyle(originalStyle)
+            withTimeout(5_000) {
+                uiSettings.searchBarStyle.first { it == originalStyle }
+            }
+        }
+    }
 
     @get:Rule
     val composeRule = createAndroidComposeRule<LauncherActivity>()
