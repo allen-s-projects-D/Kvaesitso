@@ -1,0 +1,66 @@
+package de.mm20.launcher2
+
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import de.mm20.launcher2.ui.R
+import de.mm20.launcher2.ui.settings.SettingsActivity
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class SettingsCustomizationUiTest {
+
+    @get:Rule
+    val composeRule = createAndroidComposeRule<SettingsActivity>()
+
+    @Test
+    fun themeModeAndHighContrastCanBeChangedThroughSettings() {
+        val context = composeRule.activity
+
+        composeRule.onNodeWithText(context.getString(R.string.preference_screen_appearance))
+            .performClick()
+
+        composeRule.onNodeWithText(context.getString(R.string.preference_theme))
+            .performClick()
+        composeRule.onNodeWithText(context.getString(R.string.preference_theme_dark))
+            .performClick()
+
+        val highContrastTitle = context.getString(R.string.preference_high_contrast_colors)
+        composeRule.onNodeWithText(highContrastTitle)
+            .performScrollTo()
+            .assertIsDisplayed()
+            .performClick()
+        composeRule.onNodeWithText(highContrastTitle).assertIsDisplayed()
+    }
+
+    @Test
+    fun gesturePresetCanBeAppliedFromTheSettingsInterface() {
+        val context = composeRule.activity
+
+        composeRule.onNodeWithText(context.getString(R.string.preference_screen_gestures))
+            .performClick()
+        composeRule.onNodeWithText(context.getString(R.string.gesture_presets_title))
+            .performClick()
+        composeRule.onNodeWithText(context.getString(R.string.gesture_preset_navigation))
+            .performClick()
+
+        val swipeLeftTitle = context.getString(R.string.preference_gesture_swipe_left)
+        val notificationsLabel = context.getString(R.string.gesture_action_notifications)
+        composeRule.onNodeWithText(swipeLeftTitle)
+            .performScrollTo()
+            .assertIsDisplayed()
+
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            composeRule.onAllNodesWithText(notificationsLabel)
+                .fetchSemanticsNodes()
+                .isNotEmpty()
+        }
+        composeRule.onNodeWithText(notificationsLabel).assertIsDisplayed()
+    }
+}

@@ -18,7 +18,7 @@ jobs:
   emulator-tests:
     name: Launcher smoke tests (Android emulator)
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 90
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -39,6 +39,19 @@ jobs:
         uses: android-actions/setup-android@v4
         with:
           packages: "platform-tools emulator"
+
+      - name: Enable KVM for Android emulator when available
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -e /dev/kvm ]]; then
+            sudo chmod 666 /dev/kvm || true
+          fi
+          if "$ANDROID_HOME/emulator/emulator" -accel-check >/dev/null 2>&1; then
+            echo "KVM acceleration is available."
+          else
+            echo "KVM acceleration is unavailable; the emulator will use software emulation."
+          fi
 
       - name: Install Android 15 emulator
         env:
@@ -68,10 +81,16 @@ jobs:
           avd_name="milauncher-ci"
           emulator_log="${RUNNER_TEMP}/android-emulator.log"
 
+          acceleration=off
+          if "$ANDROID_HOME/emulator/emulator" -accel-check >/dev/null 2>&1; then
+            acceleration=on
+          fi
+          echo "Starting Android emulator with acceleration=$acceleration"
+
           adb start-server
           "$ANDROID_HOME/emulator/emulator" -port "$port" -avd "$avd_name" \
-            -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -accel off \
-            >"$emulator_log" 2>&1 &
+            -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim \
+            -accel "$acceleration" >"$emulator_log" 2>&1 &
           emulator_pid=$!
 
           cleanup() {
@@ -104,8 +123,9 @@ jobs:
           # sys.boot_completed can precede system-service registration. Wait for the
           # input service before sending a key event, rather than racing Android startup.
           input_ready=false
-          for attempt in $(seq 1 90); do
+          for attempt in $(seq 1 300); do
             service_state="$(adb -s "$serial" shell service check input 2>&1 || true)"
+            if (( attempt % 30 == 0 )); then echo "Waiting for Android input service ($attempt/300): $service_state"; fi
             if [[ "$service_state" == *"found"* && "$service_state" != *"not found"* ]]; then
               input_ready=true
               break
@@ -114,7 +134,7 @@ jobs:
           done
 
           if [[ "$input_ready" != "true" ]]; then
-            echo "Android input service did not become available."
+            echo "Android input service did not become available within five minutes. Last result: $service_state"
             tail -n 120 "$emulator_log" || true
             exit 1
           fi
@@ -125,7 +145,11 @@ jobs:
           adb -s "$serial" shell settings put global animator_duration_scale 0.0
           adb devices -l
 
-          ./gradlew --no-daemon --stacktrace --console=plain :app:app:connectedDefaultDebugAndroidTest
+          # Do not run connected-test tasks together: both Gradle tasks own the same ADB device,
+          # and overlapping instrumentation sessions can disconnect or replace each other.
+          ./gradlew --no-daemon --stacktrace --console=plain \
+            :app:app:connectedDefaultDebugAndroidTest
+
 
       - name: Upload instrumentation test reports and emulator log
         if: always()

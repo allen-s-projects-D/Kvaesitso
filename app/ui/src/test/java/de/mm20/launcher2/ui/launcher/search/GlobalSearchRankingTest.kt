@@ -83,4 +83,49 @@ class GlobalSearchRankingTest {
     fun emptyCandidateListHasNoBestMatch() {
         Assert.assertNull(selectGlobalBestMatch("anything", emptyList(), emptyMap()))
     }
+
+    @Test
+    fun largeCatalogSelectsTheStrongestCandidateNearTheEnd() {
+        val exact = StubResult(ResultScore.Unspecified)
+        val candidates = buildList {
+            repeat(15_000) { index ->
+                add(
+                    GlobalSearchRankingCandidate(
+                        StubResult(ResultScore.Unspecified),
+                        "utility:$index",
+                        "System utility $index",
+                    ),
+                )
+            }
+            add(GlobalSearchRankingCandidate(exact, "app:settings", "Settings"))
+        }
+
+        val selected = selectGlobalBestMatch(
+            query = "settings",
+            candidates = candidates,
+            usageWeights = emptyMap(),
+        )
+
+        Assert.assertSame(exact, selected)
+    }
+
+    @Test
+    fun nonFiniteAndNegativeUsageWeightsCannotCorruptRanking() {
+        val exact = StubResult(ResultScore(0.98f))
+        val unrelated = StubResult(ResultScore(0.1f))
+
+        val selected = selectGlobalBestMatch(
+            query = "settings",
+            candidates = listOf(
+                GlobalSearchRankingCandidate(exact, "exact", "Settings"),
+                GlobalSearchRankingCandidate(unrelated, "unrelated", "System"),
+            ),
+            usageWeights = mapOf(
+                "exact" to Double.NaN,
+                "unrelated" to Double.POSITIVE_INFINITY,
+            ),
+        )
+
+        Assert.assertSame(exact, selected)
+    }
 }
