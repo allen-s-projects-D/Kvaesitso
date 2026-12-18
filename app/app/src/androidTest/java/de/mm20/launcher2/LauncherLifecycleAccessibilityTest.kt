@@ -105,6 +105,7 @@ class LauncherLifecycleAccessibilityTest {
         recreatedSearch.performClick()
         composeRule.mainClock.advanceTimeBy(1_000)
         recreatedSearch.performTextInput("app:settings")
+        composeRule.mainClock.advanceTimeBy(1_000)
         recreatedSearch.assertTextEquals("app:settings")
     }
 
