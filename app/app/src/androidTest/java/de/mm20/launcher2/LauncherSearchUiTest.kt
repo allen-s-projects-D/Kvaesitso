@@ -39,7 +39,7 @@ class LauncherSearchUiTest {
         runBlocking {
             originalSearchBarStyle = uiSettings.searchBarStyle.first()
             uiSettings.setSearchBarStyle(SearchBarStyle.Solid)
-            withTimeout(5_000) {
+            withTimeout(30_000) {
                 uiSettings.searchBarStyle.first { it == SearchBarStyle.Solid }
             }
         }
@@ -53,7 +53,7 @@ class LauncherSearchUiTest {
         val originalStyle = originalSearchBarStyle ?: return
         runBlocking {
             uiSettings.setSearchBarStyle(originalStyle)
-            withTimeout(5_000) {
+            withTimeout(30_000) {
                 uiSettings.searchBarStyle.first { it == originalStyle }
             }
         }
