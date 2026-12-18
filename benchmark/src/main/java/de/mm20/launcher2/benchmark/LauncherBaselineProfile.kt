@@ -37,6 +37,8 @@ class LauncherBaselineProfile {
     @Test
     fun launcherStartup() = baselineProfileRule.collect(
         packageName = TARGET_PACKAGE,
+        maxIterations = 4,
+        stableIterations = 2,
         includeInStartupProfile = true,
     ) {
         pressHome()
@@ -47,6 +49,8 @@ class LauncherBaselineProfile {
     @Test
     fun launcherSearchJourney() = baselineProfileRule.collect(
         packageName = TARGET_PACKAGE,
+        maxIterations = 4,
+        stableIterations = 2,
     ) {
         pressHome()
         startActivityAndWait()
@@ -58,6 +62,8 @@ class LauncherBaselineProfile {
     @Test
     fun launcherSearchResultsScrollingJourney() = baselineProfileRule.collect(
         packageName = TARGET_PACKAGE,
+        maxIterations = 4,
+        stableIterations = 2,
     ) {
         pressHome()
         startActivityAndWait()
