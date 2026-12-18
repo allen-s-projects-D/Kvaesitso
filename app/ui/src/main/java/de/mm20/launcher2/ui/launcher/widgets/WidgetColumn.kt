@@ -27,7 +27,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInParent
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntOffset
@@ -52,7 +51,8 @@ fun WidgetColumn(
     parentId: String,
 ) {
 
-    val context = LocalContext.current
+    val widgetRemovedMessage = stringResource(R.string.widget_removed)
+    val undoActionLabel = stringResource(R.string.action_undo)
     val lifecycleOwner = LocalLifecycleOwner.current
     val viewModel: WidgetsVM = viewModel(
         key = "widgets-column-$parentId",
@@ -99,8 +99,8 @@ fun WidgetColumn(
                             lifecycleOwner.lifecycleScope.launch {
                                 viewModel.removeWidget(widget)
                                 val result = snackbarHostState.showSnackbar(
-                                    message = context.getString(R.string.widget_removed),
-                                    actionLabel = context.getString(R.string.action_undo),
+                                    message = widgetRemovedMessage,
+                                    actionLabel = undoActionLabel,
                                     duration = SnackbarDuration.Short,
                                 )
                                 if (result == SnackbarResult.ActionPerformed) {

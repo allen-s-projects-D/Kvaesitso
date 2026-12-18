@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <queries>
+        <provider android:authorities="de.mm20.launcher2.samples.contacts.contacts" />
+        <provider android:authorities="de.mm20.launcher2.samples.contacts.savedcontacts" />
+    </queries>
+</manifest>

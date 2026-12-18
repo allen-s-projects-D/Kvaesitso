@@ -89,7 +89,9 @@ jobs:
   lint:
     name: Android lint
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 60
+    permissions:
+      contents: write
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -106,20 +108,56 @@ jobs:
       - name: Make Gradle wrapper executable
         run: chmod +x gradlew
 
-      - name: Run launcher module lint
-        # Lint every app variant and the UI library. The repository-wide lint task currently
-        # fails on thousands of pre-existing translated-resource issues in core:i18n, unrelated
-        # to the launcher code under review.
+      - name: Generate initial core:i18n translated-resource baseline
+        if: hashFiles('core/i18n/lint-baseline.xml') == ''
         run: >
           ./gradlew --no-daemon --stacktrace
-          :app:app:lint :app:ui:lint
+          :core:i18n:lintDebug -Dlint.baselines.continue=true
 
-      - name: Upload lint reports
+      - name: Commit initial core:i18n lint baseline to this PR branch
+        if: >-
+          github.event_name == 'pull_request' &&
+          github.event.pull_request.head.repo.full_name == github.repository &&
+          github.head_ref == 'chore/repository-wide-linting' &&
+          hashFiles('core/i18n/lint-baseline.xml') != ''
+        env:
+          GITHUB_HEAD_REF: ${{ github.head_ref }}
+        run: |
+          set -euo pipefail
+          generated_baseline="${RUNNER_TEMP}/core-i18n-lint-baseline.xml"
+          cp core/i18n/lint-baseline.xml "$generated_baseline"
+          git fetch origin "$GITHUB_HEAD_REF"
+
+          if git cat-file -e "FETCH_HEAD:core/i18n/lint-baseline.xml" 2>/dev/null; then
+            # Another run may have committed the initial snapshot while this job was running.
+            git reset --hard FETCH_HEAD
+            if ! cmp -s "$generated_baseline" core/i18n/lint-baseline.xml; then
+              echo "::error::The generated core:i18n baseline differs from the already-committed snapshot."
+              exit 1
+            fi
+            echo "The initial core:i18n baseline is already committed."
+            exit 0
+          fi
+
+          git add core/i18n/lint-baseline.xml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore: add initial core i18n lint baseline"
+          git rebase FETCH_HEAD
+          git push origin "HEAD:refs/heads/${GITHUB_HEAD_REF}"
+
+      - name: Run repository-wide Android lint
+        run: >
+          ./gradlew --no-daemon --stacktrace --continue lint
+
+      - name: Upload lint reports and core:i18n baseline
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: android-lint-reports
-          path: "**/build/reports/lint-results-*.html"
+          path: |
+            **/build/reports/lint-results-*.html
+            core/i18n/lint-baseline.xml
           if-no-files-found: warn
           retention-days: 14
 
