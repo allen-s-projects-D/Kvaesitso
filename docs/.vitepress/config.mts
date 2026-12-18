@@ -10,6 +10,7 @@ export default defineConfig({
   themeConfig: {
     logo: '/miLauncher-mark.svg',
     nav: [
+      { text: 'Download', link: '/docs/user-guide/downloads' },
       { text: 'User Guide', link: '/docs/user-guide/' },
       { text: 'Developer Guide', link: '/docs/developer-guide/' },
       { text: 'Contributor Guide', link: '/docs/contributor-guide/' },

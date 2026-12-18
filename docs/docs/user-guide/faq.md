@@ -1,5 +1,5 @@
 ---
-sidebar_position: 2
+sidebar_position: 3
 ---
 
 # Frequently Asked Questions
@@ -8,76 +8,43 @@ sidebar_position: 2
 
 There are two options:
 
-1. Enable Settings > Home screen > Dock.
+1. Enable **Settings → Home screen → Dock**.
+2. Open the widgets list, select **Edit widgets → Add widget → Favorites**, and add the Favorites widget to the home screen.
 
-2. Scroll down to the end of the widgets list, select "Edit widgets" > "Add widget" > "Favorites" to
-   add
-   the favorites widget to the home screen.
+## What are the categories "Personal", "Private", and "Work" above the app grid?
 
-## What are these categories "Personal", "Private", and "Work" above the app grid?
-
-These categories aren't a feature of the launcher, but just a representation of Android's different
-profiles. Profiles are isolated spaces on your device that allow you to have separate apps, accounts,
-and data, independent of the main profile.
+These categories represent Android's different profiles. Profiles are isolated spaces on your device that can contain separate apps, accounts, and data.
 
 **Personal** is the main profile.
 
-**Work** is a work profile. Learn more about work
-profiles [here](https://www.android.com/enterprise/work-profile/).
-You can also use an app
-like [Insular](https://f-droid.org/de/packages/com.oasisfeng.island.fdroid/)
-or [Shelter](https://f-droid.org/de/packages/net.typeblog.shelter/) to create and manage a work
-profile.
+**Work** is a work profile. Learn more about [Android work profiles](https://www.android.com/enterprise/work-profile/). Apps such as [Insular](https://f-droid.org/de/packages/com.oasisfeng.island.fdroid/) or [Shelter](https://f-droid.org/de/packages/net.typeblog.shelter/) can also help manage work profiles.
 
-**Private** is the private space profile, available on Android 15 and higher. Learn more about
-private spaces [here](https://support.google.com/android/answer/15341885?hl=en).
+**Private** is Android's private space feature, available on Android 15 and newer. See [Google's private space documentation](https://support.google.com/android/answer/15341885?hl=en).
 
-## Can I remove / customize the clock?
+## Can I remove or customize the clock?
 
-Yes, you can customize the clock style by going to Settings > Home screen > Clock and selecting a
-different
-style. There is also an "empty style" that will remove the clock entirely.
+Yes. Open **Settings → Home screen → Clock** and select a different style. The empty style removes the clock.
 
-## The toggle to grant notification access or to enable the accessibility service is disabled
+## The toggle to grant notification access or enable the accessibility service is disabled
 
-Please refer to
-the [Restricted Settings on Android 13+](/docs/user-guide/troubleshooting/restricted-settings) page.
+See [Restricted Settings on Android 13+](/docs/user-guide/troubleshooting/restricted-settings).
 
-## The launcher keeps asking for notification access or accessibility service
+## The launcher keeps asking for notification access or accessibility access
 
-Please refer to [this page](/docs/user-guide/troubleshooting/granted-permissions).
+See [Recurring Permission Requests](/docs/user-guide/troubleshooting/granted-permissions).
 
-## I can't update to the latest version
+## I cannot update to the latest version
 
-Please refer to
-the [Launcher Cannot Be Updated](/docs/user-guide/troubleshooting/update-not-installed) page.
+Android requires compatible application IDs and signing certificates for in-place updates. See [Launcher Cannot Be Updated](/docs/user-guide/troubleshooting/update-not-installed).
 
 ## Why is wallpaper blur not supported on my device?
 
-Wallpaper blur is available if:
+Wallpaper blur requires Android 12 or newer, battery saver to be disabled, and device support for [cross-window blur](https://source.android.com/docs/core/display/window-blurs). The device manufacturer controls whether this capability is enabled.
 
-- the device runs Android 12 or higher
-- battery saver is not enabled
+## How can I install a development or nightly build?
 
-Furthermore, the device has to have support for [cross window
-blur](https://source.android.com/docs/core/display/window-blurs). This is a flag that has to
-be enabled by the device manufacturer to indicate that their implementation of the render engine
-supports blur effects and that the GPU is powerful enough to handle them.
+Follow the [Download and install guide](/docs/user-guide/downloads). Development APKs are workflow artifacts, may contain incomplete changes, and are not stable releases. On this fork, scheduled signed nightly builds are skipped; a maintainer must manually run the workflow after configuring signing secrets.
 
-## How can I install a nightly build?
+## Is miLauncher available on Google Play or F-Droid?
 
-Nightly builds are produced by the miLauncher GitHub Actions workflow. They are development builds
-and may contain incomplete or unverified changes.
-
-1. Open the [miLauncher nightly build workflow](https://github.com/allen-s-projects-D/miLauncher/actions/workflows/build-nightly.yml).
-2. Select the most recent completed successful run on `main`.
-3. Download the `miLauncher-nightly` artifact from the run's Artifacts section.
-4. Verify the included checksum and signing-certificate details before installing.
-
-Workflow artifacts are retained for a limited period and are not a substitute for stable releases.
-
-## Is miLauncher available on Google Play?
-
-This repository does not currently advertise a Google Play listing. Use the
-[official GitHub Releases page](https://github.com/allen-s-projects-D/miLauncher/releases) for
-stable APK downloads.
+This repository does not currently provide a Google Play listing or a miLauncher-owned F-Droid repository. Check the [official GitHub Releases page](https://github.com/allen-s-projects-D/miLauncher/releases) for stable APK availability.

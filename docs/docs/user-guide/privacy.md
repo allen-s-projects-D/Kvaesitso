@@ -8,7 +8,7 @@ Open **Android permissions** to review the permissions miLauncher currently has.
 
 ## Search and online results
 
-Search settings let you enable or disable result categories. Local app and shortcut searches do not require sending your query to a web service. Online website, Wikipedia, weather, location, currency, and similar providers may receive the query or information needed to return results. Use the provider settings to disable services you do not want to contact.
+Search settings let you enable or disable result categories. Local app and shortcut searches do not require sending your query to a web service. Online website, Wikipedia, weather, location, currency, and similar providers may receive the query or information needed to return results. Use provider settings to disable services you do not want to contact.
 
 ## Connected services and plugins
 
@@ -20,6 +20,6 @@ Android Auto Backup stores launcher configuration and selected preferences, but 
 
 ## Diagnostics
 
-Crash and exception reports stay in app storage until you explicitly share them. Review a report before sharing it. A GitHub issue or other destination may be public.
+Crash and exception reports stay in app storage until you explicitly share them. Review a report before sharing it. A selected share destination may be public, and logs can contain device details or other identifying information.
 
 Read the complete [miLauncher Privacy Policy](/privacy-policy).
