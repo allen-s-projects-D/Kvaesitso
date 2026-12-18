@@ -73,6 +73,7 @@ class LauncherSearchUiTest {
         // Let the launcher finish opening its search component before entering text.
         composeRule.mainClock.advanceTimeBy(1_000)
         searchField.performTextInput("app:settings")
+        composeRule.mainClock.advanceTimeBy(1_000)
         searchField.assertTextEquals("app:settings")
 
         composeRule.waitUntil(timeoutMillis = 15_000) {

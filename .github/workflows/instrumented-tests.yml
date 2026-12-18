@@ -18,7 +18,7 @@ jobs:
   emulator-tests:
     name: Launcher and plugin integration (Android emulator)
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 90
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -226,6 +226,10 @@ jobs:
             :app:app:connectedDefaultDebugAndroidTest \
             -Pandroid.testInstrumentationRunnerArguments.class=de.mm20.launcher2.PluginIntegrationTest#launcherCannotReadProtectedPluginDataAfterPermissionRevocation \
             -Pandroid.testInstrumentationRunnerArguments.pluginPermissionExpectation=revoked
+
+          # Run the full sample-provider instrumentation suite after permission-sensitive checks.
+          ./gradlew --no-daemon --stacktrace --console=plain \\
+            :samples:contact-search-provider:connectedDebugAndroidTest
 
       - name: Upload instrumentation test reports and emulator log
         if: always()
