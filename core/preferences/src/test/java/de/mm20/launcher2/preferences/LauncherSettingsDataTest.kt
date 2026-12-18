@@ -27,6 +27,8 @@ class LauncherSettingsDataTest {
         Assert.assertEquals(1, settings.gridLabelMaxLines)
         Assert.assertEquals(GridLabelWeight.Normal, settings.gridLabelWeight)
         Assert.assertEquals(ScreenOrientation.Auto, settings.uiOrientation)
+        Assert.assertEquals(1f, settings.surfacesOpacity)
+        Assert.assertEquals(0, settings.surfacesBorderWidth)
     }
 
     @Test
@@ -41,6 +43,8 @@ class LauncherSettingsDataTest {
             gridLabelMaxLines = 3,
             gridLabelWeight = GridLabelWeight.Bold,
             uiOrientation = ScreenOrientation.Landscape,
+            surfacesOpacity = 0.65f,
+            surfacesBorderWidth = 3,
         )
 
         val decoded = json.decodeFromString<LauncherSettingsData>(
@@ -56,6 +60,8 @@ class LauncherSettingsDataTest {
         Assert.assertEquals(settings.gridLabelMaxLines, decoded.gridLabelMaxLines)
         Assert.assertEquals(settings.gridLabelWeight, decoded.gridLabelWeight)
         Assert.assertEquals(settings.uiOrientation, decoded.uiOrientation)
+        Assert.assertEquals(settings.surfacesOpacity, decoded.surfacesOpacity)
+        Assert.assertEquals(settings.surfacesBorderWidth, decoded.surfacesBorderWidth)
     }
 
     @Test

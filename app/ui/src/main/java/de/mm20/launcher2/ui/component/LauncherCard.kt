@@ -26,13 +26,29 @@ fun LauncherCard(
     ),
     content: @Composable () -> Unit = {}
 ) {
+    val cardStyle = LocalCardStyle.current
+    val effectiveColor = color.copy(
+        alpha = (color.alpha * cardStyle.opacity).coerceIn(0f, 1f)
+    )
+    val cardBorder = cardStyle.borderWidth
+        .takeIf { it > 0 }
+        ?.let {
+            BorderStroke(
+                it.dp,
+                MaterialTheme.colorScheme.outlineVariant.copy(
+                    alpha = cardStyle.opacity.coerceIn(0f, 1f)
+                )
+            )
+        }
+
     Surface(
         modifier = modifier,
         shape = shape,
         content = content,
         contentColor = MaterialTheme.colorScheme.onSurface,
-        color = color,
-        shadowElevation = if (backgroundOpacity == 1f) elevation else 0.dp,
+        color = effectiveColor,
+        border = cardBorder,
+        shadowElevation = if (effectiveColor.alpha >= 0.999f) elevation else 0.dp,
         tonalElevation = elevation,
     )
 }

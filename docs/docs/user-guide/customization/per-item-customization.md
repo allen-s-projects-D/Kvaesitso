@@ -33,3 +33,10 @@ layout** to restore the defaults without changing icon packs or theme selections
 
 Open **Settings → Home screen → Screen orientation** to choose whether the launcher follows the
 device, stays in portrait, or stays in landscape.
+
+
+## Surface styling
+
+Open **Settings → Appearance → Surfaces** to change the opacity and outline thickness of
+launcher cards. This setting applies across cards and popups that use the shared LauncherCard
+component, independently of the selected transparency theme.

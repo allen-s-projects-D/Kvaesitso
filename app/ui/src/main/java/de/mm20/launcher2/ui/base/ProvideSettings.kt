@@ -15,11 +15,13 @@ import de.mm20.launcher2.ktx.isAtLeastApiLevel
 import de.mm20.launcher2.preferences.IconShape
 import de.mm20.launcher2.preferences.MeasurementSystem
 import de.mm20.launcher2.preferences.TimeFormat
+import de.mm20.launcher2.preferences.ui.CardStyle
 import de.mm20.launcher2.preferences.ui.GridSettings
 import de.mm20.launcher2.preferences.ui.LocaleSettings
 import de.mm20.launcher2.preferences.ui.SearchUiSettings
 import de.mm20.launcher2.preferences.ui.UiSettings
 import de.mm20.launcher2.ui.component.ProvideIconShape
+import de.mm20.launcher2.ui.locals.LocalCardStyle
 import de.mm20.launcher2.ui.locals.LocalCalendarSystemIds
 import de.mm20.launcher2.ui.locals.LocalCalendarSystems
 import de.mm20.launcher2.ui.locals.LocalFavoritesEnabled
@@ -59,6 +61,10 @@ fun ProvideSettings(
     val gridSettings by remember {
         settings.gridSettings.distinctUntilChanged()
     }.collectAsState(GridSettings())
+
+    val cardStyle by remember {
+        settings.cardStyle.distinctUntilChanged()
+    }.collectAsState(CardStyle())
 
     val showAppDetails by remember {
         searchUiSettings.showAppDetails.distinctUntilChanged()
@@ -125,6 +131,7 @@ fun ProvideSettings(
         LocalFavoritesEnabled provides favoritesEnabled,
         LocalShowAppDetails provides showAppDetails,
         LocalGridSettings provides gridSettings,
+        LocalCardStyle provides cardStyle,
         LocalTimeFormat provides timeFormat!!,
         LocalMeasurementSystem provides measurementSystem!!,
         LocalCalendarSystems provides calendars,
