@@ -70,6 +70,8 @@ class LauncherSearchUiTest {
         val searchField = composeRule.onNodeWithContentDescription("Search")
         searchField.assertExists()
         searchField.performClick()
+        // Let the launcher finish opening its search component before entering text.
+        composeRule.mainClock.advanceTimeBy(1_000)
         searchField.performTextInput("app:settings")
         searchField.assertTextEquals("app:settings")
 
