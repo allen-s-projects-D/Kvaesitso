@@ -27,7 +27,6 @@ jobs:
       has_metrics: ${{ steps.summary.outputs.has_metrics }}
       benchmark_succeeded: ${{ steps.benchmark.outcome }}
     # Timing measurements are noisy and must not become a merge gate.
-    continue-on-error: true
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -107,6 +106,9 @@ jobs:
 
       - name: Boot emulator, collect metadata, and run benchmarks
         id: benchmark
+        # This emulator-only diagnostic is report-only; preserve its failure outcome
+        # for the history recorder without failing the PR check.
+        continue-on-error: true
         env:
           ANDROID_I_WANT_MY_TCG: "yes"
           ANDROID_AVD_HOME: ${{ runner.temp }}/android-avd
