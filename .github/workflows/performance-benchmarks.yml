@@ -1,0 +1,334 @@
+name: Performance benchmarks (report-only)
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  schedule:
+    - cron: "23 8 * * 1,4"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: performance-benchmarks-${{ github.ref }}
+  # New commits supersede stale diagnostics runs on the same ref instead of waiting
+  # behind an outdated emulator/benchmark session.
+  cancel-in-progress: true
+
+jobs:
+  performance:
+    name: Launcher performance diagnostics
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    outputs:
+      has_metrics: ${{ steps.summary.outputs.has_metrics }}
+      benchmark_succeeded: ${{ steps.benchmark.outcome }}
+    # Timing measurements are noisy and must not become a merge gate.
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Make Gradle wrapper executable
+        run: chmod +x gradlew
+
+      - name: Validate benchmark report tooling
+        run: node --check scripts/performance/summarize.mjs
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: "platform-tools emulator"
+
+      - name: Enable KVM for Android emulator when available
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -e /dev/kvm ]]; then
+            sudo chmod 666 /dev/kvm || true
+          fi
+          if "$ANDROID_HOME/emulator/emulator" -accel-check >/dev/null 2>&1; then
+            echo "KVM acceleration is available."
+          else
+            echo "KVM acceleration is unavailable; the emulator will use software emulation."
+          fi
+
+      - name: Install Android 15 emulator
+        env:
+          ANDROID_I_WANT_MY_TCG: "yes"
+          ANDROID_AVD_HOME: ${{ runner.temp }}/android-avd
+        run: |
+          set -euo pipefail
+          mkdir -p "$ANDROID_AVD_HOME"
+          sdkmanager --install \
+            "platforms;android-35" \
+            "system-images;android-35;google_apis;x86_64"
+          printf 'no\n' | avdmanager create avd --force \
+            -n "milauncher-performance" \
+            --package "system-images;android-35;google_apis;x86_64" \
+            --device "pixel_2"
+          printf 'hw.cpu.ncore=2\n' >> "$ANDROID_AVD_HOME/milauncher-performance.avd/config.ini"
+
+      - name: Read previous benchmark history
+        id: history
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin \
+            refs/heads/benchmark-history:refs/remotes/origin/benchmark-history \
+            || true
+          history_file="${RUNNER_TEMP}/performance-history.ndjson"
+          if git show origin/benchmark-history:history/performance.ndjson > "$history_file" 2>/dev/null; then
+            echo "history_available=true" >> "$GITHUB_OUTPUT"
+          else
+            : > "$history_file"
+            echo "history_available=false" >> "$GITHUB_OUTPUT"
+          fi
+          echo "history_file=$history_file" >> "$GITHUB_OUTPUT"
+
+      - name: Boot emulator, collect metadata, and run benchmarks
+        id: benchmark
+        # This emulator-only diagnostic is report-only; preserve its failure outcome
+        # for the history recorder without failing the PR check.
+        continue-on-error: true
+        env:
+          ANDROID_I_WANT_MY_TCG: "yes"
+          ANDROID_AVD_HOME: ${{ runner.temp }}/android-avd
+        shell: bash
+        run: |
+          set -euo pipefail
+          port=5554
+          serial="emulator-${port}"
+          avd_name="milauncher-performance"
+          emulator_log="${RUNNER_TEMP}/performance-emulator.log"
+
+          acceleration=off
+          if "$ANDROID_HOME/emulator/emulator" -accel-check >/dev/null 2>&1; then
+            acceleration=on
+          fi
+          echo "Starting Android emulator with acceleration=$acceleration"
+
+          adb start-server
+          "$ANDROID_HOME/emulator/emulator" -port "$port" -avd "$avd_name" \
+            -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim \
+            -accel "$acceleration" >"$emulator_log" 2>&1 &
+          emulator_pid=$!
+
+          cleanup() {
+            adb -s "$serial" emu kill >/dev/null 2>&1 || true
+            if kill -0 "$emulator_pid" 2>/dev/null; then
+              kill "$emulator_pid" >/dev/null 2>&1 || true
+            fi
+          }
+          trap cleanup EXIT
+
+          timeout 180 adb -s "$serial" wait-for-device
+
+          boot_deadline=$((SECONDS + 900))
+          boot_completed=false
+          while (( SECONDS < boot_deadline )); do
+            boot_state="$(adb -s "$serial" shell getprop sys.boot_completed 2>/dev/null | tr -d '[:space:]' || true)"
+            if [[ "$boot_state" == "1" ]]; then
+              boot_completed=true
+              break
+            fi
+            sleep 2
+          done
+
+          if [[ "$boot_completed" != "true" ]]; then
+            echo "Android emulator did not finish booting within 15 minutes."
+            tail -n 120 "$emulator_log" || true
+            exit 1
+          fi
+
+          input_ready=false
+          for attempt in $(seq 1 300); do
+            service_state="$(adb -s "$serial" shell service check input 2>&1 || true)"
+            if (( attempt % 30 == 0 )); then echo "Waiting for Android input service ($attempt/300): $service_state"; fi
+            if [[ "$service_state" == *"found"* && "$service_state" != *"not found"* ]]; then
+              input_ready=true
+              break
+            fi
+            sleep 1
+          done
+
+          if [[ "$input_ready" != "true" ]]; then
+            echo "Android input service did not become available within five minutes. Last result: $service_state"
+            tail -n 120 "$emulator_log" || true
+            exit 1
+          fi
+
+          # Keep animations enabled: frame and transition timing are part of this suite.
+          adb -s "$serial" shell settings put global low_power 0
+          {
+            echo "serial=$serial"
+            echo "model=$(adb -s "$serial" shell getprop ro.product.model | tr -d '\r')"
+            echo "device=$(adb -s "$serial" shell getprop ro.product.device | tr -d '\r')"
+            echo "brand=$(adb -s "$serial" shell getprop ro.product.brand | tr -d '\r')"
+            echo "fingerprint=$(adb -s "$serial" shell getprop ro.build.fingerprint | tr -d '\r')"
+            echo "sdk=$(adb -s "$serial" shell getprop ro.build.version.sdk | tr -d '\r')"
+            echo
+            adb -s "$serial" shell dumpsys battery
+          } > "${RUNNER_TEMP}/performance-device.txt"
+          adb devices -l
+
+          # The Android Gradle Plugin's tested-app obfuscation task currently exposes a
+          # resolution-backed file collection that Gradle cannot serialize into the
+          # configuration cache. Keep this diagnostics-only workflow independent of that
+          # cache, and retry only transient Maven Central rate limiting.
+          run_gradle_with_retry() {
+            local task_label="$1"
+            shift
+            local max_attempts=3
+            local attempt=1
+            local gradle_status
+            local delay
+            local log_file
+            local -a retry_args=()
+
+            while (( attempt <= max_attempts )); do
+              log_file="${RUNNER_TEMP}/gradle-${task_label}-${attempt}.log"
+              retry_args=()
+              if (( attempt > 1 )); then
+                retry_args+=(--refresh-dependencies)
+              fi
+
+              set +e
+              ./gradlew --no-daemon --no-configuration-cache --stacktrace --console=plain \
+                "${retry_args[@]}" "$@" 2>&1 | tee "$log_file"
+              gradle_status=${PIPESTATUS[0]}
+              set -e
+
+              if [[ "$gradle_status" -eq 0 ]]; then
+                return 0
+              fi
+
+              if ! grep -Eiq 'status code 429|HTTP 429|Too Many Requests' "$log_file"; then
+                echo "Gradle task '${task_label}' failed for a non-rate-limit reason; not retrying." >&2
+                return "$gradle_status"
+              fi
+
+              if (( attempt == max_attempts )); then
+                echo "Gradle task '${task_label}' remained rate-limited after ${max_attempts} attempts." >&2
+                return "$gradle_status"
+              fi
+
+              delay=$((15 * (2 ** (attempt - 1))))
+              echo "::warning::Maven Central returned HTTP 429. Retrying '${task_label}' in ${delay}s (attempt $((attempt + 1))/${max_attempts})."
+              sleep "$delay"
+              attempt=$((attempt + 1))
+            done
+          }
+
+          run_gradle_with_retry baseline-profile :app:app:generateBaselineProfile
+          run_gradle_with_retry macrobenchmark :benchmark:connectedBenchmarkBenchmarkAndroidTest
+          run_gradle_with_retry microbenchmark :microbenchmark:connectedCheck
+
+      - name: Summarize measurements and compare with history
+        id: summary
+        if: always()
+        env:
+          PERFORMANCE_COMMIT: ${{ github.sha }}
+          PERFORMANCE_RUN_ID: ${{ github.run_id }}
+          PERFORMANCE_RUN_ATTEMPT: ${{ github.run_attempt }}
+          PERFORMANCE_EVENT: ${{ github.event_name }}
+          PERFORMANCE_REF: ${{ github.ref }}
+          HISTORY_FILE: ${{ steps.history.outputs.history_file }}
+        run: |
+          node scripts/performance/summarize.mjs \
+            benchmark/build/outputs/connected_android_test_additional_output \
+            microbenchmark/build/outputs/connected_android_test_additional_output \
+            benchmark-summary.json benchmark-summary.md
+
+      - name: Upload summary for historical recording
+        if: always() && hashFiles('benchmark-summary.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: milauncher-performance-summary
+          path: benchmark-summary.json
+          if-no-files-found: error
+          retention-days: 3
+
+      - name: Upload benchmark reports, traces, and device metadata
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: milauncher-performance-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            benchmark-summary.json
+            benchmark-summary.md
+            benchmark/build/outputs/connected_android_test_additional_output/**
+            benchmark/build/reports/androidTests/connected/**
+            benchmark/build/outputs/androidTest-results/connected/**
+            microbenchmark/build/outputs/connected_android_test_additional_output/**
+            microbenchmark/build/reports/androidTests/connected/**
+            microbenchmark/build/outputs/androidTest-results/connected/**
+            ${{ runner.temp }}/performance-device.txt
+            ${{ runner.temp }}/performance-emulator.log
+          if-no-files-found: warn
+          retention-days: 90
+
+  record-history:
+    name: Record historical benchmark measurements
+    needs: performance
+    if: needs.performance.outputs.benchmark_succeeded == 'success' && needs.performance.outputs.has_metrics == 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    concurrency:
+      group: benchmark-history
+      cancel-in-progress: false
+    steps:
+      - name: Download benchmark summary
+        uses: actions/download-artifact@v4
+        with:
+          name: milauncher-performance-summary
+          path: benchmark-summary
+
+      - name: Append measurements to history branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SUMMARY_PATH: ${{ github.workspace }}/benchmark-summary/benchmark-summary.json
+        shell: bash
+        run: |
+          set -euo pipefail
+          repo_dir="${RUNNER_TEMP}/benchmark-history-repo"
+          git clone "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$repo_dir"
+          cd "$repo_dir"
+
+          if git ls-remote --exit-code --heads origin benchmark-history >/dev/null 2>&1; then
+            git fetch origin benchmark-history
+            git checkout -B benchmark-history origin/benchmark-history
+          else
+            git checkout --orphan benchmark-history
+            git rm -rf . >/dev/null 2>&1 || true
+          fi
+
+          mkdir -p history
+          node -e 'const fs=require("node:fs"); const item=JSON.parse(fs.readFileSync(process.env.SUMMARY_PATH,"utf8")); fs.appendFileSync("history/performance.ndjson", JSON.stringify(item) + String.fromCharCode(10));'
+          cp "${GITHUB_WORKSPACE}/benchmark-summary/benchmark-summary.json" history/latest.json
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add history/performance.ndjson history/latest.json
+          git commit -m "perf: record benchmark run ${GITHUB_RUN_ID}"
+          git push origin benchmark-history

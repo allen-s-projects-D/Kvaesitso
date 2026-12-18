@@ -15,6 +15,7 @@ dependencyResolutionManagement {
 
 include(":app:app")
 include(":benchmark")
+include(":microbenchmark")
 include(":app:ui")
 
 include(":core:base")
