@@ -145,20 +145,29 @@ jobs:
           adb -s "$serial" shell settings put global animator_duration_scale 0.0
           adb devices -l
 
-          # Keep the plugin integration suite offline. Android 15 protects the
-          # AIRPLANE_MODE broadcast, so disable the emulator radios directly.
+          ./gradlew --no-daemon --stacktrace --console=plain :plugins:sdk:test
+
+          # Resolve every Android instrumentation compile classpath before enabling
+          # airplane mode. Connected-test tasks may configure these variants again,
+          # but their artifacts are now present in the Gradle cache.
+          ./gradlew --no-daemon --stacktrace --console=plain \
+            :samples:contact-search-provider:assembleDebug \
+            :samples:contact-search-provider:assembleDebugAndroidTest \
+            :data:contacts:assembleDebug \
+            :data:contacts:assembleDebugAndroidTest \
+            :app:app:assembleDefaultDebug \
+            :app:app:assembleDefaultDebugAndroidTest
+
+          # Preserve the real offline integration contract: the sample APK does not
+          # request INTERNET, all plugin searches use allowNetwork=false, and the launcher
+          # verifies airplane mode. Do this only after Gradle has resolved dependencies.
           adb -s "$serial" shell settings put global airplane_mode_on 1
           adb -s "$serial" shell svc wifi disable
           adb -s "$serial" shell svc data disable || true
 
-          ./gradlew --no-daemon --stacktrace --console=plain :plugins:sdk:test
-
-          # Build and install the sample APKs once. Running this fixture through
+          # Install the sample APKs once. Running this fixture through
           # connectedDebugAndroidTest would re-install/uninstall its target app around the
           # test and can reset the provider's private permission store.
-          ./gradlew --no-daemon --stacktrace --console=plain \
-            :samples:contact-search-provider:assembleDebug \
-            :samples:contact-search-provider:assembleDebugAndroidTest
 
           provider_package="de.mm20.launcher2.samples.contacts"
           provider_test_package="${provider_package}.test"
