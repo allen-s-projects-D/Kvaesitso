@@ -228,7 +228,7 @@ jobs:
             -Pandroid.testInstrumentationRunnerArguments.pluginPermissionExpectation=revoked
 
           # Run the full sample-provider instrumentation suite after permission-sensitive checks.
-          ./gradlew --no-daemon --stacktrace --console=plain \\
+          ./gradlew --no-daemon --stacktrace --console=plain \
             :samples:contact-search-provider:connectedDebugAndroidTest
 
       - name: Upload instrumentation test reports and emulator log
