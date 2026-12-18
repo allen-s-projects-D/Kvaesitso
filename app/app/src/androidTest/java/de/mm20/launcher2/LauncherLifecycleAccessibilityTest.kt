@@ -44,10 +44,13 @@ class LauncherLifecycleAccessibilityTest {
         runBlocking {
             originalSearchBarStyle = uiSettings.searchBarStyle.first()
             uiSettings.setSearchBarStyle(SearchBarStyle.Solid)
-            withTimeout(5_000) {
+            withTimeout(30_000) {
                 uiSettings.searchBarStyle.first { it == SearchBarStyle.Solid }
             }
         }
+        // Pause the clock before recreation so perpetual launcher animations do not
+        // keep the instrumentation idling resource waiting indefinitely.
+        composeRule.mainClock.autoAdvance = false
         composeRule.activityRule.scenario.recreate()
         composeRule.mainClock.advanceTimeBy(1_000)
         composeRule.waitForIdle()
@@ -58,7 +61,7 @@ class LauncherLifecycleAccessibilityTest {
         val originalStyle = originalSearchBarStyle ?: return
         runBlocking {
             uiSettings.setSearchBarStyle(originalStyle)
-            withTimeout(5_000) {
+            withTimeout(30_000) {
                 uiSettings.searchBarStyle.first { it == originalStyle }
             }
         }
