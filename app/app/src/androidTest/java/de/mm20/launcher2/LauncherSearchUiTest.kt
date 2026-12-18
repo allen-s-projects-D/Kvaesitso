@@ -76,7 +76,6 @@ class LauncherSearchUiTest {
         composeRule.mainClock.advanceTimeBy(1_000)
         searchField.performTextInput("app:settings")
         composeRule.mainClock.advanceTimeBy(1_000)
-        composeRule.mainClock.advanceTimeBy(1_000)
         searchField.assertTextEquals("app:settings")
 
         composeRule.waitUntil(timeoutMillis = 15_000) {
