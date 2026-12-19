@@ -25,7 +25,7 @@ class PluginApi(
                 null
             ) ?: return null
         } catch (e: Exception) {
-            Log.e("MM20", "Plugin $pluginAuthority threw exception", e)
+            Log.e("miLauncher", "Plugin $pluginAuthority threw exception", e)
             return null
         }
         return configBundle
@@ -43,7 +43,7 @@ class PluginApi(
                 null
             ) ?: return null
         } catch (e: Exception) {
-            Log.e("MM20", "Plugin $pluginAuthority threw exception", e)
+            Log.e("miLauncher", "Plugin $pluginAuthority threw exception", e)
             return null
         }
 
