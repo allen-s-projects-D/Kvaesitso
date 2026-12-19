@@ -43,8 +43,8 @@ Wallpaper blur requires Android 12 or newer, battery saver to be disabled, and d
 
 ## How can I install a development or nightly build?
 
-Follow the [Download and install guide](/docs/user-guide/downloads). Development APKs are workflow artifacts, may contain incomplete changes, and are not stable releases. On this fork, scheduled signed nightly builds are skipped; a maintainer must manually run the workflow after configuring signing secrets.
+Follow the [Download and install guide](/docs/user-guide/downloads). Development APKs are workflow artifacts, may contain incomplete changes, and are not stable releases. Scheduled signing is disabled for this repository because scheduled workflows on forked repositories do not receive repository secrets. A maintainer must manually run the workflow after configuring signing secrets.
 
 ## Is miLauncher available on Google Play or F-Droid?
 
-This repository does not currently provide a Google Play listing or a miLauncher-owned F-Droid repository. Check the [official GitHub Releases page](https://github.com/allen-s-projects-D/miLauncher/releases) for stable APK availability.
+This repository does not currently provide a Google Play listing or an F-Droid distribution. Check the [official GitHub Releases page](https://github.com/allen-s-projects-D/miLauncher/releases) for beta and stable APK availability.
