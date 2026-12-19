@@ -254,6 +254,8 @@ def main() -> None:
             continue
         if ".github/workflows" in p.relative_to(ROOT).as_posix():
             continue
+        if p.relative_to(ROOT).as_posix() in SELF:
+            continue
         try:
             content = p.read_text(encoding="utf-8")
         except (OSError, UnicodeDecodeError):
