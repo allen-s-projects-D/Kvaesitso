@@ -201,7 +201,7 @@ jobs:
             output="$(adb -s "$serial" shell am instrument -w \
               -e class de.mm20.launcher2.samples.contacts.PluginLauncherAccessFixtureTest \
               -e pluginAccessAction "$action" \
-              -e pluginAccessPackages de.mm20.launcher2.debug,de.mm20.launcher2.debug.test,de.mm20.launcher2.contacts,de.mm20.launcher2.contacts.test \
+              -e pluginAccessPackages de.mm20.launcher2.github.debug,de.mm20.launcher2.github.debug.test,de.mm20.launcher2.contacts,de.mm20.launcher2.contacts.test \
               "$permission_runner")"
             printf '%s\\n' "$output"
             if ! grep -q 'OK (1 test)' <<< "$output"; then
@@ -214,8 +214,8 @@ jobs:
 
           permission_store="$(adb -s "$serial" shell run-as "$provider_package" cat files/datastore/plugin_permissions.json)"
           for package_name in \
-            de.mm20.launcher2.debug \
-            de.mm20.launcher2.debug.test \
+            de.mm20.launcher2.github.debug \
+            de.mm20.launcher2.github.debug.test \
             de.mm20.launcher2.contacts \
             de.mm20.launcher2.contacts.test; do
             if ! grep -Fq "$package_name" <<< "$permission_store"; then

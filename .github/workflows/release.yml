@@ -24,7 +24,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/release"
-          gh release download "$GITHUB_REF_NAME" \
+          gh release download "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
             --pattern miLauncher.apk \
             --pattern SHA256SUMS \
             --pattern signing-certificate.txt \
@@ -40,6 +40,15 @@ jobs:
 
           expected_version="${GITHUB_REF_NAME#v}"
           grep -Fqx "version_name=${expected_version}" build-info.txt
+          expected_application_id="de.mm20.launcher2.github.release"
+          grep -Fqx "application_id=${expected_application_id}" build-info.txt
+          aapt="$(find "$ANDROID_HOME/build-tools" -type f -name aapt -print | sort -V | tail -n 1)"
+          test -x "$aapt"
+          actual_application_id="$("$aapt" dump badging miLauncher.apk | sed -n "s/^package: name='\\([^']*\\)'.*/\\1/p" | head -n 1)"
+          [[ "$actual_application_id" == "$expected_application_id" ]] || {
+            echo "::error::Expected $expected_application_id, found $actual_application_id."
+            exit 1
+          }
           test -s signing-certificate.txt
 
           apksigner="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner -print | sort -V | tail -n 1)"

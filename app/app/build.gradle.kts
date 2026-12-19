@@ -120,6 +120,8 @@ android {
         productFlavors {
             create("default") {
                 dimension = "variant"
+                // Keep GitHub-distributed builds separate from the F-Droid package.
+                applicationIdSuffix = ".github"
             }
             create("fdroid") {
                 dimension = "variant"

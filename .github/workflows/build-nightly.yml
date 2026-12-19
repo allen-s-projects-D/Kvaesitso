@@ -74,6 +74,14 @@ jobs:
           apk="app/app/build/outputs/apk/default/nightly/app-default-nightly.apk"
           test -f "$apk"
           sdk_dir="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          aapt="$(find "$sdk_dir/build-tools" -type f -name aapt -print | sort -V | tail -n 1)"
+          test -x "$aapt"
+          actual_application_id="$("$aapt" dump badging "$apk" | sed -n "s/^package: name='\\([^']*\\)'.*/\\1/p" | head -n 1)"
+          expected_application_id="de.mm20.launcher2.github.nightly"
+          [[ "$actual_application_id" == "$expected_application_id" ]] || {
+            echo "::error::Expected $expected_application_id, found $actual_application_id."
+            exit 1
+          }
           apksigner="$(find "$sdk_dir/build-tools" -type f -name apksigner -print | sort -V | tail -n 1)"
           test -x "$apksigner"
           "$apksigner" verify --verbose --print-certs "$apk" > signing-certificate.txt
