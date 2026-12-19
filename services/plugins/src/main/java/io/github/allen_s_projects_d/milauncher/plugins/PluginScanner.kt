@@ -15,7 +15,7 @@ class PluginScanner(
 ) {
     suspend fun findPlugins(): List<Plugin> {
         val contentResolvers = context.packageManager.queryIntentContentProviders(
-            Intent("io.github.allen_s_projects_d.milauncher.action.PLUGIN"),
+            Intent(PluginContract.Actions.Plugin),
             PackageManager.GET_META_DATA,
         )
         val plugins = mutableListOf<Plugin>()
@@ -48,15 +48,15 @@ class PluginScanner(
                         try {
                             PluginType.valueOf(it)
                         } catch (e: IllegalArgumentException) {
-                            Log.e("MM20", "Invalid plugin type: $it")
+                            Log.e("miLauncher", "Invalid plugin type: $it")
                             null
                         }
                     } ?: continue
                 plugins.add(
                     Plugin(
-                        label = providerInfo.metaData?.getString("io.github.allen_s_projects_d.milauncher.plugin.label")
+                        label = providerInfo.metaData?.getString(PluginContract.Metadata.Label)
                             ?: cr.loadLabel(context.packageManager).toString(),
-                        description = providerInfo.metaData?.getString("io.github.allen_s_projects_d.milauncher.plugin.description"),
+                        description = providerInfo.metaData?.getString(PluginContract.Metadata.Description),
                         packageName = providerInfo.packageName,
                         className = providerInfo.name,
                         type = type,
