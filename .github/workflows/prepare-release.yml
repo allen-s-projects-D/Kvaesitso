@@ -1,0 +1,373 @@
+name: Prepare miLauncher release
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_type:
+        description: Select the release channel to prepare
+        required: true
+        type: choice
+        options: [alpha, beta, rc, stable]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: miLauncher-release-preparation-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  require-main:
+    name: Validate release source
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Require current main
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REF" == "refs/heads/main" ]] || { echo "::error::Run this workflow from main."; exit 1; }
+          git fetch origin main --tags
+          main_sha="$(git ls-remote origin refs/heads/main | awk 'NR == 1 { print $1 }')"
+          [[ "$GITHUB_SHA" == "$main_sha" ]] || {
+            echo "::error::main has moved; start a new run from its current head."
+            exit 1
+          }
+
+  release-validation:
+    name: Release build and lint
+    needs: require-main
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v6.4.1
+      - run: chmod +x gradlew
+      - name: Run Android lint and assemble unsigned production variant
+        run: ./gradlew --no-daemon --no-configuration-cache --stacktrace lint :app:app:assembleDefaultRelease
+
+  unit-tests:
+    name: JVM unit tests
+    needs: require-main
+    uses: ./.github/workflows/tests.yml
+
+  android-instrumentation:
+    name: Android emulator tests
+    needs: require-main
+    uses: ./.github/workflows/instrumented-tests.yml
+
+  reproducibility:
+    name: Reproducible release build
+    needs: require-main
+    uses: ./.github/workflows/reproducible-build.yml
+
+  prepare-release:
+    name: Sign and prepare draft release
+    needs: [require-main, release-validation, unit-tests, android-instrumentation, reproducibility]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+      attestations: write
+      id-token: write
+      artifact-metadata: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TZ: UTC
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: "platform-tools build-tools;35.0.0"
+      - uses: gradle/actions/setup-gradle@v6.4.1
+      - run: chmod +x gradlew
+
+      - name: Verify signing secrets and decode keystore
+        env:
+          ENCODED_KEYSTORE: ${{ secrets.KEYSTORE }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          : "${ENCODED_KEYSTORE:?Missing secret KEYSTORE (Base64 JKS)}"
+          : "${KEYSTORE_PASSWORD:?Missing secret KEYSTORE_PASSWORD}"
+          : "${SIGNING_KEY_ALIAS:?Missing secret SIGNING_KEY_ALIAS}"
+          : "${SIGNING_KEY_PASSWORD:?Missing secret SIGNING_KEY_PASSWORD}"
+          mkdir -p "$RUNNER_TEMP/keystore"
+          printf '%s' "$ENCODED_KEYSTORE" | base64 --decode > "$RUNNER_TEMP/keystore/release.jks"
+          test -s "$RUNNER_TEMP/keystore/release.jks"
+          chmod 600 "$RUNNER_TEMP/keystore/release.jks"
+          keytool -list -keystore "$RUNNER_TEMP/keystore/release.jks" \
+            -storepass "$KEYSTORE_PASSWORD" -alias "$SIGNING_KEY_ALIAS" >/dev/null
+
+      - name: Resolve next semantic version and monotonically increasing versionCode
+        id: version
+        env:
+          RELEASE_TYPE: ${{ inputs.release_type }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --force origin main --tags
+          main_sha="$(git ls-remote origin refs/heads/main | awk 'NR == 1 { print $1 }')"
+          [[ "$GITHUB_REF" == "refs/heads/main" && "$main_sha" == "$GITHUB_SHA" ]] || {
+            echo "::error::main moved during validation; start a new run."
+            exit 1
+          }
+
+          case "$RELEASE_TYPE" in
+            alpha) selected_rank=1 ;;
+            beta) selected_rank=2 ;;
+            rc) selected_rank=3 ;;
+            stable) selected_rank=4 ;;
+            *) echo "::error::Invalid release type."; exit 1 ;;
+          esac
+
+          configured="$(awk -F= '$1 == "milauncher.versionName" { gsub(/[[:space:]]/, "", $2); print $2 }' gradle.properties)"
+          base_re='^([0-9]+)[.]([0-9]+)[.]([0-9]+)(-(alpha|beta|rc|nightly)[.]([0-9]+))?$'
+          tag_re='^([0-9]+)[.]([0-9]+)[.]([0-9]+)(-(alpha|beta|rc)[.]([0-9]+))?$'
+          [[ "$configured" =~ $base_re ]] || { echo "::error::Invalid milauncher.versionName: $configured"; exit 1; }
+          configured_core="${BASH_REMATCH[1]}.${BASH_REMATCH[2]}.${BASH_REMATCH[3]}"
+
+          mapfile -t drafts < <(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | select(.draft) | .tag_name')
+          (( ${#drafts[@]} <= 1 )) || { echo "::error::Multiple draft releases exist; finish them first."; exit 1; }
+          draft_tag="${drafts[0]:-}"
+          mapfile -t tags < <(git tag --list 'v[0-9]*')
+
+          cores=("$configured_core")
+          for item in "${tags[@]}"; do
+            [[ "$item" == "$draft_tag" ]] && continue
+            parsed="${item#v}"
+            if [[ "$parsed" =~ $tag_re ]]; then
+              cores+=("${BASH_REMATCH[1]}.${BASH_REMATCH[2]}.${BASH_REMATCH[3]}")
+            fi
+          done
+          core="$(printf '%s\n' "${cores[@]}" | sort -V | tail -n 1)"
+
+          stable_tag="v$core"
+          for item in "${tags[@]}"; do
+            if [[ "$item" == "$stable_tag" && "$item" != "$draft_tag" ]]; then
+              IFS='.' read -r major minor patch <<< "$core"
+              core="$major.$minor.$((10#$patch + 1))"
+              break
+            fi
+          done
+
+          max_rank=0
+          max_ordinal=0
+          for item in "${tags[@]}"; do
+            [[ "$item" == "$draft_tag" ]] && continue
+            parsed="${item#v}"
+            if [[ "$parsed" =~ $tag_re ]]; then
+              parsed_core="${BASH_REMATCH[1]}.${BASH_REMATCH[2]}.${BASH_REMATCH[3]}"
+              [[ "$parsed_core" == "$core" ]] || continue
+              stage="${BASH_REMATCH[5]:-}"
+              ordinal="${BASH_REMATCH[6]:-0}"
+              case "$stage" in alpha) rank=1 ;; beta) rank=2 ;; rc) rank=3 ;; *) rank=4 ;; esac
+              (( rank > max_rank )) && max_rank=$rank
+              if [[ "$stage" == "$RELEASE_TYPE" ]] && (( ordinal > max_ordinal )); then max_ordinal=$ordinal; fi
+            fi
+          done
+
+          if [[ "$RELEASE_TYPE" != "stable" ]] && (( max_rank > selected_rank )); then
+            echo "::error::Cannot move backwards from an existing later release stage for $core."
+            exit 1
+          fi
+          if [[ "$RELEASE_TYPE" == "stable" ]]; then
+            version="$core"
+            sequence=99
+          else
+            ordinal=$((max_ordinal + 1))
+            (( ordinal >= 1 && ordinal <= 30 )) || { echo "::error::Prerelease sequence 1-30 exhausted for $core."; exit 1; }
+            version="$core-$RELEASE_TYPE.$ordinal"
+            case "$RELEASE_TYPE" in alpha) sequence=$ordinal ;; beta) sequence=$((30 + ordinal)) ;; rc) sequence=$((60 + ordinal)) ;; esac
+          fi
+
+          tag="v$version"
+          [[ -z "$draft_tag" || "$draft_tag" == "$tag" ]] || {
+            echo "::error::Draft $draft_tag already exists. Publish or delete it before preparing $tag."
+            exit 1
+          }
+          tag_exists=false
+          for item in "${tags[@]}"; do [[ "$item" == "$tag" ]] && tag_exists=true; done
+          if [[ "$tag_exists" == "true" && "$draft_tag" != "$tag" ]]; then
+            echo "::error::Tag $tag already exists without its draft release; refusing to overwrite it."
+            exit 1
+          fi
+          if [[ "$draft_tag" == "$tag" ]]; then
+            [[ "$(git rev-parse "$tag^{commit}")" == "$GITHUB_SHA" ]] || {
+              echo "::error::Existing draft tag does not point at this main commit."
+              exit 1
+            }
+          fi
+
+          latest_line="$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
+            --jq '.[] | select((.draft | not) and .published_at != null) | [.published_at, .tag_name] | @tsv' \
+            | sort -r | head -n 1 || true)"
+          last_code=0
+          if [[ -n "$latest_line" ]]; then
+            IFS=$'\t' read -r latest_date latest_tag <<< "$latest_line"
+            mkdir -p "$RUNNER_TEMP/latest"
+            if gh release download "$latest_tag" --pattern build-info.txt --dir "$RUNNER_TEMP/latest" >/dev/null 2>&1; then
+              last_code="$(sed -n 's/^version_code=//p' "$RUNNER_TEMP/latest/build-info.txt" | head -n 1)"
+            fi
+            if [[ ! "$last_code" =~ ^[0-9]+$ ]]; then
+              previous="${latest_tag#v}"
+              [[ "$previous" =~ $tag_re ]] || { echo "::error::Cannot safely derive the previous versionCode."; exit 1; }
+              old_stage="${BASH_REMATCH[5]:-}"
+              old_n="${BASH_REMATCH[6]:-0}"
+              case "$old_stage" in alpha) old_seq=$old_n ;; beta) old_seq=$((30 + old_n)) ;; rc) old_seq=$((60 + old_n)) ;; *) old_seq=99 ;; esac
+              last_date="$(date -u -d "$latest_date" +%Y%m%d)"
+              last_code="${last_date}$(printf '%02d' "$old_seq")"
+            fi
+          fi
+          [[ "$last_code" =~ ^[0-9]+$ ]] || { echo "::error::Invalid previous Android versionCode."; exit 1; }
+
+          version_code=""
+          if [[ "$draft_tag" == "$tag" ]]; then
+            mkdir -p "$RUNNER_TEMP/existing-draft"
+            if gh release download "$tag" --pattern build-info.txt --dir "$RUNNER_TEMP/existing-draft" >/dev/null 2>&1; then
+              draft_code="$(sed -n 's/^version_code=//p' "$RUNNER_TEMP/existing-draft/build-info.txt" | head -n 1)"
+              if [[ "$draft_code" =~ ^[0-9]+$ ]] && (( draft_code > last_code )); then version_code="$draft_code"; fi
+            fi
+          fi
+          if [[ -z "$version_code" ]]; then
+            release_date="$(date -u +%Y%m%d)"
+            version_code="${release_date}$(printf '%02d' "$sequence")"
+            while (( version_code <= last_code )); do
+              release_date="$(date -u -d "$release_date + 1 day" +%Y%m%d)"
+              version_code="${release_date}$(printf '%02d' "$sequence")"
+            done
+          fi
+          (( version_code >= 1 && version_code <= 2100000000 )) || {
+            echo "::error::Android versionCode is outside its supported range."
+            exit 1
+          }
+
+          title="miLauncher $version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "version_code=$version_code" >> "$GITHUB_OUTPUT"
+          echo "VERSION_NAME_OVERRIDE=$version" >> "$GITHUB_ENV"
+          echo "VERSION_CODE_OVERRIDE=$version_code" >> "$GITHUB_ENV"
+          echo "RELEASE_TAG=$tag" >> "$GITHUB_ENV"
+          echo "RELEASE_TITLE=$title" >> "$GITHUB_ENV"
+          echo "RELEASE_TYPE=$RELEASE_TYPE" >> "$GITHUB_ENV"
+          {
+            echo "## miLauncher $version"
+            echo
+            echo "Release channel: $RELEASE_TYPE"
+            echo "Android versionCode: $version_code"
+            echo "Source commit: $GITHUB_SHA"
+            echo
+            echo "Review this draft and its assets before publishing."
+          } > "$RUNNER_TEMP/release-notes.md"
+          {
+            echo "### Version selected"
+            echo "- Version: \`$version\`"
+            echo "- Tag: \`$tag\`"
+            echo "- Android versionCode: \`$version_code\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Build and sign production APK
+        env:
+          RELEASE_KEYSTORE_PATH: ${{ runner.temp }}/keystore/release.jks
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+          TZ: UTC
+        run: ./gradlew --no-daemon --stacktrace --no-build-cache :app:app:assembleDefaultRelease
+
+      - name: Verify APK signature and create metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk="$(find app/app/build/outputs/apk/default/release -maxdepth 1 -type f -name '*.apk' -print -quit)"
+          test -n "$apk"
+          apksigner="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner -print | sort -V | tail -n 1)"
+          test -x "$apksigner"
+          "$apksigner" verify --verbose --print-certs "$apk" > signing-certificate.txt
+          cp "$apk" miLauncher.apk
+          sha256sum miLauncher.apk > SHA256SUMS
+          {
+            echo "product=miLauncher"
+            echo "version_name=$VERSION_NAME_OVERRIDE"
+            echo "version_code=$VERSION_CODE_OVERRIDE"
+            echo "release_type=$RELEASE_TYPE"
+            echo "application_id=de.mm20.launcher2.release"
+            echo "repository=$GITHUB_REPOSITORY"
+            echo "commit=$GITHUB_SHA"
+            echo "ref=refs/heads/main"
+            echo "gradle_wrapper=$(grep '^distributionUrl=' gradle/wrapper/gradle-wrapper.properties | cut -d= -f2-)"
+            echo "java_version=$(java -version 2>&1 | head -n 1)"
+            echo "timezone=UTC"
+          } > build-info.txt
+
+      - name: Attest release APK provenance
+        uses: actions/attest@v4.2.2
+        with:
+          subject-path: miLauncher.apk
+
+      - name: Create or reuse draft release and tag
+        env:
+          RELEASE_TAG: ${{ steps.version.outputs.tag }}
+          RELEASE_TITLE: miLauncher ${{ steps.version.outputs.version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view "$RELEASE_TAG" --json isDraft --jq '.isDraft' >/dev/null 2>&1; then
+            [[ "$(gh release view "$RELEASE_TAG" --json isDraft --jq '.isDraft')" == "true" ]] || {
+              echo "::error::Release $RELEASE_TAG is not a draft."
+              exit 1
+            }
+          else
+            gh release create "$RELEASE_TAG" --draft --target "$GITHUB_SHA" \
+              --title "$RELEASE_TITLE" --notes-file "$RUNNER_TEMP/release-notes.md"
+          fi
+
+      - name: Attach APK and verification files
+        env:
+          RELEASE_TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          set -euo pipefail
+          gh release upload "$RELEASE_TAG" miLauncher.apk SHA256SUMS \
+            signing-certificate.txt build-info.txt --clobber
+
+      - name: Verify draft assets and provide review link
+        env:
+          RELEASE_TAG: ${{ steps.version.outputs.tag }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/verify-draft"
+          gh release download "$RELEASE_TAG" --pattern miLauncher.apk \
+            --pattern SHA256SUMS --pattern signing-certificate.txt \
+            --pattern build-info.txt --dir "$RUNNER_TEMP/verify-draft"
+          cd "$RUNNER_TEMP/verify-draft"
+          sha256sum --check SHA256SUMS
+          grep -Fqx "version_name=${VERSION_NAME_OVERRIDE}" build-info.txt
+          test -s miLauncher.apk
+          test -s signing-certificate.txt
+          release_url="$(gh release view "$RELEASE_TAG" --json url --jq '.url')"
+          {
+            echo
+            echo "## Draft release ready"
+            echo "- Version: \`$VERSION_NAME_OVERRIDE\`"
+            echo "- Android versionCode: \`$VERSION_CODE_OVERRIDE\`"
+            echo "- [Review draft release]($release_url)"
+            echo
+            echo "Publish manually after reviewing the notes and assets."
+          } >> "$GITHUB_STEP_SUMMARY"
