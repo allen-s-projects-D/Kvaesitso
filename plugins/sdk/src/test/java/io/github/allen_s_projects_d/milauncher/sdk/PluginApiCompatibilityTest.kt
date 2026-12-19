@@ -31,6 +31,14 @@ class PluginApiCompatibilityTest {
     }
 
     @Test
+    fun launcherIntentActionAndMetadataKeysUseTheMiLauncherNamespace() {
+        assertEquals("${" + base + "}.action.PLUGIN", PluginContract.Actions.Plugin)
+        assertEquals("${" + base + "}.plugin.label", PluginContract.Metadata.Label)
+        assertEquals("${" + base + "}.plugin.description", PluginContract.Metadata.Description)
+        assertEquals("${" + base + "}.plugin.author", PluginContract.Metadata.Author)
+    }
+
+    @Test
     fun discoveryAndStateMethodsKeepTheirNames() {
         assertEquals("getType", PluginContract.Methods.GetType)
         assertEquals("getState", PluginContract.Methods.GetState)
