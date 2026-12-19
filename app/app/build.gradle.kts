@@ -1,6 +1,3 @@
-import java.time.LocalDate
-import java.time.ZoneOffset
-import java.time.format.DateTimeFormatter
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 val configuredVersionName = providers.gradleProperty("milauncher.versionName").orNull
@@ -13,11 +10,7 @@ val versionCodeOverride = providers.environmentVariable("VERSION_CODE_OVERRIDE")
     it.toIntOrNull() ?: error("VERSION_CODE_OVERRIDE must be a positive integer.")
 }
 val releaseVersionCode = versionCodeOverride ?: configuredVersionCode
-val utcBuildDate = LocalDate.now(ZoneOffset.UTC).format(DateTimeFormatter.ofPattern("yyyyMMdd"))
-val nightlyVersionName = "${configuredVersionName.substringBefore('-')}-nightly.$utcBuildDate"
-val nightlyVersionCode = versionCodeOverride ?: "${utcBuildDate}00".toInt()
-
-require(Regex("""\d+\.\d+\.\d+(?:-(?:alpha|beta|rc)\.\d+)?""").matches(releaseVersionName)) {
+require(Regex("""\d+\.\d+\.\d+(?:-(?:alpha|beta|rc|nightly)\.\d+)?""").matches(releaseVersionName)) {
     "VERSION_NAME_OVERRIDE must be a semantic version such as 1.42.1 or 1.42.1-beta.1."
 }
 require(releaseVersionCode in 1..2_100_000_000) {
@@ -113,8 +106,6 @@ android {
             initWith(getByName("release"))
             matchingFallbacks += "release"
             applicationIdSuffix = ".nightly"
-            versionName = nightlyVersionName
-            versionCode = nightlyVersionCode
             signingConfig = if (releaseSigningConfigured) signingConfigs.getByName("release") else null
 
             isMinifyEnabled = true

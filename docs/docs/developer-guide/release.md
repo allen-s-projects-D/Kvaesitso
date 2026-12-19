@@ -37,8 +37,8 @@ take the displayed version name from the release tag; the configured version cod
 numeric installation/update order. **Every distributable build must use a version code greater
 than the highest version code already published for that application ID. Never reuse or lower it.**
 
-Nightly builds reserve the `00` suffix of a UTC `YYYYMMDDNN` version code. The release
-workflow derives the date from the build time and the sequence from the semantic prerelease:
+Nightly display names use `MAJOR.MINOR.PATCH-nightly.YYYYMMDD` and reserve the `00` suffix
+of a UTC `YYYYMMDDNN` version code. The release workflow derives the date from the build time and the sequence from the semantic prerelease:
 alpha builds use `01`–`30`, beta builds use `31`–`60`, release candidates use `61`–`90`,
 and stable releases use `99`. The prerelease number is added within its range, so
 `1.42.1-beta.1` built on 2026-12-19 UTC receives `2026121931`, after that day's nightly

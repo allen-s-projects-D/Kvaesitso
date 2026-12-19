@@ -43,8 +43,15 @@ jobs:
           test -s "$RUNNER_TEMP/keystore/release.jks"
           chmod 600 "$RUNNER_TEMP/keystore/release.jks"
 
-      - name: Set reproducible nightly version code
-        run: echo "VERSION_CODE_OVERRIDE=$(date -u +%Y%m%d00)" >> "$GITHUB_ENV"
+      - name: Set reproducible nightly version metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+          utc_date="$(date -u +%Y%m%d)"
+          base_version="$(awk -F= '$1 == "milauncher.versionName" { print $2 }' gradle.properties)"
+          base_version="${base_version%%-*}"
+          echo "VERSION_NAME_OVERRIDE=${base_version}-nightly.${utc_date}" >> "$GITHUB_ENV"
+          echo "VERSION_CODE_OVERRIDE=${utc_date}00" >> "$GITHUB_ENV"
 
       - name: Build and sign nightly APK
         env:
