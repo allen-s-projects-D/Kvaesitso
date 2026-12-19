@@ -3,7 +3,7 @@
 ## Distribution decision
 
 **GitHub Releases is the only active public distribution channel for miLauncher.**
-The first public build will be **1.42.1-beta.1**, distributed as a GitHub prerelease. The signed APK,
+The initial public beta was **1.42.1-beta.1**, distributed as a GitHub prerelease using the earlier package identity. The first release built with miLauncher's independent package namespace will install as a separate Android application. The signed APK,
 SHA-256 checksum, signing-certificate details, build metadata, and provenance attestation are
 published together on the
 [miLauncher GitHub Releases page](https://github.com/allen-s-projects-D/miLauncher/releases).
@@ -85,7 +85,7 @@ Gradle deliberately leaves release variants unsigned when no complete signing co
 
 The release-preparation workflow builds and signs the `release` APK, verifies it with Android's `apksigner`, and attaches the APK, SHA-256 checksum, signing-certificate details, and build metadata to a draft GitHub Release. GitHub artifact provenance is attested before the draft is ready for review. The workflow triggered by publication verifies the uploaded checksum, metadata, and APK signature without rebuilding or replacing release assets. The nightly workflow uses the same key and verifies its output as well.
 
-F-Droid builds are built without the production signing environment so F-Droid can apply its own reproducible signing process. Do not publish a locally signed `fdroidRelease` APK as an F-Droid source build.
+F-Droid is not currently configured as a build flavor or distribution channel. Do not produce or publish F-Droid APKs until a separately designed package identity, reproducible build definition, and distribution metadata have been prepared and reviewed.
 
 ### Key management
 
