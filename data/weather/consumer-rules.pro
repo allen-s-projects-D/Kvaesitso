@@ -1,3 +1,3 @@
--keep class de.mm20.launcher2.weather.** { *; }
+-keep class io.github.allen_s_projects_d.milauncher.weather.** { *; }
 -keep class kotlin.coroutines.Continuation
 -dontwarn edu.umd.cs.findbugs.annotations.Nullable

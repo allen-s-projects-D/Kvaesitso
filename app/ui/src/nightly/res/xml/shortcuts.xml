@@ -8,8 +8,8 @@
         android:shortcutShortLabel="@string/search_bar_placeholder">
         <intent
             android:action="android.intent.action.ASSIST"
-            android:targetClass="de.mm20.launcher2.ui.assistant.AssistantActivity"
-            android:targetPackage="de.mm20.launcher2.nightly" />
+            android:targetClass="io.github.allen_s_projects_d.milauncher.ui.assistant.AssistantActivity"
+            android:targetPackage="io.github.allen_s_projects_d.milauncher.nightly" />
     </shortcut>
 
 </shortcuts>

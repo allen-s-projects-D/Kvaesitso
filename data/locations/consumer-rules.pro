@@ -1,2 +1,2 @@
--keep class de.mm20.launcher2.locations.** { *; }
+-keep class io.github.allen_s_projects_d.milauncher.locations.** { *; }
 -keep class kotlin.coroutines.Continuation

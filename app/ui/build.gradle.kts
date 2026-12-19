@@ -67,7 +67,7 @@ android {
     lint {
         abortOnError = true
     }
-    namespace = "de.mm20.launcher2.ui"
+    namespace = "io.github.allen_s_projects_d.milauncher.ui"
 }
 
 

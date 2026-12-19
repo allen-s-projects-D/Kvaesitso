@@ -5,13 +5,13 @@
         android:description="@string/plugin_package_description">
 
         <meta-data
-            android:name="de.mm20.launcher2.plugin.label"
+            android:name="io.github.allen_s_projects_d.milauncher.plugin.label"
             android:value="@string/plugin_package_label" />
         <meta-data
-            android:name="de.mm20.launcher2.plugin.description"
+            android:name="io.github.allen_s_projects_d.milauncher.plugin.description"
             android:value="@string/plugin_package_description" />
         <meta-data
-            android:name="de.mm20.launcher2.plugin.author"
+            android:name="io.github.allen_s_projects_d.milauncher.plugin.author"
             android:value="Kvaesitso SDK Samples" />
 
         <provider
@@ -20,10 +20,10 @@
             android:exported="true"
             android:label="@string/plugin_provider_label">
             <meta-data
-                android:name="de.mm20.launcher2.plugin.description"
+                android:name="io.github.allen_s_projects_d.milauncher.plugin.description"
                 android:value="@string/plugin_provider_description" />
             <intent-filter>
-                <action android:name="de.mm20.launcher2.action.PLUGIN" />
+                <action android:name="io.github.allen_s_projects_d.milauncher.action.PLUGIN" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </provider>

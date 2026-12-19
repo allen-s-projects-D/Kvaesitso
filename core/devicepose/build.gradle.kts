@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "de.mm20.launcher2.location"
+    namespace = "io.github.allen_s_projects_d.milauncher.location"
     compileSdk {
         version = release(libs.versions.compileSdk.get().toInt()) {
             minorApiLevel = libs.versions.compileSdkMinor.get().toInt()

@@ -4,7 +4,7 @@ sidebar_position: 0
 
 # Get Involved
 
-miLauncher is a community-maintained continuation of the Kvaesitso codebase. Contributions are welcome, whether you are improving code, documentation, translations, or plugin examples.
+miLauncher is an independently maintained Android application derived from the open-source Kvaesitso codebase. It has its own product identity, package namespace, plugin contract, and release process. Upstream authorship and licensing are credited in the project README and preserved in the source. Contributions are welcome across code, documentation, translations, and plugin examples.
 
 ## Start here
 

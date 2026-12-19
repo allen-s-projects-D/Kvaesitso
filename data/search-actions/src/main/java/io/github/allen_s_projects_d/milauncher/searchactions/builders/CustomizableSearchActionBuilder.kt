@@ -1,0 +1,3 @@
+package io.github.allen_s_projects_d.milauncher.searchactions.builders
+
+sealed interface CustomizableSearchActionBuilder: SearchActionBuilder

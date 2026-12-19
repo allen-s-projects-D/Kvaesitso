@@ -8,7 +8,7 @@ To add a plugin settings activity, create an activity with the following intent 
     android:exported="true">
 
     <intent-filter>
-        <action android:name="de.mm20.launcher2.action.PLUGIN_SETTINGS" />
+        <action android:name="io.github.allen_s_projects_d.milauncher.action.PLUGIN_SETTINGS" />
         <category android:name="android.intent.category.DEFAULT" />
     </intent-filter>
 </activity>

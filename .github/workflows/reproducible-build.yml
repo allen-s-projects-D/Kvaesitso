@@ -50,14 +50,14 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          ./gradlew --no-daemon --no-build-cache clean :app:app:assembleDefaultRelease
-          first_apk="$(find app/app/build/outputs/apk/default/release -maxdepth 1 -type f -name '*.apk' -print -quit)"
+          ./gradlew --no-daemon --no-build-cache clean :app:app:assembleRelease
+          first_apk="$(find app/app/build/outputs/apk/release -maxdepth 1 -type f -name '*.apk' -print -quit)"
           test -n "$first_apk"
           cp "$first_apk" "$RUNNER_TEMP/miLauncher-first.apk"
           sha256sum "$RUNNER_TEMP/miLauncher-first.apk" > "$RUNNER_TEMP/first.sha256"
 
-          ./gradlew --no-daemon --no-build-cache clean :app:app:assembleDefaultRelease
-          second_apk="$(find app/app/build/outputs/apk/default/release -maxdepth 1 -type f -name '*.apk' -print -quit)"
+          ./gradlew --no-daemon --no-build-cache clean :app:app:assembleRelease
+          second_apk="$(find app/app/build/outputs/apk/release -maxdepth 1 -type f -name '*.apk' -print -quit)"
           test -n "$second_apk"
           cp "$second_apk" "$RUNNER_TEMP/miLauncher-second.apk"
           sha256sum "$RUNNER_TEMP/miLauncher-second.apk" > "$RUNNER_TEMP/second.sha256"

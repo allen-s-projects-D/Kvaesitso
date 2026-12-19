@@ -6,19 +6,24 @@ query parameters, Bundle keys, cursor column names, and serialized enum values a
 
 ## SDK version
 
-The source tree declares `pluginSdk = "2.4.0"`. The latest published Maven Central coordinate
-remains `de.mm20.launcher2:plugin-sdk:2.3.0`; the `2.4.0` artifact must be published before
-external plugins can depend on it.
+The miLauncher Plugin SDK source tree declares version `3.0.0`. The miLauncher-owned Maven
+artifact has not yet been published. The upstream SDK's `2.x` artifacts are not the miLauncher SDK
+and do not use miLauncher's package or plugin identifier namespace. Publish and verify
+`io.github.allen_s_projects_d.milauncher:plugin-sdk:3.0.0` before directing external plugin
+developers to depend on it.
 
 | SDK version | Documented change | Source |
 |---|---|---|
-| 2.4.0 (source; not yet published) | Runtime launcher API/capability negotiation | [2.4.0 changelog](./changelogs/v2.4.0.md) |
-| 2.3.0 | Weather condition icon updates and `Forecast.uvIndex` | [2.3.0 changelog](/docs/developer-guide/plugins/changelogs/v2.3.0.html) |
-| 2.2.0 | Contact-search provider API | [2.2.0 changelog](/docs/developer-guide/plugins/changelogs/v2.2.0.html) |
+| 3.0.0 (source; not yet published) | Breaking migration to miLauncher's own Android package, plugin action, and metadata namespace | [3.0.0 changelog](./changelogs/v3.0.0.md) |
+| 2.4.0 (upstream-derived history) | Runtime launcher API/capability negotiation | [2.4.0 changelog](./changelogs/v2.4.0.md) |
+| 2.3.0 | Weather condition icon updates and `Forecast.uvIndex` | [2.3.0 changelog](./changelogs/v2.3.0.md) |
+| 2.2.0 | Contact-search provider API | [2.2.0 changelog](./changelogs/v2.2.0.md) |
 | 2.1.0 / 2.0.0 | Earlier SDK changes | [SDK changelogs](./changelogs/v2.1.0.md) |
 
-The changelog records the upstream Kvaesitso release that originally introduced each SDK change.
-This historical mapping does not guarantee that a new SDK works with every older miLauncher version. Test against the actual launcher versions you intend to support.
+The 2.x changelogs preserve historical upstream feature lineage. They do not promise binary
+compatibility with Kvaesitso or other launchers. miLauncher 3.0.0 defines a separate plugin
+identifier namespace; existing upstream plugins must be ported and rebuilt against the miLauncher
+SDK before they can integrate with miLauncher.
 
 ## Runtime API and capability negotiation
 
@@ -64,7 +69,7 @@ wire identifiers and must not be renamed after release.
 - Do not rename `PluginType` enum values. The launcher stores the enum name and resolves it when
   loading plugin records.
 - Do not rename discovery methods (`getType`, `getState`, `getConfig`) or
-  `de.mm20.launcher2.action.PLUGIN`.
+  `io.github.allen_s_projects_d.milauncher.action.PLUGIN`.
 - Do not change search paths, query parameters, metadata keys, Bundle keys, or cursor column names
   without a coordinated launcher and SDK migration.
 - Preserve both storage-strategy formats: `StoreCopy` / `StoreReference` in the provider config Bundle, and `copy` / `ref` in kotlinx.serialization.
@@ -88,8 +93,9 @@ install test against each supported launcher release. See
 
 ## Historical binary compatibility matrix
 
-There are no published miLauncher GitHub releases yet, so there are no released launcher APKs
-that can form a truthful historical binary-compatibility matrix. Current checks cover the legacy
-no-handshake contract and the current source SDK. Once launcher releases exist, retain their
-signed APKs and run external sample plugins against each supported release before claiming it in
-the matrix.
+The initial miLauncher `1.42.1-beta.1` prerelease exists, but it predates the independent
+application namespace and miLauncher Plugin SDK 3.0.0. There are not yet published launcher APKs
+using the new package and plugin contract, so there is no historical binary-compatibility matrix
+for SDK 3.x. Current checks cover the source SDK and sample providers. After a 3.x launcher release
+is published, retain its signed APK and run external sample plugins against each supported release
+before claiming compatibility in the matrix.

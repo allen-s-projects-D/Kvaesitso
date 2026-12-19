@@ -26,7 +26,7 @@ This module is licensed under the Apache License 2.0.
 The SDK wraps the launcher/plugin ContentProvider protocol with typed provider base classes,
 request models, result models, and a built-in permission flow. A plugin is an Android app that
 exports one or more providers registered with the
-`de.mm20.launcher2.action.PLUGIN` intent action.
+`io.github.allen_s_projects_d.milauncher.action.PLUGIN` intent action.
 
 Supported provider types:
 
@@ -43,17 +43,20 @@ Start with the [developer guide](../../docs/docs/developer-guide/plugins/get-sta
 
 ## Add the published SDK
 
-The latest published SDK artifact remains `2.3.0`:
+The miLauncher Plugin SDK source tree is version `3.0.0`. Its miLauncher-owned Maven artifact
+has not yet been published. Do not use the upstream `2.x` SDK coordinate as a substitute.
+
+Once the miLauncher SDK artifact has been published and verified, add:
 
 ```kotlin
 dependencies {
-    implementation("de.mm20.launcher2:plugin-sdk:2.3.0")
+    implementation("io.github.allen_s_projects_d.milauncher:plugin-sdk:3.0.0")
 }
 ```
 
-The current source tree advances the next SDK version to `2.4.0`. That artifact is not available
-from Maven Central until the SDK release is published; do not declare the `2.4.0` coordinate
-before publication.
+The 3.0.0 major version marks the breaking migration to miLauncher's own package, plugin action,
+and metadata namespace. Existing upstream plugins must be ported and rebuilt against this SDK.
+See the [3.0.0 changelog](../../docs/docs/developer-guide/plugins/changelogs/v3.0.0.md).
 
 The SDK minimum Android API level is 26 (Android 8.0). Use a supported Android Gradle Plugin and
 JDK combination; the in-repository template is aligned with this repository's Gradle/AGP toolchain.
@@ -102,7 +105,7 @@ Override `getPluginState()` when setup or authentication is required. Return
 inside every operation that depends on them.
 
 A settings activity can be registered with
-`de.mm20.launcher2.action.PLUGIN_SETTINGS`; see the
+`io.github.allen_s_projects_d.milauncher.action.PLUGIN_SETTINGS`; see the
 [plugin settings guide](../../docs/docs/developer-guide/plugins/settings.md).
 
 ## Compatibility and quality
@@ -117,7 +120,7 @@ launcher API version and required capabilities. The launcher sends its API versi
 set during discovery; the SDK checks the negotiated client before returning protected state,
 configuration, or provider data. Plugins with no requirements remain compatible with legacy
 launchers. See the [SDK compatibility guide](../../docs/docs/developer-guide/plugins/compatibility.md)
-and the [2.4.0 changelog](../../docs/docs/developer-guide/plugins/changelogs/v2.4.0.md).
+and the [3.0.0 changelog](../../docs/docs/developer-guide/plugins/changelogs/v3.0.0.md).
 
 Run:
 

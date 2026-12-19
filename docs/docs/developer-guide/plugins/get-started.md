@@ -16,12 +16,12 @@ Add Maven Central to your repositories and the current SDK artifact to your app 
 
 ```kotlin
 dependencies {
-    implementation("de.mm20.launcher2:plugin-sdk:2.3.0")
+    implementation("io.github.allen_s_projects_d.milauncher:plugin-sdk:3.0.0")
 }
 ```
 
-The source tree's SDK version is tracked in `gradle/libs.versions.toml`. Review the
-[SDK changelog](/docs/developer-guide/plugins/changelogs/v2.3.0.html) before upgrading.
+The source tree's SDK version is tracked in `gradle/libs.versions.toml`. The miLauncher-owned 3.0.0 coordinate is not yet published; publish and verify that artifact before directing external plugin developers to depend on it. Review the
+[SDK changelog](/docs/developer-guide/plugins/changelogs/v3.0.0.html) before upgrading.
 
 ## Create a provider
 
@@ -56,10 +56,10 @@ globally unique and must remain unchanged after users install the plugin.
     android:exported="true"
     android:label="@string/plugin_label">
     <meta-data
-        android:name="de.mm20.launcher2.plugin.description"
+        android:name="io.github.allen_s_projects_d.milauncher.plugin.description"
         android:value="@string/plugin_description" />
     <intent-filter>
-        <action android:name="de.mm20.launcher2.action.PLUGIN" />
+        <action android:name="io.github.allen_s_projects_d.milauncher.action.PLUGIN" />
         <category android:name="android.intent.category.DEFAULT" />
     </intent-filter>
 </provider>

@@ -10,7 +10,7 @@ miLauncher supports Android 8.0 (API 26) and newer. A recent Android version is 
 
 Stable APKs, when published, are listed on the [official miLauncher GitHub Releases page](https://github.com/allen-s-projects-D/miLauncher/releases). Release downloads include the APK, a SHA-256 checksum, signing-certificate details, and build metadata.
 
-**As of December 18, 2026, this fork has not published its first stable release.** Check the Releases page for availability rather than installing an APK from an unrelated mirror.
+**As of December 19, 2026, miLauncher has a public beta prerelease but no stable release.** The published `1.42.1-beta.1` APK predates the independent package-ID migration. The first release using the new miLauncher application ID will install as a separate Android application.
 
 ## Development builds
 
@@ -21,7 +21,7 @@ Development builds are distributed as GitHub Actions artifacts when a maintainer
 3. Extract the APK and verification files.
 4. Verify the checksum and inspect the APK signing certificate before installing.
 
-The nightly workflow skips scheduled signing runs on forks because scheduled fork workflows do not receive repository secrets. A maintainer must manually dispatch the workflow after configuring the release-signing secrets. Artifacts are retained for 30 days and are development builds, not stable releases.
+Scheduled signing is disabled for this repository because GitHub does not provide repository secrets to scheduled workflows on forked repositories. A maintainer can manually dispatch the workflow after configuring the release-signing secrets. Artifacts are retained for 30 days and are development builds, not stable releases.
 
 To verify a downloaded nightly APK from the directory containing the files:
 
@@ -34,17 +34,11 @@ The stable release APK is named `miLauncher.apk`; use that filename when verifyi
 
 ## Installing updates or switching launchers
 
-Android only permits an in-place update when the application ID and signing certificate are compatible. The miLauncher application ID is retained from the upstream Kvaesitso codebase, but APKs from different publishers or build channels may use different signing certificates.
+Android only permits an in-place update when the application ID and signing certificate are compatible. miLauncher now uses its own application ID, `io.github.allen_s_projects_d.milauncher.release`, instead of the upstream `de.mm20` namespace. The published `1.42.1-beta.1` APK uses the previous miLauncher beta ID, `de.mm20.launcher2.github.release`; Android treats it as a separate app and does not share private app data between the two installations.
 
-Before switching from Kvaesitso, another fork, or a locally built APK:
+When moving from Kvaesitso or the earlier miLauncher beta, install the new miLauncher build without uninstalling the old app first. They have separate application IDs and separate private data, so the old installation remains available while you test the new one. To move settings, create a backup from **Settings → Backup & restore**, copy it outside the app's storage, install the new build, and attempt to restore it. Backup compatibility between unrelated builds is not guaranteed; verify the restored data before removing the old installation.
 
-1. Create a launcher backup from **Settings → Backup & restore**.
-2. Copy the backup somewhere outside the app's storage.
-3. Check the signing certificate of the APK you intend to install.
-4. If Android rejects the update because the certificates differ, verify the backup before uninstalling the existing app and installing the new build.
-5. Restore your backup after installation.
-
-See [Launcher Cannot Be Updated](/docs/user-guide/troubleshooting/update-not-installed) for more detail. Backup compatibility between unrelated builds is not guaranteed.
+See [Launcher Cannot Be Updated](/docs/user-guide/troubleshooting/update-not-installed) for signing-certificate update failures.
 
 ## Other distribution channels
 

@@ -40,7 +40,7 @@ android {
     lint {
         baseline = file("lint-baseline.xml")
     }
-    namespace = "de.mm20.launcher2.i18n"
+    namespace = "io.github.allen_s_projects_d.milauncher.i18n"
 }
 
 dependencies {

@@ -4,7 +4,7 @@ layout: home
 hero:
   name: 'miLauncher'
   text: 'Search-first. Personal by design.'
-  tagline: A community-maintained, open-source launcher for Android. Find what you need, shape your home screen, and choose how connected your launcher should be.
+  tagline: An independent, open-source launcher for Android. Find what you need, shape your home screen, and choose how connected your launcher should be.
   image:
     src: /miLauncher-mark.svg
     alt: miLauncher logo
@@ -48,8 +48,8 @@ features:
 
 miLauncher supports Android 8.0 (API 26) and newer. Start with the [installation guide](/docs/user-guide/downloads), then explore the [user guide](/docs/user-guide/) for search, customization, widgets, integrations, and privacy controls.
 
-## Open source and community maintained
+## Independent project, open source
 
-miLauncher continues the Kvaesitso codebase as a community-maintained fork. Upstream copyright notices and license terms are retained. Read the [project source](https://github.com/allen-s-projects-D/miLauncher), [developer guide](/docs/developer-guide/), and [contributor guide](/docs/contributor-guide/) to learn more.
+miLauncher is maintained as its own Android application, with a miLauncher-owned package namespace, brand, plugin SDK, and release process. Its initial implementation was derived from the open-source Kvaesitso codebase. We preserve upstream authorship, copyright notices, and applicable license terms; miLauncher is not affiliated with or endorsed by the upstream maintainers. Read the [project source](https://github.com/allen-s-projects-D/miLauncher), [developer guide](/docs/developer-guide/), and [contributor guide](/docs/contributor-guide/) to learn more.
 
 <Footer></Footer>

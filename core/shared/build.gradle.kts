@@ -45,7 +45,7 @@ android {
             jvmTarget.set(JvmTarget.JVM_11)
         }
     }
-    namespace = "de.mm20.launcher2.shared"
+    namespace = "io.github.allen_s_projects_d.milauncher.shared"
 
     publishing {
         singleVariant("release") {
@@ -75,7 +75,7 @@ val javadocJar by tasks.registering(Jar::class) {
 publishing {
     publications {
         register<MavenPublication>("release") {
-            groupId = "de.mm20.launcher2"
+            groupId = "io.github.allen_s_projects_d.milauncher"
             artifactId = "shared"
             version = libs.versions.pluginSdk.get()
 

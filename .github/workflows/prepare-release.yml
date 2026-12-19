@@ -50,7 +50,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6.4.1
       - run: chmod +x gradlew
       - name: Run Android lint and assemble unsigned production variant
-        run: ./gradlew --no-daemon --no-configuration-cache --stacktrace lint :app:app:assembleDefaultRelease
+        run: ./gradlew --no-daemon --no-configuration-cache --stacktrace lint :app:app:assembleRelease
 
   unit-tests:
     name: JVM unit tests
@@ -296,17 +296,17 @@ jobs:
           RELEASE_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
           RELEASE_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
           TZ: UTC
-        run: ./gradlew --no-daemon --stacktrace --no-build-cache :app:app:assembleDefaultRelease
+        run: ./gradlew --no-daemon --stacktrace --no-build-cache :app:app:assembleRelease
 
       - name: Verify APK signature and create metadata
         shell: bash
         run: |
           set -euo pipefail
-          apk="$(find app/app/build/outputs/apk/default/release -maxdepth 1 -type f -name '*.apk' -print -quit)"
+          apk="$(find app/app/build/outputs/apk/release -maxdepth 1 -type f -name '*.apk' -print -quit)"
           test -n "$apk"
           aapt="$(find "$ANDROID_HOME/build-tools" -type f -name aapt -print | sort -V | tail -n 1)"
           test -x "$aapt"
-          expected_application_id="de.mm20.launcher2.github.release"
+          expected_application_id="io.github.allen_s_projects_d.milauncher.release"
           actual_application_id="$("$aapt" dump badging "$apk" | sed -n "s/^package: name='\\([^']*\\)'.*/\\1/p" | head -n 1)"
           [[ "$actual_application_id" == "$expected_application_id" ]] || {
             echo "::error::Expected $expected_application_id, found $actual_application_id."
@@ -322,7 +322,7 @@ jobs:
             echo "version_name=$VERSION_NAME_OVERRIDE"
             echo "version_code=$VERSION_CODE_OVERRIDE"
             echo "release_type=$RELEASE_TYPE"
-            echo "application_id=de.mm20.launcher2.github.release"
+            echo "application_id=io.github.allen_s_projects_d.milauncher.release"
             echo "repository=$GITHUB_REPOSITORY"
             echo "commit=$GITHUB_SHA"
             echo "ref=refs/heads/main"

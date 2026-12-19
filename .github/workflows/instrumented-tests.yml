@@ -159,8 +159,8 @@ jobs:
             :samples:contact-search-provider:assembleDebugAndroidTest \
             :data:contacts:assembleDebug \
             :data:contacts:assembleDebugAndroidTest \
-            :app:app:assembleDefaultDebug \
-            :app:app:assembleDefaultDebugAndroidTest
+            :app:app:assembleDebug \
+            :app:app:assembleDebugAndroidTest
 
           # Preserve the real offline integration contract: the sample APK does not
           # request INTERNET, all plugin searches use allowNetwork=false, and the launcher
@@ -173,7 +173,7 @@ jobs:
           # connectedDebugAndroidTest would re-install/uninstall its target app around the
           # test and can reset the provider's private permission store.
 
-          provider_package="de.mm20.launcher2.samples.contacts"
+          provider_package="io.github.allen_s_projects_d.milauncher.samples.contacts"
           provider_test_package="${provider_package}.test"
           permission_runner="${provider_test_package}/androidx.test.runner.AndroidJUnitRunner"
           provider_apk="$(find samples/contact-search-provider/build/outputs/apk/debug -maxdepth 1 -type f -name '*.apk' -print -quit)"
@@ -199,9 +199,9 @@ jobs:
             local action="$1"
             local output
             output="$(adb -s "$serial" shell am instrument -w \
-              -e class de.mm20.launcher2.samples.contacts.PluginLauncherAccessFixtureTest \
+              -e class io.github.allen_s_projects_d.milauncher.samples.contacts.PluginLauncherAccessFixtureTest \
               -e pluginAccessAction "$action" \
-              -e pluginAccessPackages de.mm20.launcher2.github.debug,de.mm20.launcher2.github.debug.test,de.mm20.launcher2.contacts,de.mm20.launcher2.contacts.test \
+              -e pluginAccessPackages io.github.allen_s_projects_d.milauncher.debug,io.github.allen_s_projects_d.milauncher.debug.test,io.github.allen_s_projects_d.milauncher.contacts,io.github.allen_s_projects_d.milauncher.contacts.test \
               "$permission_runner")"
             printf '%s\\n' "$output"
             if ! grep -q 'OK (1 test)' <<< "$output"; then
@@ -214,10 +214,10 @@ jobs:
 
           permission_store="$(adb -s "$serial" shell run-as "$provider_package" cat files/datastore/plugin_permissions.json)"
           for package_name in \
-            de.mm20.launcher2.github.debug \
-            de.mm20.launcher2.github.debug.test \
-            de.mm20.launcher2.contacts \
-            de.mm20.launcher2.contacts.test; do
+            io.github.allen_s_projects_d.milauncher.debug \
+            io.github.allen_s_projects_d.milauncher.debug.test \
+            io.github.allen_s_projects_d.milauncher.contacts \
+            io.github.allen_s_projects_d.milauncher.contacts.test; do
             if ! grep -Fq "$package_name" <<< "$permission_store"; then
               echo "Plugin permission store is missing $package_name after grant: $permission_store"
               exit 1
@@ -227,17 +227,17 @@ jobs:
           # Exercise the launcher's saved-contact serializer/deserializer with both storage strategies.
           ./gradlew --no-daemon --stacktrace --console=plain \
             :data:contacts:connectedAndroidTest \
-            -Pandroid.testInstrumentationRunnerArguments.class=de.mm20.launcher2.contacts.PluginContactSerializationIntegrationTest
+            -Pandroid.testInstrumentationRunnerArguments.class=io.github.allen_s_projects_d.milauncher.contacts.PluginContactSerializationIntegrationTest
 
           # Run discovery, configuration, provider result serialization, offline query, and process recovery.
-          ./gradlew --no-daemon --stacktrace --console=plain :app:app:connectedDefaultDebugAndroidTest
+          ./gradlew --no-daemon --stacktrace --console=plain :app:app:connectedDebugAndroidTest
 
           # Revoke launcher access from the plugin side, then assert that the caller is rejected.
           run_permission_fixture revoke
 
           ./gradlew --no-daemon --stacktrace --console=plain \
-            :app:app:connectedDefaultDebugAndroidTest \
-            -Pandroid.testInstrumentationRunnerArguments.class=de.mm20.launcher2.PluginIntegrationTest#launcherCannotReadProtectedPluginDataAfterPermissionRevocation \
+            :app:app:connectedDebugAndroidTest \
+            -Pandroid.testInstrumentationRunnerArguments.class=io.github.allen_s_projects_d.milauncher.PluginIntegrationTest#launcherCannotReadProtectedPluginDataAfterPermissionRevocation \
             -Pandroid.testInstrumentationRunnerArguments.pluginPermissionExpectation=revoked
 
           # Run the full sample-provider instrumentation suite after permission-sensitive checks.

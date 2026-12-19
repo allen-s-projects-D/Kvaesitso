@@ -5,7 +5,7 @@ import { ContributorGuideSidebar } from '../docs/contributor-guide/sidebar.ts'
 
 export default defineConfig({
   title: 'miLauncher',
-  description: 'A search-focused, free and open-source launcher for Android',
+  description: 'An independent, search-focused, free and open-source launcher for Android',
   base: '/miLauncher/',
   themeConfig: {
     logo: '/miLauncher-mark.svg',

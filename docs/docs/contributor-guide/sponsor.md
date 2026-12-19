@@ -1,4 +1,5 @@
-# Donate
+# Support miLauncher
 
-If you like my work, and you want to support the project financially, you can sponsor me
-on [GitHub sponsors](https://github.com/sponsors/MM2-0) or [Ko-Fi](https://ko-fi.com/mm2_0).
+miLauncher does not currently have an official sponsorship or donation channel. Do not use the upstream
+MM2-0 sponsorship links as miLauncher funding destinations. Official miLauncher support options will
+be published here if the project establishes them.

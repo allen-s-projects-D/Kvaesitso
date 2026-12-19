@@ -23,8 +23,10 @@ gradle wrapper --gradle-version 9.6.0
 ./gradlew :app:assembleDebug
 ```
 
-The app uses the published Maven Central artifact
-`de.mm20.launcher2:plugin-sdk:2.3.0`.
+The app is configured to use the miLauncher-owned Maven artifact
+`io.github.allen_s_projects_d.milauncher:plugin-sdk:3.0.0`. The source SDK is not yet published;
+the dependency will resolve only after the miLauncher 3.0.0 artifact is published. Do not replace
+it with the upstream Kvaesitso 2.x artifact, which uses a different plugin contract.
 
 ## Customize before publishing
 

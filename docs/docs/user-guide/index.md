@@ -4,7 +4,7 @@ sidebar_position: 0
 
 # Get Started
 
-miLauncher is a search-focused Android launcher and a community-maintained continuation of the Kvaesitso codebase. It supports Android 8.0 (API 26) and newer.
+miLauncher is an independently maintained, search-focused Android launcher with its own application ID, package namespace, brand, plugin SDK, and release process. Its initial implementation was derived from the open-source Kvaesitso codebase. It supports Android 8.0 (API 26) and newer.
 
 ## Install miLauncher
 
@@ -23,4 +23,4 @@ Only install APKs from sources you trust. Official stable releases, when availab
 
 Online results and third-party providers may send queries or other required information to external services. Review the [Privacy & data guide](/docs/user-guide/privacy) before enabling them.
 
-When switching from upstream Kvaesitso or another build that uses a different signing key, Android may require you to back up your launcher data, uninstall the existing app, and install the new APK. See the [update troubleshooting guide](/docs/user-guide/troubleshooting/update-not-installed).
+The current miLauncher application ID is separate from upstream Kvaesitso and from the earlier miLauncher beta package ID. Android treats these as separate applications with separate private data; install the new build alongside the old one and migrate data using a backup where compatible. See the [download and installation guide](/docs/user-guide/downloads).

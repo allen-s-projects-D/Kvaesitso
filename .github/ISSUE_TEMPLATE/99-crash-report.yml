@@ -61,7 +61,7 @@ body:
     attributes:
       label: Distribution Channel
       description: Which version of the app are you using?
-      placeholder: "GitHub, F-Droid, Nightly, Debug, or Custom"
+      placeholder: "GitHub, Nightly, Debug, or Custom"
     validations:
       required: true
 

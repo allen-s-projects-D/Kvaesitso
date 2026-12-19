@@ -38,7 +38,7 @@ android {
             jvmTarget.set(JvmTarget.JVM_11)
         }
     }
-    namespace = "de.mm20.launcher2.wikipedia"
+    namespace = "io.github.allen_s_projects_d.milauncher.wikipedia"
 }
 
 dependencies {

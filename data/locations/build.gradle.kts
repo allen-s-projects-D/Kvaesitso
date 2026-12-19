@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace = "de.mm20.launcher2.openstreetmaps"
+    namespace = "io.github.allen_s_projects_d.milauncher.openstreetmaps"
     compileSdk {
         version = release(libs.versions.compileSdk.get().toInt()) {
             minorApiLevel = libs.versions.compileSdkMinor.get().toInt()

@@ -1,6 +1,6 @@
-import de.mm20.launcher2.locations.providers.openstreetmaps.parseOpeningSchedule
-import de.mm20.launcher2.search.location.OpeningHours
-import de.mm20.launcher2.search.location.OpeningSchedule
+import io.github.allen_s_projects_d.milauncher.locations.providers.openstreetmaps.parseOpeningSchedule
+import io.github.allen_s_projects_d.milauncher.search.location.OpeningHours
+import io.github.allen_s_projects_d.milauncher.search.location.OpeningSchedule
 import org.junit.Assert
 import org.junit.Ignore
 import org.junit.Test
