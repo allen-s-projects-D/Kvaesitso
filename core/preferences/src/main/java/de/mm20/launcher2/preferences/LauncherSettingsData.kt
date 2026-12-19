@@ -196,6 +196,7 @@ data class LauncherSettingsData internal constructor(
     val locationSearchRadius: Int = 1500,
     val locationSearchHideUncategorized: Boolean = true,
     val locationSearchOverpassUrl: String? = null,
+    val locationSearchPhotonUrl: String? = null,
     val locationSearchTileServer: String? = null,
     val locationSearchShowMap: Boolean = true,
     val locationSearchShowPositionOnMap: Boolean = false,

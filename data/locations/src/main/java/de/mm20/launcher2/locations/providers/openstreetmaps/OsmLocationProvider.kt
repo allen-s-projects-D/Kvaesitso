@@ -1,6 +1,7 @@
 package de.mm20.launcher2.locations.providers.openstreetmaps
 
 import android.content.Context
+import android.os.SystemClock
 import android.util.Log
 import de.mm20.launcher2.crashreporter.CrashReporter
 import de.mm20.launcher2.locations.providers.AndroidLocation
@@ -11,7 +12,12 @@ import de.mm20.launcher2.search.Location
 import de.mm20.launcher2.search.ResultScore
 import de.mm20.launcher2.search.UpdateResult
 import kotlinx.collections.immutable.persistentListOf
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.Mutex
+import java.util.LinkedHashMap
+import java.util.Locale
 
 internal class OsmLocationProvider(
     private val context: Context,
@@ -26,6 +32,48 @@ internal class OsmLocationProvider(
     }"
 
     private val overpassApi = OverpassApi(userAgent)
+    private val photonMutex = Mutex()
+    private val photonCache = LinkedHashMap<String, List<Location>>(32, 0.75f, true)
+    private var lastPhotonRequestAt = 0L
+
+    suspend fun searchNamedPlaces(query: String, photonUrl: String): List<Location> {
+        val normalizedQuery = query.trim().replace(Regex("\\s+"), " ")
+        if (normalizedQuery.length < 3) return emptyList()
+
+        val cacheKey = "${photonUrl.trimEnd('/')}|${Locale.getDefault().toLanguageTag()}|${normalizedQuery.lowercase(Locale.ROOT)}"
+        photonMutex.lock()
+        try {
+            photonCache[cacheKey]?.let { return it }
+
+            val waitMs = MIN_PHOTON_REQUEST_INTERVAL_MS -
+                (SystemClock.elapsedRealtime() - lastPhotonRequestAt)
+            if (waitMs > 0) delay(waitMs)
+            lastPhotonRequestAt = SystemClock.elapsedRealtime()
+
+            val response = try {
+                overpassApi.geocode(photonUrl, normalizedQuery)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                CrashReporter.logException(e)
+                return emptyList()
+            }
+
+            val places = OsmLocation.fromPhotonResponse(response).take(MAX_NAMED_PLACE_RESULTS)
+            photonCache[cacheKey] = places
+            if (photonCache.size > MAX_PHOTON_CACHE_ENTRIES) {
+                photonCache.entries.iterator().run {
+                    if (hasNext()) {
+                        next()
+                        remove()
+                    }
+                }
+            }
+            return places
+        } finally {
+            photonMutex.unlock()
+        }
+    }
 
 
     suspend fun update(
@@ -228,4 +276,10 @@ internal class OsmLocationProvider(
             )
             if (score.score > 0.8f) tags else persistentListOf()
         }
+
+    private companion object {
+        const val MIN_PHOTON_REQUEST_INTERVAL_MS = 1_000L
+        const val MAX_NAMED_PLACE_RESULTS = 8
+        const val MAX_PHOTON_CACHE_ENTRIES = 32
+    }
 }

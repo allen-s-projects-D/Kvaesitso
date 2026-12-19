@@ -13,10 +13,15 @@ import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combineTransform
 import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.timeout
@@ -43,7 +48,23 @@ internal class LocationsRepository(
         if (query.isBlank() || query.length <= 1) {
             return flowOf(persistentListOf())
         }
-        return combineTransform(
+        // Named-place geocoding does not depend on the device's current location or permission.
+        // Debounce searches so typing a city name does not generate a request for every character.
+        val namedPlaces = kotlinx.coroutines.flow.flow {
+            if (!allowNetwork || query.trim().length < 3) {
+                emit(persistentListOf())
+                return@flow
+            }
+            val settingsData = settings.data.first()
+            if ("openstreetmaps" !in settingsData.providers) {
+                emit(persistentListOf())
+                return@flow
+            }
+            delay(650)
+            emit(osmLocationProvider.searchNamedPlaces(query, settingsData.photonUrl).toPersistentList())
+        }
+
+        val nearbyPlaces = combineTransform(
             poseProvider
                 .getLocation(minTimeMs = 2000, minDistanceM = 50.0f)
                 // 1st location: lastCachedLocation of poseProvider, if available
@@ -87,6 +108,15 @@ internal class LocationsRepository(
                 }
                 emitAll(result)
             }
+        }.onStart {
+            // Let named-place results arrive even when a device location cannot be obtained.
+            emit(persistentListOf())
+        }.catch {
+            emit(persistentListOf())
+        }
+
+        return combine(namedPlaces, nearbyPlaces) { named, nearby ->
+            (named + nearby).distinctBy { it.key }.toPersistentList()
         }
     }
 }

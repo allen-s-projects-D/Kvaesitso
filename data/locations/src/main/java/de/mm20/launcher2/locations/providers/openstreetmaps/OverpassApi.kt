@@ -5,6 +5,7 @@ import de.mm20.launcher2.serialization.Json
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
@@ -14,6 +15,8 @@ import io.ktor.http.path
 import io.ktor.http.takeFrom
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.io.IOException
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.Serializable
 import kotlin.math.cos
 
@@ -92,6 +95,41 @@ internal data class OverpassIdQuery(
 }
 
 @Serializable
+internal data class PhotonResponse(
+    val features: List<PhotonFeature> = emptyList(),
+)
+
+@Serializable
+internal data class PhotonFeature(
+    val properties: PhotonProperties,
+    val geometry: PhotonGeometry,
+)
+
+@Serializable
+internal data class PhotonGeometry(
+    val coordinates: List<Double>,
+)
+
+@Serializable
+internal data class PhotonProperties(
+    @SerialName("osm_id") val osmId: Long? = null,
+    @SerialName("osm_type") val osmType: String? = null,
+    @SerialName("osm_value") val osmValue: String? = null,
+    @SerialName("osm_key") val osmKey: String? = null,
+    @SerialName("postcode") val postalCode: String? = null,
+    @SerialName("housenumber") val houseNumber: String? = null,
+    val type: String? = null,
+    val name: String? = null,
+    val city: String? = null,
+    val locality: String? = null,
+    val district: String? = null,
+    val county: String? = null,
+    val state: String? = null,
+    val country: String? = null,
+    val street: String? = null,
+)
+
+@Serializable
 internal data class OverpassResponse(
     val elements: List<OverpassResponseElement>,
 )
@@ -122,6 +160,33 @@ internal class OverpassApi(
                 json(Json.Lenient)
             }
         }
+    }
+
+    suspend fun geocode(
+        baseUrl: String,
+        query: String,
+        limit: Int = 8,
+    ): PhotonResponse {
+        val response = httpClient.get {
+            url {
+                takeFrom(baseUrl)
+                parameters.append("q", query)
+                parameters.append("limit", limit.toString())
+                parameters.append("lang", java.util.Locale.getDefault().toLanguageTag())
+                listOf("city", "locality", "county", "state", "country").forEach {
+                    parameters.append("layer", it)
+                }
+            }
+            header("user-agent", userAgent)
+            header("accept-language", java.util.Locale.getDefault().toLanguageTag())
+            header("accept", "application/geo+json, application/json")
+        }
+
+        if (!response.status.isSuccess()) {
+            throw IOException("Photon returned error: ${response.status} ${response.bodyAsText()}")
+        }
+
+        return Json.Lenient.decodeFromString<PhotonResponse>(response.bodyAsText())
     }
 
     suspend fun interpreter(

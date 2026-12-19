@@ -15,6 +15,7 @@ class LocationSearchSettings internal constructor(
                 searchRadius = it.locationSearchRadius,
                 hideUncategorized = it.locationSearchHideUncategorized,
                 overpassUrl = it.locationSearchOverpassUrl,
+                photonUrl = it.locationSearchPhotonUrl ?: DefaultPhotonUrl,
                 tileServer = it.locationSearchTileServer,
                 measurementSystem = it.localeMeasurementSystem,
                 showMap = it.locationSearchShowMap,
@@ -93,6 +94,26 @@ class LocationSearchSettings internal constructor(
         }
     }
 
+    val photonUrl
+        get() = launcherDataStore.data.map { it.locationSearchPhotonUrl }
+
+    fun setPhotonUrl(photonUrl: String?) {
+        val normalized = photonUrl?.trim()?.takeIf { it.isNotBlank() }?.let { value ->
+            var url = value
+            if (!url.startsWith("http://") && !url.startsWith("https://")) {
+                url = "https://$url"
+            }
+            url = url.trimEnd('/')
+            if (!url.endsWith("/api", ignoreCase = true)) {
+                url = "$url/api"
+            }
+            url
+        }
+        launcherDataStore.update {
+            it.copy(locationSearchPhotonUrl = normalized)
+        }
+    }
+
     val tileServer
         get() = launcherDataStore.data.map { it.locationSearchTileServer }
 
@@ -137,6 +158,7 @@ class LocationSearchSettings internal constructor(
     companion object {
         const val DefaultTileServerUrl = "https://tile.openstreetmap.org/\${z}/\${x}/\${y}.png"
         const val DefaultOverpassUrl = "https://overpass-api.de"
+        const val DefaultPhotonUrl = "https://photon.komoot.io/api"
     }
 
 }
@@ -146,6 +168,7 @@ data class LocationSearchSettingsData(
     val searchRadius: Int = 1500,
     val hideUncategorized: Boolean = true,
     val overpassUrl: String? = null,
+    val photonUrl: String = LocationSearchSettings.DefaultPhotonUrl,
     val tileServer: String? = null,
     val measurementSystem: MeasurementSystem = MeasurementSystem.System,
     val showMap: Boolean = false,
