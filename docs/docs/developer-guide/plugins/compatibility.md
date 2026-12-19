@@ -93,8 +93,9 @@ install test against each supported launcher release. See
 
 ## Historical binary compatibility matrix
 
-There are no published miLauncher GitHub releases yet, so there are no released launcher APKs
-that can form a truthful historical binary-compatibility matrix. Current checks cover the legacy
-no-handshake contract and the current source SDK. Once launcher releases exist, retain their
-signed APKs and run external sample plugins against each supported release before claiming it in
-the matrix.
+The initial miLauncher `1.42.1-beta.1` prerelease exists, but it predates the independent
+application namespace and miLauncher Plugin SDK 3.0.0. There are not yet published launcher APKs
+using the new package and plugin contract, so there is no historical binary-compatibility matrix
+for SDK 3.x. Current checks cover the source SDK and sample providers. After a 3.x launcher release
+is published, retain its signed APK and run external sample plugins against each supported release
+before claiming compatibility in the matrix.
