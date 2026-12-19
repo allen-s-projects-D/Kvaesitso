@@ -158,6 +158,8 @@ data class LauncherSettingsData internal constructor(
     @Deprecated("Replaces with shape schemes")
     val surfacesRadius: Int = 24,
     val surfacesBorderWidth: Int = 0,
+    val surfacesElevationScale: Float = 1f,
+    val surfacesBorderColor: SurfaceBorderColor = SurfaceBorderColor.Outline,
     @Deprecated("Replaces with shape schemes")
     val surfacesShape: SurfaceShape = SurfaceShape.Rounded,
 
@@ -173,6 +175,10 @@ data class LauncherSettingsData internal constructor(
     val gesturesHomeButton: GestureAction = GestureAction.NoAction,
 
     val animationsCharging: Boolean = true,
+    val launcherAnimationStyle: LauncherAnimationStyle = LauncherAnimationStyle.Automatic,
+    val launcherAnimationSpeed: Float = 1f,
+    val launcherReduceMotion: Boolean = false,
+    val launcherAnimationHaptics: Boolean = true,
 
     val stateTagsMultiline: Boolean = false,
 
@@ -382,6 +388,22 @@ enum class SystemBarColors {
     Auto,
     Light,
     Dark,
+}
+
+@Serializable
+enum class SurfaceBorderColor {
+    Outline,
+    Primary,
+    Secondary,
+    Tertiary,
+}
+
+@Serializable
+enum class LauncherAnimationStyle {
+    Automatic,
+    Push,
+    Zoom,
+    Rubberband,
 }
 
 @Serializable

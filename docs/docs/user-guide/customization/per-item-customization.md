@@ -49,3 +49,22 @@ The dock has independent row and column counts, icon size, horizontal and vertic
 an optional label toggle. New and existing installations inherit the main grid's size, columns,
 and spacing until an individual dock setting is changed. **Reset dock layout** restores that
 inheritance without changing the main search grid.
+
+
+## Motion and surface design
+
+Open **Settings → Home screen → Animations** to choose the launcher's swipe-transition style,
+adjust transition speed, reduce motion, and enable or disable gesture haptics. The Automatic
+style retains the launcher's per-gesture defaults. Reduce motion uses near-immediate page
+transitions.
+
+Open **Settings → Appearance → Surfaces** to tune card opacity, outline thickness, outline color,
+and elevation. These controls apply to shared launcher cards and keep the selected shape and
+color themes intact.
+
+## Diagnostic logs
+
+Open **Settings → Debug → Logs** to search the live log buffer, filter by severity, pause capture,
+clear retained entries, or toggle auto-scroll. The viewer retains at most 2,000 entries in memory.
+Sharing a diagnostic dump is an explicit user action; review it for private information before
+sending it.

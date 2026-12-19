@@ -38,6 +38,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.flowWithLifecycle
 import de.mm20.launcher2.ktx.isAtLeastApiLevel
 import de.mm20.launcher2.preferences.GestureAction
+import de.mm20.launcher2.preferences.ui.MotionSettings
 import de.mm20.launcher2.preferences.SearchBarColors
 import de.mm20.launcher2.preferences.SearchBarStyle
 import de.mm20.launcher2.preferences.ScreenOrientation
@@ -154,6 +155,7 @@ abstract class SharedLauncherActivity(
                         val widgetsOnHomeScreen by viewModel.widgetsOnHomeScreen.collectAsState()
                         val wallpaperBlur by viewModel.wallpaperBlur.collectAsState()
                         val wallpaperBlurRadius by viewModel.wallpaperBlurRadius.collectAsState()
+                        val motionSettings by viewModel.motionSettings.collectAsState()
 
                         val orientation by viewModel.orientation.collectAsState()
 
@@ -244,6 +246,7 @@ abstract class SharedLauncherActivity(
                                 searchBarAutofocus,
                                 wallpaperBlur,
                                 wallpaperBlurRadius,
+                                motionSettings,
                             ) {
                                 if (mode == LauncherActivityMode.Assistant) {
                                     val searchComponent = SearchComponent(
@@ -268,6 +271,10 @@ abstract class SharedLauncherActivity(
                                         searchBarPosition = if (bottomSearchBar) SearchBarPosition.Bottom else SearchBarPosition.Top,
                                         finishOnBack = true,
                                         backgroundColor = backgroundColor,
+                                        animationStyle = motionSettings.style,
+                                        animationSpeed = motionSettings.speed,
+                                        reduceMotion = motionSettings.reduceMotion,
+                                        animationHaptics = motionSettings.haptics,
                                     )
                                 } else {
                                     val searchComponent = SearchComponent(
@@ -404,6 +411,10 @@ abstract class SharedLauncherActivity(
                                         showNavBar = !hideNav,
                                         darkSearchBar = darkSearchBar,
                                         wallpaperBlurRadius = if (wallpaperBlur) wallpaperBlurRadius.dp else 0.dp,
+                                        animationStyle = motionSettings.style,
+                                        animationSpeed = motionSettings.speed,
+                                        reduceMotion = motionSettings.reduceMotion,
+                                        animationHaptics = motionSettings.haptics,
                                     )
 
                                     if (config.isUseless()) config.copy(

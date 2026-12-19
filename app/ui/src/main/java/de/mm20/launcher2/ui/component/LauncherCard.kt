@@ -9,6 +9,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import de.mm20.launcher2.preferences.SurfaceBorderColor
 import de.mm20.launcher2.ui.locals.LocalCardStyle
 import de.mm20.launcher2.ui.theme.transparency.transparency
 
@@ -30,16 +31,18 @@ fun LauncherCard(
     val effectiveColor = color.copy(
         alpha = (color.alpha * cardStyle.opacity).coerceIn(0f, 1f)
     )
+    val borderColor = when (cardStyle.borderColor) {
+        SurfaceBorderColor.Outline -> MaterialTheme.colorScheme.outlineVariant
+        SurfaceBorderColor.Primary -> MaterialTheme.colorScheme.primary
+        SurfaceBorderColor.Secondary -> MaterialTheme.colorScheme.secondary
+        SurfaceBorderColor.Tertiary -> MaterialTheme.colorScheme.tertiary
+    }
     val cardBorder = cardStyle.borderWidth
         .takeIf { it > 0 }
         ?.let {
-            BorderStroke(
-                it.dp,
-                MaterialTheme.colorScheme.outlineVariant.copy(
-                    alpha = cardStyle.opacity.coerceIn(0f, 1f)
-                )
-            )
+            BorderStroke(it.dp, borderColor.copy(alpha = cardStyle.opacity.coerceIn(0f, 1f)))
         }
+    val effectiveElevation = elevation * cardStyle.elevationScale
 
     Surface(
         modifier = modifier,
@@ -48,7 +51,7 @@ fun LauncherCard(
         contentColor = MaterialTheme.colorScheme.onSurface,
         color = effectiveColor,
         border = cardBorder,
-        shadowElevation = if (effectiveColor.alpha >= 0.999f) elevation else 0.dp,
-        tonalElevation = elevation,
+        shadowElevation = if (effectiveColor.alpha >= 0.999f) effectiveElevation else 0.dp,
+        tonalElevation = effectiveElevation,
     )
 }

@@ -1,10 +1,8 @@
 package de.mm20.launcher2.ui.settings.log
 
 import android.content.Intent
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,15 +11,20 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.FloatingActionButtonDefaults
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SmallFloatingActionButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -39,56 +42,112 @@ import de.mm20.launcher2.ktx.tryStartActivity
 import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.preferences.PreferenceScreen
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import java.io.File
 import java.io.IOException
 import java.util.regex.Pattern
 
 @Serializable
-data object LogRoute: NavKey
+data object LogRoute : NavKey
+
+private const val MAX_LOG_LINES = 2_000
 
 @Composable
 fun LogScreen() {
-    var lines by remember { mutableStateOf(emptyList<LogcatLine>()) }
+    val lines = remember { mutableStateListOf<LogcatLine>() }
     val listState = rememberLazyListState()
+    var paused by remember { mutableStateOf(false) }
+    var lineVersion by remember { mutableIntStateOf(0) }
+    var autoScroll by remember { mutableStateOf(true) }
+    var query by remember { mutableStateOf("") }
+    var selectedSeverity by remember { mutableStateOf(LogSeverity.All) }
 
-    LaunchedEffect(null) {
-        val process = Runtime.getRuntime().exec("/system/bin/logcat -v time")
-
-        val pattern = Pattern.compile(
-            "^(\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}.\\d{3})\\s+" +  /* timestamp [1] */
-                    "(\\w)/(.+?)\\(\\s*(\\d+)\\): (.*)$"
-        )  /* level, tag, pid, msg [2-5] */
-
-        launch(Dispatchers.IO) {
-            val inputStream = process.inputStream.bufferedReader()
-            while (isActive) {
-                val line = try {
-                    val line = inputStream.readLine() ?: continue
-                    val matcher = pattern.matcher(line)
-                    if (matcher.matches()) {
-                        FormattedLogcatLine(
-                            message = matcher.group(5) ?: "",
-                            tag = matcher.group(3) ?: "",
-                            level = matcher.group(2) ?: "",
-                            timestamp = matcher.group(1) ?: "<no date>",
-                        )
-                    } else {
-                        RawLogcatLine(line)
-                    }
-                } catch (e: IOException) {
-                    break
+    val visibleLines by remember(query, selectedSeverity) {
+        derivedStateOf {
+            val normalizedQuery = query.trim().lowercase()
+            lines.filter { line ->
+                val matchesQuery = normalizedQuery.isBlank() || when (line) {
+                    is FormattedLogcatLine -> listOf(line.message, line.tag, line.level, line.timestamp)
+                        .any { it.lowercase().contains(normalizedQuery) }
+                    is RawLogcatLine -> line.line.lowercase().contains(normalizedQuery)
                 }
-                lines = (lines + line)
+                val matchesSeverity = when (line) {
+                    is RawLogcatLine -> selectedSeverity == LogSeverity.All
+                    is FormattedLogcatLine -> line.level.toLogRank() >= selectedSeverity.minimumRank
+                }
+                matchesQuery && matchesSeverity
             }
         }
+    }
+
+    LaunchedEffect(Unit) {
+        val process = try {
+            withContext(Dispatchers.IO) {
+                Runtime.getRuntime().exec(arrayOf("/system/bin/logcat", "-v", "time"))
+            }
+        } catch (e: IOException) {
+            lines.add(RawLogcatLine("Unable to start logcat: ${e.message ?: "unknown error"}"))
+            return@LaunchedEffect
+        }
+
+        val channel = Channel<String>(capacity = 256)
+        val reader = launch(Dispatchers.IO) {
+            try {
+                process.inputStream.bufferedReader().use { input ->
+                    while (isActive) {
+                        val line = input.readLine() ?: break
+                        channel.send(line)
+                    }
+                }
+            } catch (e: IOException) {
+                if (isActive) channel.send("Log stream closed: ${e.message ?: "I/O error"}")
+            } finally {
+                channel.close()
+            }
+        }
+
+        val pattern = Pattern.compile(
+            """^(\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{3})\s+(\w)/(.+?)\(\s*(\d+)\): (.*)$"""
+        )
+
         try {
-            awaitCancellation()
+            for (rawLine in channel) {
+                if (paused) continue
+                val matcher = pattern.matcher(rawLine)
+                val parsed = if (matcher.matches()) {
+                    FormattedLogcatLine(
+                        message = matcher.group(5) ?: "",
+                        tag = matcher.group(3) ?: "",
+                        level = matcher.group(2) ?: "",
+                        timestamp = matcher.group(1) ?: "<no date>",
+                    )
+                } else {
+                    RawLogcatLine(rawLine)
+                }
+                lines.add(parsed)
+                lineVersion++
+                if (lines.size > MAX_LOG_LINES) {
+                    lines.removeAt(0)
+                }
+            }
         } finally {
-            process.destroy()
+            reader.cancelAndJoin()
+            withContext(Dispatchers.IO) {
+                process.destroy()
+            }
+        }
+    }
+
+    LaunchedEffect(lineVersion, autoScroll) {
+        if (autoScroll && visibleLines.isNotEmpty()) {
+            kotlinx.coroutines.yield()
+            val lastVisibleItem = listState.layoutInfo.totalItemsCount - 1
+            if (lastVisibleItem >= 0) listState.animateScrollToItem(lastVisibleItem)
         }
     }
 
@@ -98,6 +157,20 @@ fun LogScreen() {
     PreferenceScreen(
         title = stringResource(id = R.string.preference_logs),
         topBarActions = {
+            IconButton(onClick = { paused = !paused }) {
+                Icon(
+                    painterResource(if (paused) R.drawable.play_arrow_24px else R.drawable.pause_24px),
+                    contentDescription = stringResource(
+                        if (paused) R.string.preference_logs_resume else R.string.preference_logs_pause
+                    ),
+                )
+            }
+            IconButton(onClick = { lines.clear() }) {
+                Icon(
+                    painterResource(R.drawable.delete_24px),
+                    contentDescription = stringResource(R.string.preference_logs_clear),
+                )
+            }
             IconButton(onClick = {
                 scope.launch {
                     val path = DebugInformationDumper().dump(context)
@@ -106,13 +179,15 @@ fun LogScreen() {
                             Intent(Intent.ACTION_SEND).apply {
                                 type = "text/plain"
                                 putExtra(
-                                    Intent.EXTRA_STREAM, FileProvider.getUriForFile(
+                                    Intent.EXTRA_STREAM,
+                                    FileProvider.getUriForFile(
                                         context,
                                         context.applicationContext.packageName + ".fileprovider",
                                         File(path)
                                     )
                                 )
-                            }, null
+                            },
+                            null
                         )
                     )
                 }
@@ -123,69 +198,146 @@ fun LogScreen() {
         verticalArrangement = Arrangement.spacedBy(2.dp),
         lazyColumnState = listState,
     ) {
-        itemsIndexed(lines) { i, it ->
-            val xs = MaterialTheme.shapes.extraSmall
-            val md = MaterialTheme.shapes.medium
-            val shape = xs.copy(
-                topStart = if (i == 0) md.topStart else xs.topStart,
-                topEnd = if (i == 0) md.topEnd else xs.topEnd,
-                bottomStart = if (i == lines.lastIndex) md.bottomStart else xs.bottomStart,
-                bottomEnd = if (i == lines.lastIndex) md.bottomEnd else xs.bottomEnd,
-            )
-
-            if (it is RawLogcatLine) {
-                Text(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(MaterialTheme.colorScheme.surface, shape)
-                        .padding(16.dp),
-                    text = it.line,
-                    style = MaterialTheme.typography.bodySmall
+        item(key = "log-filters") {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                OutlinedTextField(
+                    modifier = Modifier.fillMaxWidth(),
+                    value = query,
+                    onValueChange = { query = it },
+                    singleLine = true,
+                    label = { Text(stringResource(R.string.preference_logs_search)) },
                 )
-            } else if (it is FormattedLogcatLine) {
-                val contentColor = when (it.level) {
-                    "E" -> MaterialTheme.colorScheme.error
-                    "W" -> MaterialTheme.colorScheme.primary
-                    "D" -> MaterialTheme.colorScheme.onSurfaceVariant
-                    else -> MaterialTheme.colorScheme.onSurface
-                }
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(MaterialTheme.colorScheme.surface, shape)
-                        .padding(16.dp)
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            painterResource(
-                                when (it.level) {
-                                    "E" -> R.drawable.error_20px
-                                    "W" -> R.drawable.warning_20px
-                                    "D" -> R.drawable.bug_report_20px
-                                    else -> R.drawable.info_20px
-                                },
-                            ),
-                            null,
-                            tint = contentColor,
-                            modifier = Modifier.size(20.dp)
-                        )
-                        Text(
-                            modifier = Modifier.padding(start = 8.dp),
-                            text = it.timestamp + " • " + it.tag,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = contentColor
+                    LogSeverity.entries.forEach { severity ->
+                        FilterChip(
+                            selected = selectedSeverity == severity,
+                            onClick = { selectedSeverity = severity },
+                            label = { Text(stringResource(severity.label)) },
                         )
                     }
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
                     Text(
-                        modifier = Modifier.padding(top = 8.dp),
-                        text = it.message,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurface,
+                        stringResource(R.string.preference_logs_count, visibleLines.size, lines.size),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            stringResource(R.string.preference_logs_auto_scroll),
+                            style = MaterialTheme.typography.labelSmall,
+                        )
+                        Switch(
+                            checked = autoScroll,
+                            onCheckedChange = { autoScroll = it },
+                        )
+                    }
+                }
+                if (paused) {
+                    Text(
+                        stringResource(R.string.preference_logs_paused),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.tertiary,
                     )
                 }
             }
         }
+
+        if (visibleLines.isEmpty()) {
+            item(key = "log-empty") {
+                Text(
+                    text = stringResource(R.string.preference_logs_no_matches),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(24.dp),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+
+        itemsIndexed(visibleLines) { _, line ->
+            when (line) {
+                is RawLogcatLine -> {
+                    Text(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(MaterialTheme.colorScheme.surface, MaterialTheme.shapes.small)
+                            .padding(12.dp),
+                        text = line.line,
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
+                is FormattedLogcatLine -> {
+                    val contentColor = when (line.level) {
+                        "E", "F", "A" -> MaterialTheme.colorScheme.error
+                        "W" -> MaterialTheme.colorScheme.tertiary
+                        "D", "V" -> MaterialTheme.colorScheme.onSurfaceVariant
+                        else -> MaterialTheme.colorScheme.onSurface
+                    }
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(MaterialTheme.colorScheme.surface, MaterialTheme.shapes.small)
+                            .padding(12.dp),
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                text = line.level,
+                                color = contentColor,
+                                style = MaterialTheme.typography.labelMedium,
+                                modifier = Modifier.size(20.dp),
+                            )
+                            Text(
+                                modifier = Modifier.padding(start = 8.dp),
+                                text = "${line.timestamp} • ${line.tag}",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = contentColor,
+                            )
+                        }
+                        Text(
+                            modifier = Modifier.padding(top = 6.dp),
+                            text = line.message,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                    }
+                }
+            }
+        }
     }
+}
+
+private enum class LogSeverity(val label: Int, val minimumRank: Int) {
+    All(R.string.preference_logs_level_all, 0),
+    Verbose(R.string.preference_logs_level_verbose, 0),
+    Debug(R.string.preference_logs_level_debug, 1),
+    Info(R.string.preference_logs_level_info, 2),
+    Warning(R.string.preference_logs_level_warning, 3),
+    Error(R.string.preference_logs_level_error, 4),
+}
+
+private fun String.toLogRank(): Int = when (uppercase()) {
+    "V" -> 0
+    "D" -> 1
+    "I" -> 2
+    "W" -> 3
+    "E" -> 4
+    "F", "A" -> 5
+    else -> 0
 }
 
 sealed interface LogcatLine

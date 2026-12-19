@@ -91,6 +91,31 @@ class SettingsCustomizationUiTest {
         composeRule.onNodeWithText(context.getString(R.string.preference_surface_border))
             .performScrollTo()
             .assertIsDisplayed()
+        composeRule.onNodeWithText(context.getString(R.string.preference_surface_elevation))
+            .performScrollTo()
+            .assertIsDisplayed()
+        composeRule.onNodeWithText(context.getString(R.string.preference_surface_border_color))
+            .performScrollTo()
+            .assertIsDisplayed()
+    }
+
+    @Test
+    fun launcherMotionControlsAreAvailable() {
+        val context = composeRule.activity
+        composeRule.onNodeWithText(context.getString(R.string.preference_screen_homescreen))
+            .performClick()
+        composeRule.onNode(hasScrollToIndexAction()).performScrollToIndex(4)
+
+        listOf(
+            R.string.preference_launcher_animation_style,
+            R.string.preference_launcher_animation_speed,
+            R.string.preference_launcher_reduce_motion,
+            R.string.preference_launcher_animation_haptics,
+        ).forEach { resource ->
+            composeRule.onNodeWithText(context.getString(resource))
+                .performScrollTo()
+                .assertIsDisplayed()
+        }
     }
 
     @Test

@@ -14,6 +14,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import de.mm20.launcher2.ktx.isAtLeastApiLevel
 import de.mm20.launcher2.preferences.GestureAction
+import de.mm20.launcher2.preferences.LauncherAnimationStyle
 import de.mm20.launcher2.preferences.ScreenOrientation
 import de.mm20.launcher2.preferences.SearchBarColors
 import de.mm20.launcher2.preferences.SearchBarStyle
@@ -21,6 +22,7 @@ import de.mm20.launcher2.preferences.SystemBarColors
 import de.mm20.launcher2.preferences.ui.ClockWidgetSettings
 import de.mm20.launcher2.preferences.ui.DockSettings
 import de.mm20.launcher2.preferences.ui.GestureSettings
+import de.mm20.launcher2.preferences.ui.MotionSettings
 import de.mm20.launcher2.preferences.ui.UiSettings
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.first
@@ -147,6 +149,14 @@ class HomescreenSettingsScreenVM(
     fun setDockHorizontalSpacing(spacing: Int) = uiSettings.setDockHorizontalSpacing(spacing)
     fun setDockVerticalSpacing(spacing: Int) = uiSettings.setDockVerticalSpacing(spacing)
     fun resetDockSettings() = uiSettings.resetDockSettings()
+
+    val motionSettings = uiSettings.motionSettings
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), MotionSettings())
+
+    fun setAnimationStyle(style: LauncherAnimationStyle) = uiSettings.setLauncherAnimationStyle(style)
+    fun setAnimationSpeed(speed: Float) = uiSettings.setLauncherAnimationSpeed(speed)
+    fun setReduceMotion(enabled: Boolean) = uiSettings.setLauncherReduceMotion(enabled)
+    fun setAnimationHaptics(enabled: Boolean) = uiSettings.setLauncherAnimationHaptics(enabled)
 
     val orientation = uiSettings.orientation
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), ScreenOrientation.Auto)

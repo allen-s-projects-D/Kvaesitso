@@ -12,6 +12,7 @@ import androidx.navigation3.runtime.NavKey
 import de.mm20.launcher2.ktx.isAtLeastApiLevel
 import de.mm20.launcher2.preferences.ColorScheme
 import de.mm20.launcher2.preferences.WallpaperColorSource
+import de.mm20.launcher2.preferences.SurfaceBorderColor
 import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.preferences.ListPreference
 import de.mm20.launcher2.ui.component.preferences.Preference
@@ -86,6 +87,25 @@ fun AppearanceSettingsScreen() {
                     max = 4,
                     step = 1,
                     onValueChanged = viewModel::setCardBorderWidth,
+                )
+                SliderPreference(
+                    title = stringResource(R.string.preference_surface_elevation),
+                    value = cardStyle.elevationScale,
+                    min = 0f,
+                    max = 2f,
+                    step = 0.1f,
+                    onValueChanged = viewModel::setCardElevationScale,
+                )
+                ListPreference(
+                    title = stringResource(R.string.preference_surface_border_color),
+                    items = listOf(
+                        stringResource(R.string.preference_surface_border_outline) to SurfaceBorderColor.Outline,
+                        stringResource(R.string.preference_surface_border_primary) to SurfaceBorderColor.Primary,
+                        stringResource(R.string.preference_surface_border_secondary) to SurfaceBorderColor.Secondary,
+                        stringResource(R.string.preference_surface_border_tertiary) to SurfaceBorderColor.Tertiary,
+                    ),
+                    value = cardStyle.borderColor,
+                    onValueChanged = { it?.let(viewModel::setCardBorderColor) },
                 )
             }
         }
