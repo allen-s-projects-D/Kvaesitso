@@ -222,16 +222,17 @@ def main() -> None:
     for p in ROOT.rglob("*"):
         if not p.is_file() or any(part in SKIP for part in p.relative_to(ROOT).parts):
             continue
+        if ".github/workflows" in p.relative_to(ROOT).as_posix():
+            continue
         if p.relative_to(ROOT).as_posix() in SELF:
             continue
         if edit(p):
             changed += 1
 
     renamed = rename_package_dirs()
-    for rel in SELF:
-        p = ROOT / rel
-        if p.exists():
-            p.unlink()
+    # Keep this temporary runner until the migrated commit has been pushed.
+    # The workflow files are managed separately because the Actions token cannot
+    # update workflow definitions without the repository's Workflows permission.
     funding = ROOT / ".github/FUNDING.yml"
     if funding.exists():
         funding.unlink()
@@ -250,6 +251,8 @@ def main() -> None:
         }:
             continue
         if any(part in SKIP for part in p.relative_to(ROOT).parts):
+            continue
+        if ".github/workflows" in p.relative_to(ROOT).as_posix():
             continue
         try:
             content = p.read_text(encoding="utf-8")
