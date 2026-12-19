@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "de.mm20.launcher2.benchmark"
+    namespace = "io.github.allen_s_projects_d.milauncher.benchmark"
 
     compileSdk {
         version = release(libs.versions.compileSdk.get().toInt()) {
@@ -18,7 +18,6 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Emulator runs are report-only; physical devices remain authoritative for performance decisions.
         testInstrumentationRunnerArguments["androidx.benchmark.suppressErrors"] = "EMULATOR"
-        missingDimensionStrategy("variant", "default")
     }
 
     targetProjectPath = ":app:app"

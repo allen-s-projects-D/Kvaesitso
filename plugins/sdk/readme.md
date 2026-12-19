@@ -26,7 +26,7 @@ This module is licensed under the Apache License 2.0.
 The SDK wraps the launcher/plugin ContentProvider protocol with typed provider base classes,
 request models, result models, and a built-in permission flow. A plugin is an Android app that
 exports one or more providers registered with the
-`de.mm20.launcher2.action.PLUGIN` intent action.
+`io.github.allen_s_projects_d.milauncher.action.PLUGIN` intent action.
 
 Supported provider types:
 
@@ -47,7 +47,7 @@ The latest published SDK artifact remains `2.3.0`:
 
 ```kotlin
 dependencies {
-    implementation("de.mm20.launcher2:plugin-sdk:2.3.0")
+    implementation("io.github.allen_s_projects_d.milauncher:plugin-sdk:2.3.0")
 }
 ```
 
@@ -102,7 +102,7 @@ Override `getPluginState()` when setup or authentication is required. Return
 inside every operation that depends on them.
 
 A settings activity can be registered with
-`de.mm20.launcher2.action.PLUGIN_SETTINGS`; see the
+`io.github.allen_s_projects_d.milauncher.action.PLUGIN_SETTINGS`; see the
 [plugin settings guide](../../docs/docs/developer-guide/plugins/settings.md).
 
 ## Compatibility and quality

@@ -44,7 +44,7 @@ android {
         buildConfig = true
     }
 
-    namespace = "de.mm20.launcher2.feed"
+    namespace = "io.github.allen_s_projects_d.milauncher.feed"
 }
 
 dependencies {

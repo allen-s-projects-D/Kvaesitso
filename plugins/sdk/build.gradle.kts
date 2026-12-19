@@ -49,7 +49,7 @@ android {
             jvmTarget.set(JvmTarget.JVM_11)
         }
     }
-    namespace = "de.mm20.launcher2.sdk"
+    namespace = "io.github.allen_s_projects_d.milauncher.sdk"
     
     publishing {
         singleVariant("release") {
@@ -82,16 +82,16 @@ val javadocJar by tasks.registering(Jar::class) {
 publishing {
     publications {
         register<MavenPublication>("release") {
-            groupId = "de.mm20.launcher2"
+            groupId = "io.github.allen_s_projects_d.milauncher"
             artifactId = "plugin-sdk"
             version = libs.versions.pluginSdk.get()
 
             artifact(javadocJar)
 
             pom {
-                name = "Kvaesitso SDK"
-                description = "Plugin SDK for the Kvaesitso launcher"
-                url = "https://kvaesitso.mm20.de"
+                name = "miLauncher Plugin SDK"
+                description = "Plugin SDK for miLauncher"
+                url = "https://github.com/allen-s-projects-D/miLauncher"
                 licenses {
                     license {
                         name = "The Apache License, Version 2.0"
@@ -100,15 +100,15 @@ publishing {
                 }
                 developers {
                     developer {
-                        id = "MM2-0"
-                        name = "MM2-0"
-                        url = "https://github.com/MM2-0"
+                        id = "allen-s-projects-D"
+                        name = "miLauncher contributors"
+                        url = "https://github.com/allen-s-projects-D"
                     }
                 }
                 scm {
-                    connection = "scm:git:git://github.com/MM2-0/Kvaesitso.git"
-                    developerConnection = "scm:git:ssh://github.com:MM2-0/Kvaesitso.git"
-                    url = "https://github.com/MM2-0/Kvaesitso/tree/main/plugins/sdk"
+                    connection = "scm:git:git://github.com/allen-s-projects-D/miLauncher.git"
+                    developerConnection = "scm:git:ssh://github.com:allen-s-projects-D/miLauncher.git"
+                    url = "https://github.com/allen-s-projects-D/miLauncher/tree/main/plugins/sdk"
                 }
             }
 

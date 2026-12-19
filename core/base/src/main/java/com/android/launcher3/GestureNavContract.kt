@@ -22,7 +22,7 @@ import android.graphics.RectF
 import android.os.*
 import android.util.Log
 import android.view.SurfaceControl
-import de.mm20.launcher2.ktx.isAtLeastApiLevel
+import io.github.allen_s_projects_d.milauncher.ktx.isAtLeastApiLevel
 
 /**
  * Class to encapsulate the handshake protocol between Launcher and gestureNav.

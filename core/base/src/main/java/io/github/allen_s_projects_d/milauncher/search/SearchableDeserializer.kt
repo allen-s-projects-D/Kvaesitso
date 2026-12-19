@@ -1,0 +1,12 @@
+package io.github.allen_s_projects_d.milauncher.search
+
+interface SearchableDeserializer {
+    suspend fun deserialize(serialized: String): SavableSearchable?
+}
+
+class NullDeserializer: SearchableDeserializer {
+    override suspend fun deserialize(serialized: String): SavableSearchable? {
+        return null
+    }
+
+}

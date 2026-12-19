@@ -93,7 +93,7 @@ Run the integration checks on a connected Android emulator or device:
     ./gradlew :plugins:sdk:test
     ./gradlew :samples:contact-search-provider:connectedDebugAndroidTest
     ./gradlew :data:contacts:connectedAndroidTest
-    ./gradlew :app:app:connectedDefaultDebugAndroidTest
+    ./gradlew :app:app:connectedDebugAndroidTest
 
 The GitHub Actions workflow performs the permission setup, launcher tests, revocation, and
 post-revocation checks automatically. Its instrumentation reports and emulator log are uploaded

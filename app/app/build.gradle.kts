@@ -61,7 +61,7 @@ android {
         }
     }
     defaultConfig {
-        applicationId = "de.mm20.launcher2"
+        applicationId = "io.github.allen_s_projects_d.milauncher"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -116,18 +116,6 @@ android {
             )
         }
 
-        flavorDimensions += "variant"
-        productFlavors {
-            create("default") {
-                dimension = "variant"
-                // Keep GitHub-distributed builds separate from the F-Droid package.
-                applicationIdSuffix = ".github"
-            }
-            create("fdroid") {
-                dimension = "variant"
-                versionNameSuffix = "-fdroid"
-            }
-        }
     }
 
     compileOptions {
@@ -143,7 +131,7 @@ android {
     lint {
         abortOnError = true
     }
-    namespace = "de.mm20.launcher2"
+    namespace = "io.github.allen_s_projects_d.milauncher"
     buildFeatures {
         buildConfig = true
     }

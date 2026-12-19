@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "de.mm20.launcher2.microbenchmark"
+    namespace = "io.github.allen_s_projects_d.milauncher.microbenchmark"
 
     compileSdk {
         version = release(libs.versions.compileSdk.get().toInt()) {

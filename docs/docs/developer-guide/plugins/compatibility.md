@@ -7,7 +7,7 @@ query parameters, Bundle keys, cursor column names, and serialized enum values a
 ## SDK version
 
 The source tree declares `pluginSdk = "2.4.0"`. The latest published Maven Central coordinate
-remains `de.mm20.launcher2:plugin-sdk:2.3.0`; the `2.4.0` artifact must be published before
+remains `io.github.allen_s_projects_d.milauncher:plugin-sdk:2.3.0`; the `2.4.0` artifact must be published before
 external plugins can depend on it.
 
 | SDK version | Documented change | Source |
@@ -64,7 +64,7 @@ wire identifiers and must not be renamed after release.
 - Do not rename `PluginType` enum values. The launcher stores the enum name and resolves it when
   loading plugin records.
 - Do not rename discovery methods (`getType`, `getState`, `getConfig`) or
-  `de.mm20.launcher2.action.PLUGIN`.
+  `io.github.allen_s_projects_d.milauncher.action.PLUGIN`.
 - Do not change search paths, query parameters, metadata keys, Bundle keys, or cursor column names
   without a coordinated launcher and SDK migration.
 - Preserve both storage-strategy formats: `StoreCopy` / `StoreReference` in the provider config Bundle, and `copy` / `ref` in kotlinx.serialization.

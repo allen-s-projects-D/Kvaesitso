@@ -2,7 +2,7 @@
 
 <img src="https://raw.githubusercontent.com/allen-s-projects-D/miLauncher/main/docs/public/miLauncher-mark.svg" width="128" alt="miLauncher">
 
-miLauncher is a search-focused, free and open-source launcher for Android. It is a community-maintained rebrand and continuation of the Kvaesitso codebase.
+miLauncher is a free and open-source Android launcher developed as an independent application. Its initial implementation was derived from Kvaesitso, but miLauncher has its own application identity, package namespace, plugin contract, branding, and release process.
 
 ## Installation
 
@@ -12,7 +12,7 @@ The planned first public build is **miLauncher 1.42.1-beta.1**. Once published, 
 
 Release APKs are signed with the project's release key. Verify the published checksum and signing certificate before installing an APK from an unfamiliar source.
 
-The GitHub release uses Android package ID `de.mm20.launcher2.github.release`. It can be installed alongside an F-Droid-signed build using `de.mm20.launcher2.release`; Android keeps their app data separate, and one cannot update the other. GitHub release updates must be signed with the GitHub release key.
+The GitHub release uses Android package ID `io.github.allen_s_projects_d.milauncherrelease`. It can be installed alongside an F-Droid-signed build using `io.github.allen_s_projects_d.milauncher.release`; Android keeps their app data separate, and one cannot update the other. GitHub release updates must be signed with the GitHub release key.
 
 ## Privacy
 

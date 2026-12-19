@@ -83,7 +83,7 @@ The workflows decode the keystore into the runner's temporary directory, restric
 
 Gradle deliberately leaves release variants unsigned when no complete signing configuration is present. This allows pull-request CI and local developers to assemble release-like APKs without a production key, while preventing a release build from silently inheriting the debug certificate. Supplying only some signing variables fails configuration.
 
-The release-preparation workflow builds and signs the `defaultRelease` APK, verifies it with Android's `apksigner`, and attaches the APK, SHA-256 checksum, signing-certificate details, and build metadata to a draft GitHub Release. GitHub artifact provenance is attested before the draft is ready for review. The workflow triggered by publication verifies the uploaded checksum, metadata, and APK signature without rebuilding or replacing release assets. The nightly workflow uses the same key and verifies its output as well.
+The release-preparation workflow builds and signs the `release` APK, verifies it with Android's `apksigner`, and attaches the APK, SHA-256 checksum, signing-certificate details, and build metadata to a draft GitHub Release. GitHub artifact provenance is attested before the draft is ready for review. The workflow triggered by publication verifies the uploaded checksum, metadata, and APK signature without rebuilding or replacing release assets. The nightly workflow uses the same key and verifies its output as well.
 
 F-Droid builds are built without the production signing environment so F-Droid can apply its own reproducible signing process. Do not publish a locally signed `fdroidRelease` APK as an F-Droid source build.
 
@@ -93,20 +93,23 @@ Generate the production upload/signing key outside the repository and maintain a
 
 Existing installations can only be upgraded by APKs signed with the same certificate and using a compatible application ID.
 
-### Distribution-specific application IDs
+### miLauncher application identity
 
-The `default` product flavor is used for GitHub-distributed builds and appends `.github` before the build-type suffix:
+The active Android application ID is based on the miLauncher-owned namespace
+io.github.allen_s_projects_d.milauncher. Build types append their own suffix:
 
-- `defaultRelease`: `de.mm20.launcher2.github.release`
-- `defaultNightly`: `de.mm20.launcher2.github.nightly`
-- `defaultDebug`: `de.mm20.launcher2.github.debug`
+- Release: io.github.allen_s_projects_d.milauncher.release
+- Nightly: io.github.allen_s_projects_d.milauncher.nightly
+- Debug: io.github.allen_s_projects_d.milauncher.debug
+- Benchmark: io.github.allen_s_projects_d.milauncher.benchmark
 
-The `fdroid` product flavor retains its existing package identity:
+There is no upstream de.mm20 package identity and no F-Droid product flavor. A future F-Droid
+distribution must receive a separately designed application ID and build configuration; it must
+not reuse or silently restore the upstream package identity.
 
-- `fdroidRelease`: `de.mm20.launcher2.release`
-- `fdroidDebug`: `de.mm20.launcher2.debug`
-
-This allows GitHub and F-Droid-signed release APKs to coexist. Android treats them as separate applications, so their private data and settings are not shared or automatically migrated. GitHub release updates must retain the GitHub application ID and be signed with the GitHub release key; F-Droid updates keep using the F-Droid application ID and signing process.
+Changing the application ID creates a new Android application. APKs from earlier miLauncher beta
+builds use the previous package ID and cannot update this application or share its private data.
+Keep the new release application ID stable from this point forward.
 
 ## Dependency auditing
 
@@ -128,7 +131,7 @@ Review update PRs for compatibility, licensing, Android API changes, transitive 
 
 ## Reproducible builds
 
-The reproducibility workflow performs two clean, unsigned `defaultRelease` builds in the same pinned runner/JDK/Gradle environment and compares the resulting APK bytes. The job fixes timezone and locale, disables the Gradle build cache, and records the source commit and hashes. A mismatch fails the job and preserves the report artifact for investigation.
+The reproducibility workflow performs two clean, unsigned `release` builds in the same pinned runner/JDK/Gradle environment and compares the resulting APK bytes. The job fixes timezone and locale, disables the Gradle build cache, and records the source commit and hashes. A mismatch fails the job and preserves the report artifact for investigation.
 
 The Gradle wrapper checksum protects the Gradle distribution download. Re-running the same workflow on the same commit checks build repeatability in that environment; it does not by itself prove that every independent machine or Android SDK installation will produce identical output. Release signing is intentionally excluded from the byte-for-byte test because signed APK metadata can depend on signing inputs and tooling.
 

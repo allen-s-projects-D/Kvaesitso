@@ -24,7 +24,7 @@ gradle wrapper --gradle-version 9.6.0
 ```
 
 The app uses the published Maven Central artifact
-`de.mm20.launcher2:plugin-sdk:2.3.0`.
+`io.github.allen_s_projects_d.milauncher:plugin-sdk:2.3.0`.
 
 ## Customize before publishing
 

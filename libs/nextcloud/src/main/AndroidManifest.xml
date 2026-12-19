@@ -3,7 +3,7 @@
     <application>
         <activity
             android:theme="@style/Theme.AppCompat.DayNight.NoActionBar"
-            android:name="de.mm20.launcher2.nextcloud.LoginActivity"
+            android:name="io.github.allen_s_projects_d.milauncher.nextcloud.LoginActivity"
             android:label="@string/preference_nextcloud"
             android:launchMode="singleTop"
             android:enableOnBackInvokedCallback="true"/>

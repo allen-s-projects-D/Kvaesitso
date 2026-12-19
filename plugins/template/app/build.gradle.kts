@@ -16,5 +16,5 @@ android {
 }
 
 dependencies {
-    implementation("de.mm20.launcher2:plugin-sdk:2.3.0")
+    implementation("io.github.allen_s_projects_d.milauncher:plugin-sdk:2.3.0")
 }

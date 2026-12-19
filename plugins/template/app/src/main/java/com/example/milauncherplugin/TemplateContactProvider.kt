@@ -1,12 +1,12 @@
 package com.example.milauncherplugin
 
 import android.net.Uri
-import de.mm20.launcher2.plugin.PluginCompatibility
-import de.mm20.launcher2.plugin.config.QueryPluginConfig
-import de.mm20.launcher2.plugin.config.StorageStrategy
-import de.mm20.launcher2.sdk.base.SearchParams
-import de.mm20.launcher2.sdk.contacts.Contact
-import de.mm20.launcher2.sdk.contacts.ContactProvider
+import io.github.allen_s_projects_d.milauncher.plugin.PluginCompatibility
+import io.github.allen_s_projects_d.milauncher.plugin.config.QueryPluginConfig
+import io.github.allen_s_projects_d.milauncher.plugin.config.StorageStrategy
+import io.github.allen_s_projects_d.milauncher.sdk.base.SearchParams
+import io.github.allen_s_projects_d.milauncher.sdk.contacts.Contact
+import io.github.allen_s_projects_d.milauncher.sdk.contacts.ContactProvider
 
 /**
  * Replace this local example with your own contact repository and search implementation.

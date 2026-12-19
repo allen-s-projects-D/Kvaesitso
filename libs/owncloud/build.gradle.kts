@@ -43,7 +43,7 @@ android {
     buildFeatures {
         compose = true
     }
-    namespace = "de.mm20.launcher2.owncloud"
+    namespace = "io.github.allen_s_projects_d.milauncher.owncloud"
 }
 
 dependencies {

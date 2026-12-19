@@ -42,7 +42,7 @@ android {
             jvmTarget.set(JvmTarget.JVM_11)
         }
     }
-    namespace = "de.mm20.launcher2.base"
+    namespace = "io.github.allen_s_projects_d.milauncher.base"
     buildFeatures {
         buildConfig = true
     }

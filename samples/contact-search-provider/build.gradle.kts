@@ -3,14 +3,14 @@ plugins {
 }
 
 android {
-    namespace = "de.mm20.launcher2.samples.contacts"
+    namespace = "io.github.allen_s_projects_d.milauncher.samples.contacts"
     compileSdk {
         version = release(libs.versions.compileSdk.get().toInt()) {
             minorApiLevel = libs.versions.compileSdkMinor.get().toInt()
         }
     }
     defaultConfig {
-        applicationId = "de.mm20.launcher2.samples.contacts"
+        applicationId = "io.github.allen_s_projects_d.milauncher.samples.contacts"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
         versionCode = 1

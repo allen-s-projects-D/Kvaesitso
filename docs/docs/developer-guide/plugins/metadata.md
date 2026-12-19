@@ -10,7 +10,7 @@ These properties apply to your whole plugin package. They are shown in the list 
 
 ```xml
 <meta-data
-    android:name="de.mm20.launcher2.plugin.label"
+    android:name="io.github.allen_s_projects_d.milauncher.plugin.label"
     android:value="@string/plugin_package_name" />
 ```
 
@@ -20,7 +20,7 @@ The label that is used for the plugin package. If none is set, the application l
 
 ```xml
 <meta-data
-    android:name="de.mm20.launcher2.plugin.description"
+    android:name="io.github.allen_s_projects_d.milauncher.plugin.description"
     android:value="@string/plugin_package_description" />
 ```
 
@@ -30,7 +30,7 @@ A description for your plugin package.
 
 ```xml
 <meta-data
-    android:name="de.mm20.launcher2.plugin.author"
+    android:name="io.github.allen_s_projects_d.milauncher.plugin.author"
     android:value="Your Name" />
 ```
 
@@ -40,7 +40,7 @@ The name of the plugin author.
 
 ```xml
 <meta-data
-    android:name="de.mm20.launcher2.plugin.icon"
+    android:name="io.github.allen_s_projects_d.milauncher.plugin.icon"
     android:resource="@drawable/ic_plugin_icon" />
 
 ```
@@ -76,7 +76,7 @@ For search plugins, this is used on the little badge that indicates from which p
 
 ```xml
 <meta-data
-    android:name="de.mm20.launcher2.plugin.description"
+    android:name="io.github.allen_s_projects_d.milauncher.plugin.description"
     android:value="@string/plugin_description" />
 ```
 
