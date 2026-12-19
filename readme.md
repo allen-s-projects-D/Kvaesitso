@@ -12,6 +12,8 @@ The planned first public build is **miLauncher 1.42.1-beta.1**. Once published, 
 
 Release APKs are signed with the project's release key. Verify the published checksum and signing certificate before installing an APK from an unfamiliar source.
 
+The GitHub release uses Android package ID `de.mm20.launcher2.github.release`. It can be installed alongside an F-Droid-signed build using `de.mm20.launcher2.release`; Android keeps their app data separate, and one cannot update the other. GitHub release updates must be signed with the GitHub release key.
+
 ## Privacy
 
 miLauncher keeps indexed personal data on-device and requests Android permissions for features that need them. Online search providers and plugins can transmit queries or other explicitly required data to external services. Crash reports are stored locally and are only shared when you initiate sharing.
