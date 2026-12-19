@@ -35,6 +35,7 @@ class LauncherSettingsDataTest {
         Assert.assertEquals(1f, settings.launcherAnimationSpeed, 0f)
         Assert.assertFalse(settings.launcherReduceMotion)
         Assert.assertTrue(settings.launcherAnimationHaptics)
+        Assert.assertNull(settings.locationSearchPhotonUrl)
         Assert.assertNull(settings.homeScreenDockColumnCount)
         Assert.assertNull(settings.homeScreenDockIconSize)
         Assert.assertNull(settings.homeScreenDockHorizontalSpacing)
@@ -62,6 +63,7 @@ class LauncherSettingsDataTest {
             launcherAnimationSpeed = 1.5f,
             launcherReduceMotion = true,
             launcherAnimationHaptics = false,
+            locationSearchPhotonUrl = "https://photon.example/api",
             homeScreenDockColumnCount = 7,
             homeScreenDockIconSize = 60,
             homeScreenDockHorizontalSpacing = 10,
@@ -90,6 +92,7 @@ class LauncherSettingsDataTest {
         Assert.assertEquals(settings.launcherAnimationSpeed, decoded.launcherAnimationSpeed, 0.001f)
         Assert.assertEquals(settings.launcherReduceMotion, decoded.launcherReduceMotion)
         Assert.assertEquals(settings.launcherAnimationHaptics, decoded.launcherAnimationHaptics)
+        Assert.assertEquals(settings.locationSearchPhotonUrl, decoded.locationSearchPhotonUrl)
         Assert.assertEquals(settings.homeScreenDockColumnCount, decoded.homeScreenDockColumnCount)
         Assert.assertEquals(settings.homeScreenDockIconSize, decoded.homeScreenDockIconSize)
         Assert.assertEquals(settings.homeScreenDockHorizontalSpacing, decoded.homeScreenDockHorizontalSpacing)
@@ -116,6 +119,7 @@ class LauncherSettingsDataTest {
         Assert.assertEquals(1f, decoded.launcherAnimationSpeed, 0f)
         Assert.assertFalse(decoded.launcherReduceMotion)
         Assert.assertTrue(decoded.launcherAnimationHaptics)
+        Assert.assertNull(decoded.locationSearchPhotonUrl)
         Assert.assertNull(decoded.homeScreenDockColumnCount)
         Assert.assertNull(decoded.homeScreenDockIconSize)
         Assert.assertNull(decoded.homeScreenDockHorizontalSpacing)

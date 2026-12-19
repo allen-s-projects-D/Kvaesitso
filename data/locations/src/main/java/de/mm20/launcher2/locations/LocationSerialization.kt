@@ -67,6 +67,7 @@ internal class OsmLocationSerializer : SearchableSerializer {
                 timestamp = searchable.timestamp,
                 departures = searchable.departures,
                 fixMeUrl = searchable.fixMeUrl,
+                attribution = searchable.attribution,
                 acceptedPaymentMethods = searchable.acceptedPaymentMethods
             )
         )
@@ -98,9 +99,10 @@ internal class OsmLocationDeserializer(
             openingSchedule = json.openingSchedule,
             timestamp = json.timestamp ?: return null,
             acceptedPaymentMethods = json.acceptedPaymentMethods,
-            updatedSelf = {
-                osmProvider.update(id)
-            }
+            attribution = json.attribution,
+            updatedSelf = if (id > 0) {
+                { osmProvider.update(id) }
+            } else null,
         )
     }
 }

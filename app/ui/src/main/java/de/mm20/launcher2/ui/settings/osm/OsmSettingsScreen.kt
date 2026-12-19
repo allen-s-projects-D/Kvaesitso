@@ -23,6 +23,7 @@ fun OsmSettingsScreen() {
     val osmLocations by viewModel.osmLocations.collectAsState()
     val hideUncategorized by viewModel.hideUncategorized.collectAsState()
     val customOverpassUrl by viewModel.customOverpassUrl.collectAsState()
+    val customPhotonUrl by viewModel.customPhotonUrl.collectAsState()
 
     PreferenceScreen(title = stringResource(R.string.preference_search_osm_locations)) {
         item {
@@ -49,6 +50,15 @@ fun OsmSettingsScreen() {
 
         item {
             PreferenceCategory(stringResource(R.string.preference_category_advanced)) {
+                TextPreference(
+                    title = stringResource(R.string.preference_search_location_photon_url),
+                    value = customPhotonUrl ?: "",
+                    placeholder = LocationSearchSettings.DefaultPhotonUrl,
+                    summary = customPhotonUrl?.takeIf { it.isNotBlank() }
+                        ?: LocationSearchSettings.DefaultPhotonUrl,
+                    onValueChanged = viewModel::setCustomPhotonUrl,
+                    enabled = osmLocations == true,
+                )
                 TextPreference(
                     title = stringResource(R.string.preference_search_location_custom_overpass_url),
                     value = customOverpassUrl ?: "",

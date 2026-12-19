@@ -13,6 +13,7 @@ import de.mm20.launcher2.search.SearchableSerializer
 import de.mm20.launcher2.search.UpdatableSearchable
 import de.mm20.launcher2.search.UpdateResult
 import de.mm20.launcher2.search.location.Address
+import de.mm20.launcher2.search.location.Attribution
 import de.mm20.launcher2.search.location.Departure
 import de.mm20.launcher2.search.location.LocationIcon
 import de.mm20.launcher2.search.location.OpeningHours
@@ -65,14 +66,15 @@ internal data class OsmLocation(
     override val timestamp: Long,
     override var updatedSelf: (suspend (SavableSearchable) -> UpdateResult<Location>)? = null,
     override val userRating: Float?,
-    override val acceptedPaymentMethods: Map<PaymentMethod, Boolean>?
+    override val acceptedPaymentMethods: Map<PaymentMethod, Boolean>?,
+    override val attribution: Attribution? = null,
 ) : Location, UpdatableSearchable<Location> {
 
     override val domain: String
         get() = DOMAIN
     override val key: String = "$domain://$id"
-    override val fixMeUrl: String
-        get() = FIXMEURL
+    override val fixMeUrl: String?
+        get() = FIXMEURL.takeIf { id > 0 }
 
     override val userRatingCount: Int? = null
     override val departures: List<Departure>? = null
@@ -96,6 +98,80 @@ internal data class OsmLocation(
                 false,
                 false
             )
+
+        fun fromPhotonResponse(response: PhotonResponse): List<OsmLocation> =
+            response.features.mapNotNull { feature ->
+                val properties = feature.properties
+                val osmId = properties.osmId?.takeIf { it > 0 } ?: return@mapNotNull null
+                val typeCode = when (properties.osmType?.uppercase()) {
+                    "N" -> 1L
+                    "W" -> 2L
+                    "R" -> 3L
+                    "P" -> 4L
+                    else -> return@mapNotNull null
+                }
+                if (osmId > (Long.MAX_VALUE - typeCode) / 5L) return@mapNotNull null
+                val coordinates = feature.geometry.coordinates
+                val longitude = coordinates.getOrNull(0) ?: return@mapNotNull null
+                val latitude = coordinates.getOrNull(1) ?: return@mapNotNull null
+                if (latitude !in -90.0..90.0 || longitude !in -180.0..180.0) {
+                    return@mapNotNull null
+                }
+                val label = properties.name?.takeIf { it.isNotBlank() }
+                    ?: properties.city?.takeIf { it.isNotBlank() }
+                    ?: properties.country?.takeIf { it.isNotBlank() }
+                    ?: return@mapNotNull null
+                val placeType = (properties.type ?: properties.osmValue).orEmpty().lowercase()
+                val city = properties.city?.takeIf { it.isNotBlank() }
+                    ?: properties.locality?.takeIf { it.isNotBlank() }
+                    ?: if (placeType in setOf("city", "town", "village", "hamlet", "municipality", "suburb")) {
+                        label
+                    } else null
+                val streetAddress = listOfNotNull(
+                    properties.houseNumber?.takeIf { it.isNotBlank() },
+                    properties.street?.takeIf { it.isNotBlank() },
+                ).joinToString(" ").takeIf { it.isNotBlank() }
+                val address = Address(
+                    address = streetAddress,
+                    address2 = properties.district?.takeIf { it.isNotBlank() }
+                        ?: properties.county?.takeIf { it.isNotBlank() },
+                    city = city,
+                    state = properties.state?.takeIf { it.isNotBlank() },
+                    postalCode = properties.postalCode?.takeIf { it.isNotBlank() },
+                    country = properties.country?.takeIf { it.isNotBlank() },
+                ).takeIf {
+                    it.address != null || it.address2 != null || it.city != null ||
+                        it.state != null || it.postalCode != null || it.country != null
+                }
+                val categoryType = (properties.type ?: properties.osmValue)
+                    ?.replace('_', ' ')
+                    ?.replaceFirstChar { it.titlecase(Locale.getDefault()) }
+                val jurisdiction = listOfNotNull(
+                    properties.state?.takeIf { it.isNotBlank() },
+                    properties.country?.takeIf { it.isNotBlank() },
+                ).distinct().joinToString(", ").takeIf { it.isNotBlank() }
+                val category = listOfNotNull(categoryType, jurisdiction).joinToString(" • ")
+                    .takeIf { it.isNotBlank() }
+                OsmLocation(
+                    id = -(osmId * 5L + typeCode),
+                    label = label,
+                    icon = null,
+                    category = category,
+                    latitude = latitude,
+                    longitude = longitude,
+                    address = address,
+                    openingSchedule = null,
+                    websiteUrl = null,
+                    phoneNumber = null,
+                    timestamp = System.currentTimeMillis(),
+                    userRating = null,
+                    acceptedPaymentMethods = null,
+                    attribution = Attribution(
+                        text = "© OpenStreetMap contributors",
+                        url = "https://www.openstreetmap.org/copyright",
+                    ),
+                )
+            }.distinctBy { it.key }
 
         fun fromOverpassResponse(
             result: OverpassResponse,

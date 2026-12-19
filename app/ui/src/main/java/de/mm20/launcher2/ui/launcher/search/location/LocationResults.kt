@@ -43,7 +43,7 @@ fun LazyListScope.LocationResults(
                 highlight = highlightedItem?.key == location.key
             )
         },
-        before = if (missingPermission) {
+        before = if (missingPermission && locations.isEmpty()) {
             {
                 MissingPermissionBanner(
                     modifier = Modifier.padding(8.dp),

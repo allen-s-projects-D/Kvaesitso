@@ -33,4 +33,11 @@ class OsmSettingsScreenVM: ViewModel(), KoinComponent {
     fun setCustomOverpassUrl(customUrl: String) {
         settings.setOverpassUrl(customUrl)
     }
+
+    val customPhotonUrl = settings.photonUrl
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), null)
+
+    fun setCustomPhotonUrl(customUrl: String) {
+        settings.setPhotonUrl(customUrl)
+    }
 }

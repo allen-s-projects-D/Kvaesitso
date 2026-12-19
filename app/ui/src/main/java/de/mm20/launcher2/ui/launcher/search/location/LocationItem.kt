@@ -378,6 +378,25 @@ fun LocationItem(
                                 )
                             }
 
+                            val address = location.address
+                            val addressLabel = listOfNotNull(
+                                address?.address,
+                                address?.address2,
+                                address?.address3,
+                                address?.city,
+                                address?.state,
+                                address?.postalCode,
+                                address?.country,
+                            ).distinct().joinToString(", ")
+                            if (addressLabel.isNotBlank()) {
+                                Text(
+                                    text = addressLabel,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.padding(top = 4.dp),
+                                )
+                            }
+
                             if (!showMap) {
                                 val attribution = location.attribution
                                 if (attribution != null) {
