@@ -8,11 +8,11 @@ miLauncher is a free and open-source Android launcher developed as an independen
 
 miLauncher supports Android 8.0 (API 26) and newer.
 
-The planned first public build is **miLauncher 1.42.1-beta.1**. Once published, its beta APK will be available as a prerelease on the [GitHub Releases](https://github.com/allen-s-projects-D/miLauncher/releases) page. Beta builds may contain bugs and are intended for testing; they are not stable releases. Development builds can be produced from this repository by following the build instructions in the developer guide.
+The initial public beta, **miLauncher 1.42.1-beta.1**, is available on the [GitHub Releases](https://github.com/allen-s-projects-D/miLauncher/releases) page. That beta predates the independent application-ID migration and cannot update builds using the new miLauncher package identity. The first release using the new identity will install as a separate application. Beta builds may contain bugs and are intended for testing; they are not stable releases. Development builds can be produced from this repository by following the build instructions in the developer guide.
 
 Release APKs are signed with the project's release key. Verify the published checksum and signing certificate before installing an APK from an unfamiliar source.
 
-The GitHub release uses Android package ID `io.github.allen_s_projects_d.milauncherrelease`. It can be installed alongside an F-Droid-signed build using `io.github.allen_s_projects_d.milauncher.release`; Android keeps their app data separate, and one cannot update the other. GitHub release updates must be signed with the GitHub release key.
+GitHub release builds use Android application ID `io.github.allen_s_projects_d.milauncher.release`. This identity is independent of the upstream project and replaces the earlier miLauncher beta package identity. Android treats it as a separate application: private app data from earlier beta installations is not automatically migrated. Export any data you need before removing an older installation.
 
 ## Privacy
 
@@ -28,6 +28,4 @@ Contributions are welcome. See [contributing.md](contributing.md) and the [devel
 
 ## Project lineage and license
 
-miLauncher is based on the open-source Kvaesitso project. Upstream copyright notices and license terms are retained. The launcher is distributed under GPL-3.0-or-later; the plugin SDK modules (`plugins/sdk` and `core/shared`) are licensed under Apache-2.0.
-
-Copyright notices identify the original authors and contributors. The miLauncher name and artwork identify this fork and do not transfer ownership of upstream contributions.
+miLauncher is independently maintained and derives from the open-source Kvaesitso codebase originally developed by MM2-0 and its contributors. We credit the upstream authors and retain their copyright notices and all applicable license terms. miLauncher is not affiliated with or endorsed by the upstream maintainers. The launcher is distributed under GPL-3.0-or-later; the plugin SDK modules (`plugins/sdk` and `core/shared`) are licensed under Apache-2.0. The miLauncher name, package namespace, plugin identifiers, and artwork identify this independent product and do not claim ownership of upstream contributions.
