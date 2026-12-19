@@ -19,7 +19,7 @@ concurrency:
 
 jobs:
   build:
-    name: Build distribution variants
+    name: Build miLauncher and plugin samples
     runs-on: ubuntu-latest
     timeout-minutes: 50
     steps:
@@ -51,9 +51,9 @@ jobs:
 
             set +e
             ./gradlew --no-daemon --stacktrace --console=plain "${gradle_args[@]}" \
-              assembleDefaultDebug assembleFdroidDebug \
-              assembleDefaultRelease assembleFdroidRelease \
-              :benchmark:assembleBenchmarkBenchmark \
+              assembleDebug \
+              assembleRelease \
+              :benchmark:assembleBenchmark \
               :samples:weather-provider:assembleDebug \
               :samples:contact-search-provider:assembleDebug 2>&1 | tee "$log_file"
             gradle_status=${PIPESTATUS[0]}
@@ -78,7 +78,7 @@ jobs:
           done
           exit 1
 
-      - name: Verify flavor-specific application IDs
+      - name: Verify miLauncher application IDs
         shell: bash
         run: |
           set -euo pipefail
@@ -102,10 +102,8 @@ jobs:
             echo "Verified $apk uses $actual."
           }
 
-          verify_application_id app/app/build/outputs/apk/default/debug de.mm20.launcher2.github.debug
-          verify_application_id app/app/build/outputs/apk/fdroid/debug de.mm20.launcher2.debug
-          verify_application_id app/app/build/outputs/apk/default/release de.mm20.launcher2.github.release
-          verify_application_id app/app/build/outputs/apk/fdroid/release de.mm20.launcher2.release
+          verify_application_id app/app/build/outputs/apk/debug io.github.allen_s_projects_d.milauncher.debug
+          verify_application_id app/app/build/outputs/apk/release io.github.allen_s_projects_d.milauncher.release
 
       - name: Upload APK build outputs
         if: always()
