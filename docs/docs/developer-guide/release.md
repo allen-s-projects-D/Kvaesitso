@@ -1,20 +1,28 @@
 # Release engineering and software supply chain
 
-## Project distribution
+## Distribution decision
 
-The official stable APK release page is
-[miLauncher GitHub Releases](https://github.com/allen-s-projects-D/miLauncher/releases).
-Stable release builds are produced by the repository's signed release workflow.
+**GitHub Releases is the canonical distribution channel for the first stable miLauncher release.**
+The signed APK, SHA-256 checksum, signing-certificate details, build metadata, and provenance
+attestation will be published together on the
+[miLauncher GitHub Releases page](https://github.com/allen-s-projects-D/miLauncher/releases).
+The first stable release is not considered ready until its signing and upgrade verification steps
+below are complete.
+
+| Channel | Current decision | Conditions for adoption |
+| --- | --- | --- |
+| GitHub Releases | **Primary stable channel.** | Use the signed release workflow and publish the APK with verification metadata. |
+| F-Droid | Deferred; no miLauncher-owned repository or F-Droid build target is configured. | Revisit after a maintained miLauncher repository/build definition exists and can produce reproducible, independently signed F-Droid builds. |
+| Google Play | Not enabled; there is no miLauncher Play listing. | Revisit only when a Play developer account, store listing, Play App Signing configuration, and policy/privacy disclosures are ready. |
+| GitHub Actions nightly artifacts | Development/testing only; not a stable channel. | Artifacts expire after 30 days and must not be advertised as production downloads. |
+
+Do not treat the upstream MM20 F-Droid dispatch or upstream app listing as miLauncher distribution
+channels. Do not publish or link to those as official miLauncher downloads.
 
 Daily development builds are uploaded as the `miLauncher-nightly` artifact by
 [`build-nightly.yml`](https://github.com/allen-s-projects-D/miLauncher/actions/workflows/build-nightly.yml).
 Workflow artifacts are retained for 30 days and should be treated as development builds, not stable
 release downloads.
-
-This repository does not currently configure a miLauncher-owned F-Droid repository. The previous
-upstream MM20 F-Droid dispatch is not a miLauncher distribution channel; do not publish or link to
-that repository as a miLauncher source. Add F-Droid distribution only after a miLauncher-owned
-repository and rebuild target have been configured.
 
 ## Release signing
 
