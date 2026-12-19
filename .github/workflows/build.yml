@@ -19,7 +19,7 @@ concurrency:
 
 jobs:
   build:
-    name: Build miLauncher and plugin samples
+    name: Build distribution variants
     runs-on: ubuntu-latest
     timeout-minutes: 50
     steps:
