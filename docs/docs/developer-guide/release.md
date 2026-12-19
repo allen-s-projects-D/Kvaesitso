@@ -37,12 +37,14 @@ take the displayed version name from the release tag; the configured version cod
 numeric installation/update order. **Every distributable build must use a version code greater
 than the highest version code already published for that application ID. Never reuse or lower it.**
 
-Nightly builds reserve the `00` suffix of a UTC `YYYYMMDDNN` version code. Release builds use
-the same date-based sequence with a higher `NN` value. For example, the first beta built on
-2026-12-19 UTC uses `2026121901`, after that day's nightly `2026121900`. Increment the sequence
-for each additional prerelease on that UTC date; use a later date when a later nightly has already
-been distributed. Keep stable releases higher than every prerelease they supersede. Android's
-maximum `versionCode` is `2100000000`; revisit the numbering scheme before approaching that limit.
+Nightly builds reserve the `00` suffix of a UTC `YYYYMMDDNN` version code. The release
+workflow derives the date from the build time and the sequence from the semantic prerelease:
+alpha builds use `01`–`30`, beta builds use `31`–`60`, release candidates use `61`–`90`,
+and stable releases use `99`. The prerelease number is added within its range, so
+`1.42.1-beta.1` built on 2026-12-19 UTC receives `2026121931`, after that day's nightly
+`2026121900`. A later day's build always receives a higher date prefix. Prerelease numbers are
+limited to 1–30 per stage per UTC day. Android's maximum `versionCode` is `2100000000`;
+revisit the numbering scheme before approaching that limit.
 
 The application ID and release signing certificate must remain compatible across beta and stable
 releases so users can install a beta and receive later updates without uninstalling.
