@@ -911,6 +911,8 @@
     <string name="location_open_24_7">Open 24/7</string>
     <string name="plugin_state_error">This plugin isn\'t working correctly</string>
     <string name="plugin_state_setup_required">You need to set up this plugin first</string>
+    <string name="plugin_state_incompatible_version" translatable="false">Requires launcher API %1$d, but this build provides API %2$d.</string>
+    <string name="plugin_state_missing_capabilities" translatable="false">Missing launcher capabilities: %1$s.</string>
     <string name="plugin_action_setup">Set up</string>
     <string name="plugin_type_filesearch">Files</string>
     <string name="plugin_type_contacts">Contacts</string>

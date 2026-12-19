@@ -2,6 +2,7 @@ package de.mm20.launcher2.plugin
 
 import android.app.PendingIntent
 import android.os.Bundle
+import de.mm20.launcher2.plugin.contracts.PluginContract
 
 
 sealed class PluginState {
@@ -21,6 +22,12 @@ sealed class PluginState {
 
     data object NoPermission: PluginState()
 
+    data class Incompatible(
+        val minimumLauncherApiVersion: Int,
+        val currentLauncherApiVersion: Int,
+        val missingCapabilities: List<String>,
+    ) : PluginState()
+
     companion object {
         fun fromBundle(bundle: Bundle): PluginState? {
             val type = bundle.getString("type") ?: return null
@@ -31,6 +38,18 @@ sealed class PluginState {
                 "SetupRequired" -> SetupRequired(
                     setupActivity = bundle.getParcelable("setupActivity") ?: return null,
                     message = bundle.getString("message"),
+                )
+                PluginContract.Compatibility.IncompatibleState -> Incompatible(
+                    minimumLauncherApiVersion = bundle.getInt(
+                        PluginContract.Compatibility.MinimumLauncherApiVersion,
+                    ),
+                    currentLauncherApiVersion = bundle.getInt(
+                        PluginContract.Compatibility.CurrentLauncherApiVersion,
+                    ),
+                    missingCapabilities = bundle
+                        .getStringArrayList(PluginContract.Compatibility.MissingLauncherCapabilities)
+                        ?.toList()
+                        ?: emptyList(),
                 )
                 else -> null
             }

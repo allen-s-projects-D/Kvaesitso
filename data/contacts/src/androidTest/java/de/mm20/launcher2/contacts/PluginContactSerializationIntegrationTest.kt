@@ -1,6 +1,7 @@
 package de.mm20.launcher2.contacts
 
 import android.net.Uri
+import android.os.Bundle
 import android.os.ParcelFileDescriptor
 import android.os.SystemClock
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -10,6 +11,7 @@ import de.mm20.launcher2.plugin.contracts.ContactPluginContract
 import de.mm20.launcher2.plugin.Plugin
 import de.mm20.launcher2.plugin.PluginRepository
 import de.mm20.launcher2.plugin.PluginType
+import de.mm20.launcher2.plugin.contracts.PluginContract
 import de.mm20.launcher2.plugin.config.StorageStrategy
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
@@ -98,6 +100,20 @@ class PluginContactSerializationIntegrationTest {
     }
 
     private fun savedContact(authority: String, strategy: StorageStrategy): PluginContact {
+        val handshake = Bundle().apply {
+            putInt(PluginContract.Compatibility.LauncherApiVersion, 1)
+            putStringArrayList(
+                PluginContract.Compatibility.LauncherCapabilities,
+                arrayListOf("plugin.contacts.v1"),
+            )
+        }
+        val type = context.contentResolver.call(
+            Uri.parse("content://$authority"),
+            PluginContract.Methods.GetType,
+            null,
+            handshake,
+        )
+        assertEquals("ContactSearch", type?.getString("type"))
         return PluginContact(
             id = if (strategy == StorageStrategy.StoreReference) "saved-ada" else "sample-ada",
             uri = Uri.parse(

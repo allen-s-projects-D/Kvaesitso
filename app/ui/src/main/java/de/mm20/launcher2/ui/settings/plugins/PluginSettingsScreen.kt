@@ -61,6 +61,30 @@ import kotlinx.serialization.Serializable
 data class PluginSettingsRoute(val pluginId: String) : NavKey
 
 @Composable
+private fun pluginCompatibilityDescription(state: PluginState.Incompatible): String {
+    val reasons = buildList {
+        if (state.minimumLauncherApiVersion > state.currentLauncherApiVersion) {
+            add(
+                stringResource(
+                    R.string.plugin_state_incompatible_version,
+                    state.minimumLauncherApiVersion,
+                    state.currentLauncherApiVersion,
+                )
+            )
+        }
+        if (state.missingCapabilities.isNotEmpty()) {
+            add(
+                stringResource(
+                    R.string.plugin_state_missing_capabilities,
+                    state.missingCapabilities.joinToString(),
+                )
+            )
+        }
+    }
+    return reasons.joinToString(" ")
+}
+
+@Composable
 fun PluginSettingsScreen(pluginId: String) {
     val backStack = LocalBackStack.current
     val activity = LocalActivity.current
@@ -293,8 +317,8 @@ fun PluginSettingsScreen(pluginId: String) {
                                 for (plugin in filePlugins) {
                                     val state = plugin.state
                                     GuardedPreference(
-                                        locked = state is PluginState.Error || state is PluginState.SetupRequired,
-                                        icon = if (state is PluginState.Error) R.drawable.error_24px else R.drawable.info_24px,
+                                        locked = state is PluginState.Error || state is PluginState.SetupRequired || state is PluginState.Incompatible,
+                                        icon = if (state is PluginState.Error || state is PluginState.Incompatible) R.drawable.error_24px else R.drawable.info_24px,
                                         description = when (state) {
                                             is PluginState.Error -> {
                                                 stringResource(R.string.plugin_state_error)
@@ -303,6 +327,10 @@ fun PluginSettingsScreen(pluginId: String) {
                                             is PluginState.SetupRequired -> {
                                                 state.message
                                                     ?: stringResource(R.string.plugin_state_setup_required)
+                                            }
+
+                                            is PluginState.Incompatible -> {
+                                                pluginCompatibilityDescription(state)
                                             }
 
                                             else -> ""
@@ -348,8 +376,8 @@ fun PluginSettingsScreen(pluginId: String) {
                                 for (plugin in contactPlugins) {
                                     val state = plugin.state
                                     GuardedPreference(
-                                        locked = state is PluginState.Error || state is PluginState.SetupRequired,
-                                        icon = if (state is PluginState.Error) R.drawable.error_24px else R.drawable.info_24px,
+                                        locked = state is PluginState.Error || state is PluginState.SetupRequired || state is PluginState.Incompatible,
+                                        icon = if (state is PluginState.Error || state is PluginState.Incompatible) R.drawable.error_24px else R.drawable.info_24px,
                                         description = when (state) {
                                             is PluginState.Error -> {
                                                 stringResource(R.string.plugin_state_error)
@@ -358,6 +386,10 @@ fun PluginSettingsScreen(pluginId: String) {
                                             is PluginState.SetupRequired -> {
                                                 state.message
                                                     ?: stringResource(R.string.plugin_state_setup_required)
+                                            }
+
+                                            is PluginState.Incompatible -> {
+                                                pluginCompatibilityDescription(state)
                                             }
 
                                             else -> ""
@@ -402,8 +434,8 @@ fun PluginSettingsScreen(pluginId: String) {
                                 for (plugin in locationPlugins) {
                                     val state = plugin.state
                                     GuardedPreference(
-                                        locked = state is PluginState.Error || state is PluginState.SetupRequired,
-                                        icon = if (state is PluginState.Error) R.drawable.error_24px else R.drawable.info_24px,
+                                        locked = state is PluginState.Error || state is PluginState.SetupRequired || state is PluginState.Incompatible,
+                                        icon = if (state is PluginState.Error || state is PluginState.Incompatible) R.drawable.error_24px else R.drawable.info_24px,
                                         description = when (state) {
                                             is PluginState.Error -> {
                                                 stringResource(R.string.plugin_state_error)
@@ -412,6 +444,10 @@ fun PluginSettingsScreen(pluginId: String) {
                                             is PluginState.SetupRequired -> {
                                                 state.message
                                                     ?: stringResource(R.string.plugin_state_setup_required)
+                                            }
+
+                                            is PluginState.Incompatible -> {
+                                                pluginCompatibilityDescription(state)
                                             }
 
                                             else -> ""
@@ -474,8 +510,8 @@ fun PluginSettingsScreen(pluginId: String) {
                                             })
                                         }
                                     GuardedPreference(
-                                        locked = state is PluginState.Error || state is PluginState.SetupRequired,
-                                        icon = if (state is PluginState.Error) R.drawable.error_24px else R.drawable.info_24px,
+                                        locked = state is PluginState.Error || state is PluginState.SetupRequired || state is PluginState.Incompatible,
+                                        icon = if (state is PluginState.Error || state is PluginState.Incompatible) R.drawable.error_24px else R.drawable.info_24px,
                                         description = when (state) {
                                             is PluginState.Error -> {
                                                 stringResource(R.string.plugin_state_error)
@@ -484,6 +520,10 @@ fun PluginSettingsScreen(pluginId: String) {
                                             is PluginState.SetupRequired -> {
                                                 state.message
                                                     ?: stringResource(R.string.plugin_state_setup_required)
+                                            }
+
+                                            is PluginState.Incompatible -> {
+                                                pluginCompatibilityDescription(state)
                                             }
 
                                             else -> ""
@@ -543,8 +583,8 @@ fun PluginSettingsScreen(pluginId: String) {
                                 for (plugin in weatherPlugins) {
                                     val state = plugin.state
                                     GuardedPreference(
-                                        locked = state is PluginState.Error || state is PluginState.SetupRequired,
-                                        icon = if (state is PluginState.Error) R.drawable.error_24px else R.drawable.info_24px,
+                                        locked = state is PluginState.Error || state is PluginState.SetupRequired || state is PluginState.Incompatible,
+                                        icon = if (state is PluginState.Error || state is PluginState.Incompatible) R.drawable.error_24px else R.drawable.info_24px,
                                         description = when (state) {
                                             is PluginState.Error -> {
                                                 stringResource(R.string.plugin_state_error)
@@ -553,6 +593,10 @@ fun PluginSettingsScreen(pluginId: String) {
                                             is PluginState.SetupRequired -> {
                                                 state.message
                                                     ?: stringResource(R.string.plugin_state_setup_required)
+                                            }
+
+                                            is PluginState.Incompatible -> {
+                                                pluginCompatibilityDescription(state)
                                             }
 
                                             else -> ""

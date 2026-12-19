@@ -43,13 +43,17 @@ Start with the [developer guide](../../docs/docs/developer-guide/plugins/get-sta
 
 ## Add the published SDK
 
-The SDK artifact is published to Maven Central. This source tree declares version `2.3.0`:
+The latest published SDK artifact remains `2.3.0`:
 
 ```kotlin
 dependencies {
     implementation("de.mm20.launcher2:plugin-sdk:2.3.0")
 }
 ```
+
+The current source tree advances the next SDK version to `2.4.0`. That artifact is not available
+from Maven Central until the SDK release is published; do not declare the `2.4.0` coordinate
+before publication.
 
 The SDK minimum Android API level is 26 (Android 8.0). Use a supported Android Gradle Plugin and
 JDK combination; the in-repository template is aligned with this repository's Gradle/AGP toolchain.
@@ -108,10 +112,12 @@ Bundle keys, cursor column names, provider-config enum names, and serialized enu
 strings are public protocol:
 changing them can break installed plugins and saved items.
 
-There is no runtime SDK-version negotiation or capability handshake. Pin the SDK version, review
-the [SDK changelog](../../docs/docs/developer-guide/plugins/changelogs/v2.3.0.md), and test against
-the launcher versions you intend to support. Compatibility tests pin critical identifiers, while
-sample apps compile real providers against the in-tree SDK.
+The runtime handshake is opt-in. Override `compatibility` on a provider to declare a minimum
+launcher API version and required capabilities. The launcher sends its API version and capability
+set during discovery; the SDK checks the negotiated client before returning protected state,
+configuration, or provider data. Plugins with no requirements remain compatible with legacy
+launchers. See the [SDK compatibility guide](../../docs/docs/developer-guide/plugins/compatibility.md)
+and the [2.4.0 changelog](../../docs/docs/developer-guide/plugins/changelogs/v2.4.0.md).
 
 Run:
 

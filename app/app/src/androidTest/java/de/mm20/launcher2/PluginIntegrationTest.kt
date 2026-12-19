@@ -4,6 +4,7 @@ import PluginScanner
 import android.Manifest
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Bundle
 import android.os.ParcelFileDescriptor
 import android.os.SystemClock
 import android.provider.Settings
@@ -21,6 +22,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -36,6 +38,11 @@ class PluginIntegrationTest {
 
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val context = instrumentation.targetContext
+
+    @Before
+    fun negotiateSamplePluginCompatibility() {
+        runBlocking { PluginScanner(context).findPlugins() }
+    }
 
     @Test
     fun installedSampleProvidersAreDiscoveredByTheLauncher() {
@@ -77,7 +84,7 @@ class PluginIntegrationTest {
             baseUri(CONTACT_AUTHORITY),
             PluginContract.Methods.GetType,
             null,
-            null,
+            launcherHandshake(),
         )
         assertEquals(PluginType.ContactSearch.name, providerType?.getString("type"))
 
@@ -206,6 +213,14 @@ class PluginIntegrationTest {
             .appendPath(id)
             .appendQueryParameter(SearchPluginContract.Params.Lang, "en")
             .build()
+    }
+
+    private fun launcherHandshake(): Bundle = Bundle().apply {
+        putInt(PluginContract.Compatibility.LauncherApiVersion, 1)
+        putStringArrayList(
+            PluginContract.Compatibility.LauncherCapabilities,
+            arrayListOf("plugin.contacts.v1"),
+        )
     }
 
     private fun baseUri(authority: String): Uri {

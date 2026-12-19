@@ -99,11 +99,14 @@ The GitHub Actions workflow performs the permission setup, launcher tests, revoc
 post-revocation checks automatically. Its instrumentation reports and emulator log are uploaded
 as workflow artifacts.
 
-The compatibility test covers the checked-in launcher and SDK pair (SDK 2.3.0 in the version
-catalog), while PluginApiCompatibilityTest pins the public wire identifiers and serialized values.
-The current plugin protocol has no runtime SDK/launcher version handshake, so this is not a
-historical binary-compatibility matrix. When a plugin adopts newer APIs, document its minimum
-supported launcher version and test against each launcher release it claims to support.
+The source catalog now declares SDK 2.4.0 (not yet published); the latest published artifact is
+2.3.0. PluginApiCompatibilityTest pins the public wire identifiers, while PluginCompatibilityTest
+covers legacy clients, minimum API versions, and required capabilities. The plugin template
+demonstrates how to declare a minimum launcher API version and capability.
+
+This is not yet a historical binary-compatibility matrix: miLauncher has no published launcher
+releases to test. Once release APKs exist, keep them as fixtures and add each supported launcher
+release to the external-plugin install matrix.
 
 ## 6. Before publishing
 

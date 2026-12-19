@@ -1,11 +1,14 @@
 import android.content.Context
 import android.content.Intent
+import android.os.Bundle
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.util.Log
 import de.mm20.launcher2.crashreporter.CrashReporter
 import de.mm20.launcher2.plugin.Plugin
 import de.mm20.launcher2.plugin.PluginType
+import de.mm20.launcher2.plugin.contracts.PluginContract
+import de.mm20.launcher2.plugins.LauncherPluginCompatibility
 
 class PluginScanner(
     private val context: Context,
@@ -21,14 +24,24 @@ class PluginScanner(
             try {
                 val providerInfo = cr.providerInfo ?: continue
                 val authority = providerInfo.authority ?: continue
+                val handshake = Bundle().apply {
+                    putInt(
+                        PluginContract.Compatibility.LauncherApiVersion,
+                        LauncherPluginCompatibility.API_VERSION,
+                    )
+                    putStringArrayList(
+                        PluginContract.Compatibility.LauncherCapabilities,
+                        ArrayList(LauncherPluginCompatibility.CAPABILITIES),
+                    )
+                }
                 val bundle = context.contentResolver.call(
                     Uri.Builder()
                         .scheme("content")
                         .authority(authority)
                         .build(),
-                    "getType",
+                    PluginContract.Methods.GetType,
                     null,
-                    null,
+                    handshake,
                 ) ?: continue
                 val type = bundle.getString("type")
                     ?.let {
