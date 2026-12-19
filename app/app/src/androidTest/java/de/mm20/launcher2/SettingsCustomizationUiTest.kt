@@ -1,11 +1,14 @@
 package de.mm20.launcher2
 
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.settings.SettingsActivity
@@ -32,6 +35,7 @@ class SettingsCustomizationUiTest {
             .performClick()
 
         val highContrastTitle = context.getString(R.string.preference_high_contrast_colors)
+        composeRule.onNode(hasScrollToIndexAction()).performScrollToIndex(4)
         composeRule.onNodeWithText(highContrastTitle)
             .performScrollTo()
             .assertIsDisplayed()
@@ -67,12 +71,12 @@ class SettingsCustomizationUiTest {
             .performScrollTo()
             .performClick()
 
-        composeRule.onNodeWithText(context.getString(R.string.preference_orientation_follow_device))
-            .assertIsDisplayed()
-        composeRule.onNodeWithText(context.getString(R.string.preference_orientation_portrait))
-            .assertIsDisplayed()
-        composeRule.onNodeWithText(context.getString(R.string.preference_orientation_landscape))
-            .assertIsDisplayed()
+        composeRule.onAllNodesWithText(context.getString(R.string.preference_orientation_follow_device))
+            .assertCountEquals(2)
+        composeRule.onAllNodesWithText(context.getString(R.string.preference_orientation_portrait))
+            .assertCountEquals(1)
+        composeRule.onAllNodesWithText(context.getString(R.string.preference_orientation_landscape))
+            .assertCountEquals(1)
     }
 
     @Test
