@@ -74,10 +74,10 @@ internal data class LockedPrivateProfileApp(
                 options
             )
         } catch (e: SecurityException) {
-            Log.e("MM20", "Could not launch app", e)
+            Log.e("miLauncher", "Could not launch app", e)
             return false
         } catch (e: ActivityNotFoundException) {
-            Log.e("MM20", "Could not launch app", e)
+            Log.e("miLauncher", "Could not launch app", e)
             return false
         }
         return true

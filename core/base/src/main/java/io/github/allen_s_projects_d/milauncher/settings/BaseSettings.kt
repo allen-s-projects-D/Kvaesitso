@@ -62,12 +62,12 @@ abstract class BaseSettings<T>(
                 }
             }
         } catch (e: SerializationException) {
-            Log.e("MM20", "Cannot restore $fileName", e)
+            Log.e("miLauncher", "Cannot restore $fileName", e)
         } catch (e: IllegalArgumentException) {
-            Log.e("MM20", "Cannot restore $fileName", e)
+            Log.e("miLauncher", "Cannot restore $fileName", e)
         } catch (e: IOException) {
             // Serializers usually wrap parsing errors in a CorruptionException (an IOException)
-            Log.e("MM20", "Cannot restore $fileName", e)
+            Log.e("miLauncher", "Cannot restore $fileName", e)
         }
     }
 }

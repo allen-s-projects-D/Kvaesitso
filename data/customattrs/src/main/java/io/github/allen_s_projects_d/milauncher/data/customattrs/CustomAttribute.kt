@@ -22,7 +22,7 @@ sealed interface CustomAttribute {
                 )
                 CustomAttributeType.Icon.value -> CustomIcon.fromDatabaseEntity(entity)
                 else -> {
-                    Log.e("MM20", "Invalid custom attribute type: ${entity.type}")
+                    Log.e("miLauncher", "Invalid custom attribute type: ${entity.type}")
                     null
                 }
             }

@@ -176,7 +176,7 @@ internal data class LauncherShortcut(
         val allPinned = launcherApps.getShortcuts(pinnedShortcutsQuery, userHandle)
 
         if (allPinned == null) {
-            Log.e("MM20", "Could not remove shortcut ${key}: shortcut query returned null")
+            Log.e("miLauncher", "Could not remove shortcut ${key}: shortcut query returned null")
             return
         }
 
@@ -193,16 +193,16 @@ internal data class LauncherShortcut(
                 context.getSystemService(Context.LAUNCHER_APPS_SERVICE) as LauncherApps
             val pinRequest = launcherApps.getPinItemRequest(data)
             if (pinRequest == null) {
-                Log.w("MM20", "Pin request could not be retrieved from intent")
+                Log.w("miLauncher", "Pin request could not be retrieved from intent")
                 return null
             }
             val shortcutInfo = pinRequest.shortcutInfo
             if (shortcutInfo == null) {
-                Log.w("MM20", "Pin request is missing shortcut info")
+                Log.w("miLauncher", "Pin request is missing shortcut info")
                 return null
             }
             if (!pinRequest.accept()) {
-                Log.w("MM20", "Pin request could not be accepted")
+                Log.w("miLauncher", "Pin request could not be accepted")
                 return null
             }
             return LauncherShortcut(

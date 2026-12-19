@@ -148,7 +148,7 @@ class CurrencyRepository(
                 dao.getAllCurrencies().mapNotNull {
                     val to = Currency(it)
                     if (from.lastUpdate != to.lastUpdate) {
-                        Log.w("MM20", "Exchange rate update dates do not match: $fromCurrency, $it")
+                        Log.w("miLauncher", "Exchange rate update dates do not match: $fromCurrency, $it")
                         return@mapNotNull null
                     }
                     if (from.symbol == to.symbol) return@mapNotNull null
@@ -158,7 +158,7 @@ class CurrencyRepository(
                 val to = Currency(dao.getCurrency(toCurrency) ?: return@withContext emptyList())
                 if (from.lastUpdate != to.lastUpdate) {
                     Log.w(
-                        "MM20",
+                        "miLauncher",
                         "Exchange rate update dates do not match: $fromCurrency, $toCurrency"
                     )
                     return@withContext emptyList()

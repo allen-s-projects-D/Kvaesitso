@@ -91,7 +91,7 @@ class BindAndConfigureAppWidgetActivity : Activity() {
             ExtraAppWidgetProviderInfo
         )
         if (appWidgetProviderInfo == null) {
-            Log.e("MM20", "No app widget provider info provided, canceling")
+            Log.e("miLauncher", "No app widget provider info provided, canceling")
             finish()
             return
         }
@@ -158,7 +158,7 @@ class BindAndConfigureAppWidgetActivity : Activity() {
             RequestCodeBind -> {
                 val appWidgetId = appWidgetId
                 if (appWidgetId == null) {
-                    Log.e("MM20", "No app widget id provided, canceling")
+                    Log.e("miLauncher", "No app widget id provided, canceling")
                     cancel()
                     return
                 }
@@ -166,7 +166,7 @@ class BindAndConfigureAppWidgetActivity : Activity() {
                     val widget = appWidgetManager.getAppWidgetInfo(appWidgetId)
                     configureAppWidget(widget, appWidgetId)
                 } else {
-                    Log.w("MM20", "Widget binding was canceled, widget will not be added")
+                    Log.w("miLauncher", "Widget binding was canceled, widget will not be added")
                     appWidgetHost.deleteAppWidgetId(appWidgetId)
                     cancel()
                 }
@@ -175,7 +175,7 @@ class BindAndConfigureAppWidgetActivity : Activity() {
             RequestCodeConfigure -> {
                 val appWidgetId = appWidgetId
                 if (appWidgetId == null) {
-                    Log.e("MM20", "No app widget id provided, canceling")
+                    Log.e("miLauncher", "No app widget id provided, canceling")
                     cancel()
                     return
                 }
@@ -183,13 +183,13 @@ class BindAndConfigureAppWidgetActivity : Activity() {
                     finishWithResult(appWidgetId)
                 } else {
                     appWidgetHost.deleteAppWidgetId(appWidgetId)
-                    Log.w("MM20", "Widget configuration was canceled, widget will not be added")
+                    Log.w("miLauncher", "Widget configuration was canceled, widget will not be added")
                     cancel()
                 }
             }
 
             else -> {
-                Log.w("MM20", "Unknown request code $requestCode")
+                Log.w("miLauncher", "Unknown request code $requestCode")
                 cancel()
             }
         }
@@ -245,12 +245,12 @@ private class BindAndConfigureAppWidgetContract(
                 )
             } else {
                 Log.e(
-                    "MM20",
+                    "miLauncher",
                     "Could not parse widget result: widgetId=$widgetId, widgetProviderInfo=$widgetProviderInfo"
                 )
             }
         } else {
-            Log.e("MM20", "Widget result was not OK")
+            Log.e("miLauncher", "Widget result was not OK")
         }
         return null
     }

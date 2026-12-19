@@ -35,7 +35,7 @@ abstract class QueryPluginApi<TQuery, TResult>(
                 null
             ) ?: return null
         } catch (e: Exception) {
-            Log.e("MM20", "Plugin $pluginAuthority threw exception", e)
+            Log.e("miLauncher", "Plugin $pluginAuthority threw exception", e)
             return null
         }
         return QueryPluginConfig(configBundle)
@@ -71,13 +71,13 @@ abstract class QueryPluginApi<TQuery, TResult>(
                         cancellationSignal
                     )
                 } catch (e: Exception) {
-                    Log.e("MM20", "Plugin $pluginAuthority threw exception", e)
+                    Log.e("miLauncher", "Plugin $pluginAuthority threw exception", e)
                     it.resume(emptyList())
                     return@suspendCancellableCoroutine
                 }
 
                 if (cursor == null) {
-                    Log.e("MM20", "Plugin $pluginAuthority returned null cursor")
+                    Log.e("miLauncher", "Plugin $pluginAuthority returned null cursor")
                     it.resume(emptyList())
                     return@suspendCancellableCoroutine
                 }
@@ -110,13 +110,13 @@ abstract class QueryPluginApi<TQuery, TResult>(
                     cancellationSignal
                 )
             } catch (e: Exception) {
-                Log.e("MM20", "Plugin $pluginAuthority threw exception", e)
+                Log.e("miLauncher", "Plugin $pluginAuthority threw exception", e)
                 it.resume(Result.failure(e))
                 return@suspendCancellableCoroutine
             }
 
             if (cursor == null) {
-                Log.e("MM20", "Plugin $pluginAuthority returned null cursor")
+                Log.e("miLauncher", "Plugin $pluginAuthority returned null cursor")
                 it.resume(Result.success(null))
                 return@suspendCancellableCoroutine
             }
@@ -155,13 +155,13 @@ abstract class QueryPluginApi<TQuery, TResult>(
                     cancellationSignal
                 )
             } catch (e: Exception) {
-                Log.e("MM20", "Plugin $pluginAuthority threw exception", e)
+                Log.e("miLauncher", "Plugin $pluginAuthority threw exception", e)
                 it.resume(Result.failure(e))
                 return@suspendCancellableCoroutine
             }
 
             if (cursor == null) {
-                Log.e("MM20", "Plugin $pluginAuthority returned null cursor")
+                Log.e("miLauncher", "Plugin $pluginAuthority returned null cursor")
                 it.resume(Result.failure(IllegalArgumentException()))
                 return@suspendCancellableCoroutine
             }

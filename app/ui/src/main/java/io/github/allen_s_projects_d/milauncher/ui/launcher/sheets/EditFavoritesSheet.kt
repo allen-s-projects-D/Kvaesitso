@@ -689,7 +689,7 @@ fun ShortcutPicker(viewModel: EditFavoritesSheetVM, paddingValues: PaddingValues
                     .padding(vertical = 4.dp),
                 onClick = {
                     val intent = it.getIntent(context) ?: return@OutlinedCard run {
-                        Log.e("MM20", "Couldn't get intent for shortcut")
+                        Log.e("miLauncher", "Couldn't get intent for shortcut")
                     }
                     activityLauncher.launch(IntentSenderRequest.Builder(intent).build(), null)
                 }) {

@@ -17,7 +17,7 @@ class AddItemActivity : Activity() {
         if (shortcut != null) {
             favoritesService.pinItem(shortcut)
         } else {
-            Log.w("MM20", "Shortcut could not be added")
+            Log.w("miLauncher", "Shortcut could not be added")
         }
         finish()
     }

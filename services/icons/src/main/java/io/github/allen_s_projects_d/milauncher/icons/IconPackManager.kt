@@ -68,7 +68,7 @@ class IconPackManager(
                         installer.install(pack)
                         iconsHaveBeenUpdated = true
                     } else {
-                        Log.d("MM20", "Icon pack ${pack.packageName} is up to date")
+                        Log.d("miLauncher", "Icon pack ${pack.packageName} is up to date")
                     }
                 }
                 installedPacks.addAll(iconPacks)
@@ -95,7 +95,7 @@ class IconPackManager(
         val res = try {
             context.packageManager.getResourcesForApplication(iconPack)
         } catch (e: PackageManager.NameNotFoundException) {
-            Log.e("MM20", "Icon pack package $iconPack not found!")
+            Log.e("miLauncher", "Icon pack package $iconPack not found!")
             return@withContext null
         }
         val activity = activityName?.let { ComponentName(packageName, it) }?.shortClassName
@@ -121,7 +121,7 @@ class IconPackManager(
         val res = try {
             context.packageManager.getResourcesForApplication(iconPack)
         } catch (e: PackageManager.NameNotFoundException) {
-            Log.e("MM20", "Icon pack package $iconPack not found!")
+            Log.e("miLauncher", "Icon pack package $iconPack not found!")
             return@withContext null
         }
         if (icon is CalendarIcon) {

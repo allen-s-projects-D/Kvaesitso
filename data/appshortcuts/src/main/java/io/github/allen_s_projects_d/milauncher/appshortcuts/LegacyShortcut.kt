@@ -103,7 +103,7 @@ internal data class LegacyShortcut(
                 data.extras?.getParcelable(Intent.EXTRA_SHORTCUT_ICON_RESOURCE)
 
             if (intent == null || name == null) {
-                Log.w("MM20", "Pin request intent is missing required extras: intent=$intent, name=$name")
+                Log.w("miLauncher", "Pin request intent is missing required extras: intent=$intent, name=$name")
                 return null
             }
 

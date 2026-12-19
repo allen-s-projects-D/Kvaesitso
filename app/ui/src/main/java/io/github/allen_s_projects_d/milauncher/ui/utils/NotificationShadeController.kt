@@ -19,13 +19,13 @@ class NotificationShadeController(
                 .getMethod("expandNotificationsPanel")
                 .invoke(statusBarService)
         } catch (e: IllegalAccessException) {
-            Log.e("MM20", Log.getStackTraceString(e))
+            Log.e("miLauncher", Log.getStackTraceString(e))
         } catch (e: InvocationTargetException) {
-            Log.e("MM20", Log.getStackTraceString(e))
+            Log.e("miLauncher", Log.getStackTraceString(e))
         } catch (e: NoSuchMethodException) {
-            Log.e("MM20", Log.getStackTraceString(e))
+            Log.e("miLauncher", Log.getStackTraceString(e))
         } catch (e: ClassNotFoundException) {
-            Log.e("MM20", Log.getStackTraceString(e))
+            Log.e("miLauncher", Log.getStackTraceString(e))
         }
     }
 }

@@ -77,7 +77,7 @@ class LauncherShortcutDeserializer(
                 }
             }
         } catch (e: SecurityException) {
-            Log.e("MM20", "Failed to deserialize shortcut: $serialized", e)
+            Log.e("miLauncher", "Failed to deserialize shortcut: $serialized", e)
             return null
         }
     }

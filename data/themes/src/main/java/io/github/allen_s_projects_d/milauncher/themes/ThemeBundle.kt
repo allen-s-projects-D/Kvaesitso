@@ -51,7 +51,7 @@ data class ThemeBundle(
                 }
 
                 return ThemeJson.decodeFromJsonElement<ThemeBundle>(jsonElement).also {
-                    Log.d("MM20", "$it")
+                    Log.d("miLauncher", "$it")
                 }
 
             } catch (e: SerializationException) {

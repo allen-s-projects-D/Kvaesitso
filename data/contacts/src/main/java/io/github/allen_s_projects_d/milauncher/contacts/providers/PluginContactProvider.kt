@@ -34,7 +34,7 @@ internal class PluginContactProvider(
         val cursor = this
 
         if (config == null) {
-            Log.e("MM20", "Plugin $authority returned null config")
+            Log.e("miLauncher", "Plugin $authority returned null config")
             cursor.close()
             return null
         }

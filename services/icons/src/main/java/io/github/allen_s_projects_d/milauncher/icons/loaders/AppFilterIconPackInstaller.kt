@@ -36,10 +36,10 @@ class AppFilterIconPackInstaller(
                 parseAppfilterXml(iconPack, dynamicClocks)
                 parseDrawableXml(iconPack, dynamicClocks)
 
-                Log.d("MM20", "Icon pack ${iconPack.packageName} has been installed successfully")
+                Log.d("miLauncher", "Icon pack ${iconPack.packageName} has been installed successfully")
             } catch (e: PackageManager.NameNotFoundException) {
                 Log.e(
-                    "MM20",
+                    "miLauncher",
                     "Could not install icon pack ${iconPack.packageName}: package not found."
                 )
             } catch (e: XmlPullParserException) {
@@ -263,7 +263,7 @@ class AppFilterIconPackInstaller(
                 } catch (e: IOException) {
                     CrashReporter.logException(e)
                     Log.e(
-                        "MM20",
+                        "miLauncher",
                         "appfilter.xml not found in $packageName. Searched locations: res/xml/appfilter.xml, res/raw/appfilter.xml, assets/appfilter.xml"
                     )
                     return null

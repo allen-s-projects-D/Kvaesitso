@@ -22,7 +22,7 @@ internal class ColumnsScopeImpl(
         try {
             return with(column) { cursor.readAtIndex(index) }
         } catch (e: Exception) {
-            Log.e("MM20", "Failed to get column value", e)
+            Log.e("miLauncher", "Failed to get column value", e)
         }
         return null
     }

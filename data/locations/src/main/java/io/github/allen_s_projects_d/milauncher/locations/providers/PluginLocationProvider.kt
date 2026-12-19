@@ -56,7 +56,7 @@ internal class PluginLocationProvider(
         val cursor = this
 
         if (config == null) {
-            Log.e("MM20", "Plugin ${pluginAuthority} returned null config")
+            Log.e("miLauncher", "Plugin ${pluginAuthority} returned null config")
             cursor.close()
             return null
         }

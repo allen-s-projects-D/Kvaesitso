@@ -84,14 +84,14 @@ internal class PluginWeatherProvider(
                     cancellationSignal
                 )
             } catch (e: Exception) {
-                Log.e("MM20", "Plugin $pluginAuthority threw exception")
+                Log.e("miLauncher", "Plugin $pluginAuthority threw exception")
                 CrashReporter.logException(e)
                 it.resume(null)
                 return@suspendCancellableCoroutine
             }
 
             if (cursor == null) {
-                Log.e("MM20", "(getWeatherData) Plugin $pluginAuthority returned null cursor")
+                Log.e("miLauncher", "(getWeatherData) Plugin $pluginAuthority returned null cursor")
                 it.resume(null)
                 return@suspendCancellableCoroutine
             }
@@ -196,14 +196,14 @@ internal class PluginWeatherProvider(
                     cancellationSignal
                 )
             } catch (e: Exception) {
-                Log.e("MM20", "Plugin $pluginAuthority threw exception")
+                Log.e("miLauncher", "Plugin $pluginAuthority threw exception")
                 CrashReporter.logException(e)
                 it.resume(emptyList())
                 return@suspendCancellableCoroutine
             }
 
             if (cursor == null) {
-                Log.e("MM20", "Plugin $pluginAuthority returned null cursor")
+                Log.e("miLauncher", "Plugin $pluginAuthority returned null cursor")
                 it.resume(emptyList())
                 return@suspendCancellableCoroutine
             }

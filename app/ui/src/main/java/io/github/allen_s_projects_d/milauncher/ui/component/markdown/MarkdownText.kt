@@ -334,7 +334,7 @@ fun CheckboxNode(node: ASTNode, text: String, onTextChange: (String) -> Unit = {
 }
 
 private fun ASTNode.print(indent: Int = 0) {
-    Log.d("MM20", "${" ".repeat(indent)}${this.type}")
+    Log.d("miLauncher", "${" ".repeat(indent)}${this.type}")
     for (child in this.children) {
         child.print(indent + 2)
     }

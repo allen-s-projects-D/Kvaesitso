@@ -129,7 +129,7 @@ class IconService internal constructor(
                                 )
                             )
                         } else {
-                            Log.w("MM20", "Icon pack ${settings.iconPack} not found")
+                            Log.w("miLauncher", "Icon pack ${settings.iconPack} not found")
                         }
                     }
                     providers.add(DynamicClockIconProvider(context, settings.themedIcons))

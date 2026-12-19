@@ -81,7 +81,7 @@ class PluginCalendarProvider(
         val cursor = this
 
         if (config == null) {
-            Log.e("MM20", "Plugin ${pluginAuthority} returned null config")
+            Log.e("miLauncher", "Plugin ${pluginAuthority} returned null config")
             cursor.close()
             return null
         }
@@ -154,13 +154,13 @@ class PluginCalendarProvider(
                     cancellationSignal
                 )
             } catch (e: Exception) {
-                Log.e("MM20", "Plugin $pluginAuthority threw exception", e)
+                Log.e("miLauncher", "Plugin $pluginAuthority threw exception", e)
                 it.resume(emptyList())
                 return@suspendCancellableCoroutine
             }
 
             if (cursor == null) {
-                Log.e("MM20", "Plugin $pluginAuthority returned null cursor")
+                Log.e("miLauncher", "Plugin $pluginAuthority returned null cursor")
                 it.resume(emptyList())
                 return@suspendCancellableCoroutine
             }

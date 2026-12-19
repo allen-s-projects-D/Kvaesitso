@@ -529,7 +529,7 @@ internal class SavableSearchableRepositoryImpl(
                         removeInvalidItem(item.key)
                         removed++
                         Log.i(
-                            "MM20",
+                            "miLauncher",
                             "SearchableDatabase cleanup: removed invalid item ${item.key}"
                         )
                     }

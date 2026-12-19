@@ -18,7 +18,7 @@ import javax.xml.parsers.DocumentBuilderFactory
 class ExchangeRateWorker(val context: Context, params: WorkerParameters) :
     CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
-        Log.d("MM20", "Updating currency exchange rates")
+        Log.d("miLauncher", "Updating currency exchange rates")
         val httpClient = HttpClient()
         try {
             val response = httpClient.get {

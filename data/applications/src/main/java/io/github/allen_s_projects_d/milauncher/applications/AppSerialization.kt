@@ -107,7 +107,7 @@ class LauncherAppDeserializer(val context: Context) : SearchableDeserializer {
 
             return LauncherApp(context, launcherActivityInfo)
         } catch (e: SecurityException) {
-            Log.e("MM20", "Failed to deserialize app: $serialized", e)
+            Log.e("miLauncher", "Failed to deserialize app: $serialized", e)
             return null
         }
     }

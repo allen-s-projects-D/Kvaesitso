@@ -68,7 +68,7 @@ object OpeningScheduleSerializer : KSerializer<OpeningSchedule> {
             return try {
                 decoder.json.decodeFromJsonElement<OpeningSchedule.Hours>(jsonElement)
             } catch (e: SerializationException) {
-                Log.e("MM20", "Failed to deserialize OpeningSchedule.Hours", e)
+                Log.e("miLauncher", "Failed to deserialize OpeningSchedule.Hours", e)
                 OpeningSchedule.Hours(openingHours = emptySet())
             }
         }

@@ -16,7 +16,7 @@ object CrashReporter {
         if (e !is CancellationException) {
             CrashReporter.logException(e)
         }
-        Log.e("MM20", Log.getStackTraceString(e))
+        Log.e("miLauncher", Log.getStackTraceString(e))
     }
 
     suspend fun getCrashReports(): List<CrashReport> {

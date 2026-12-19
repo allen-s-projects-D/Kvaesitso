@@ -346,7 +346,7 @@ internal class SearchServiceImpl(
 
                             else -> {
                                 Log.w(
-                                    "MM20",
+                                    "miLauncher",
                                     "App ${app.label} does not belong to any known profile. Ignoring."
                                 )
                             }

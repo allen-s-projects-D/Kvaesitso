@@ -27,7 +27,7 @@ class NotificationService : NotificationListenerService() {
 
     override fun onListenerConnected() {
         super.onListenerConnected()
-        Log.d("MM20", "Notification listener connected")
+        Log.d("miLauncher", "Notification listener connected")
         permissionsManager.reportNotificationListenerState(true)
         instance = WeakReference(this)
 
@@ -87,7 +87,7 @@ class NotificationService : NotificationListenerService() {
         super.onListenerDisconnected()
         permissionsManager.reportNotificationListenerState(false)
         notificationRepository.setNotifications(emptyList())
-        Log.d("MM20", "Notification listener disconnected")
+        Log.d("miLauncher", "Notification listener disconnected")
     }
 
     companion object {

@@ -231,7 +231,7 @@ internal class SerializableColumn<T>(
         try {
             return deserialize(string)
         } catch (e: Exception) {
-            Log.e("MM20", "Failed to read column value", e)
+            Log.e("miLauncher", "Failed to read column value", e)
             return null
         }
     }
@@ -240,7 +240,7 @@ internal class SerializableColumn<T>(
         return try {
             serialize(value ?: return null)
         } catch (e: Exception) {
-            Log.e("MM20", "Failed to write column value", e)
+            Log.e("miLauncher", "Failed to write column value", e)
             null
         }
     }
@@ -249,7 +249,7 @@ internal class SerializableColumn<T>(
         val serialized = try {
             value?.let(serialize)
         } catch (e: Exception) {
-            Log.e("MM20", "Failed to serialize column value", e)
+            Log.e("miLauncher", "Failed to serialize column value", e)
             null
         }
         if (serialized == null) {
@@ -264,7 +264,7 @@ internal class SerializableColumn<T>(
         return try {
             deserialize(string)
         } catch (e: Exception) {
-            Log.e("MM20", "Failed to deserialize column value", e)
+            Log.e("miLauncher", "Failed to deserialize column value", e)
             null
         }
     }

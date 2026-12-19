@@ -193,7 +193,7 @@ internal class OverpassApi(
         baseUrl: String,
         query: OverpassQuery,
     ): OverpassResponse {
-        Log.d("MM20", query.toQueryString())
+        Log.d("miLauncher", query.toQueryString())
         val response = httpClient.post {
             url {
                 takeFrom(baseUrl)
