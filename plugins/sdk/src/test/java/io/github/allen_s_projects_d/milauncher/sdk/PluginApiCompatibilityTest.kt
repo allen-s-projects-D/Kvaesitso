@@ -32,10 +32,10 @@ class PluginApiCompatibilityTest {
 
     @Test
     fun launcherIntentActionAndMetadataKeysUseTheMiLauncherNamespace() {
-        assertEquals("${" + base + "}.action.PLUGIN", PluginContract.Actions.Plugin)
-        assertEquals("${" + base + "}.plugin.label", PluginContract.Metadata.Label)
-        assertEquals("${" + base + "}.plugin.description", PluginContract.Metadata.Description)
-        assertEquals("${" + base + "}.plugin.author", PluginContract.Metadata.Author)
+        assertEquals("io.github.allen_s_projects_d.milauncher.action.PLUGIN", PluginContract.Actions.Plugin)
+        assertEquals("io.github.allen_s_projects_d.milauncher.plugin.label", PluginContract.Metadata.Label)
+        assertEquals("io.github.allen_s_projects_d.milauncher.plugin.description", PluginContract.Metadata.Description)
+        assertEquals("io.github.allen_s_projects_d.milauncher.plugin.author", PluginContract.Metadata.Author)
     }
 
     @Test
