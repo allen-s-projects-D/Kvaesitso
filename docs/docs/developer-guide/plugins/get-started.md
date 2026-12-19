@@ -16,11 +16,11 @@ Add Maven Central to your repositories and the current SDK artifact to your app 
 
 ```kotlin
 dependencies {
-    implementation("io.github.allen_s_projects_d.milauncher:plugin-sdk:2.4.0")
+    implementation("io.github.allen_s_projects_d.milauncher:plugin-sdk:3.0.0")
 }
 ```
 
-The source tree's SDK version is tracked in `gradle/libs.versions.toml`. The miLauncher-owned 2.4.0 coordinate is not yet published; publish and verify that artifact before directing external plugin developers to depend on it. Review the
+The source tree's SDK version is tracked in `gradle/libs.versions.toml`. The miLauncher-owned 3.0.0 coordinate is not yet published; publish and verify that artifact before directing external plugin developers to depend on it. Review the
 [SDK changelog](/docs/developer-guide/plugins/changelogs/v2.3.0.html) before upgrading.
 
 ## Create a provider
