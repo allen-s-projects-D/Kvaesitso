@@ -32,7 +32,7 @@ Maintainers prepare every public release from the current `main` branch:
 3. The workflow validates that the run targets the current `main` commit and derives the next semantic version from the configured base version and existing release tags.
 4. It runs Android lint and release-variant assembly, JVM unit tests, Android emulator integration tests, and the reproducible-build check.
 5. After all checks pass, it verifies the production signing secrets, builds and signs the APK, verifies the signature, computes the checksum, and creates the provenance attestation.
-6. It creates a GitHub draft release and tag at the validated `main` commit, then attaches `miLauncher.apk`, `SHA256SUMS`, `signing-certificate.txt`, and `build-info.txt`.
+6. It creates a GitHub draft release with the selected version/tag name targeting the validated `main` commit, then attaches `miLauncher.apk`, `SHA256SUMS`, `signing-certificate.txt`, and `build-info.txt`. GitHub creates the Git tag when the draft is published.
 7. Review the draft release and publish it manually when ready. Publishing triggers the verification-only `release.yml` workflow; it does not rebuild or replace the release assets.
 
 The workflow prevents preparation from a non-`main` branch, aborts if `main` moves during validation, rejects release-stage downgrades, and refuses to overwrite an existing published tag. A rerun can reuse its matching draft and replace the draft assets. An unrelated open draft must be published or deleted before another version can be prepared.
