@@ -242,7 +242,7 @@ jobs:
           }
 
           run_gradle_with_retry baseline-profile :app:app:generateBaselineProfile
-          run_gradle_with_retry macrobenchmark :benchmark:connectedBenchmarkBenchmarkAndroidTest
+          run_gradle_with_retry macrobenchmark :benchmark:connectedBenchmarkAndroidTest
           run_gradle_with_retry microbenchmark :microbenchmark:connectedCheck
 
       - name: Summarize measurements and compare with history
