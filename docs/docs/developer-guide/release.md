@@ -91,7 +91,22 @@ F-Droid builds are built without the production signing environment so F-Droid c
 
 Generate the production upload/signing key outside the repository and maintain a secure offline backup. Restrict GitHub secret administration to trusted maintainers. Never paste secrets into workflow logs, Gradle properties committed to Git, issue comments, or artifacts. If a signing key is suspected compromised, stop publishing with it and follow the applicable distribution channel's key-rotation procedure.
 
-Existing installations can only be upgraded by APKs signed with the same certificate and using a compatible application ID. The package/application ID is intentionally unchanged by the miLauncher rebrand.
+Existing installations can only be upgraded by APKs signed with the same certificate and using a compatible application ID.
+
+### Distribution-specific application IDs
+
+The `default` product flavor is used for GitHub-distributed builds and appends `.github` before the build-type suffix:
+
+- `defaultRelease`: `de.mm20.launcher2.github.release`
+- `defaultNightly`: `de.mm20.launcher2.github.nightly`
+- `defaultDebug`: `de.mm20.launcher2.github.debug`
+
+The `fdroid` product flavor retains its existing package identity:
+
+- `fdroidRelease`: `de.mm20.launcher2.release`
+- `fdroidDebug`: `de.mm20.launcher2.debug`
+
+This allows GitHub and F-Droid-signed release APKs to coexist. Android treats them as separate applications, so their private data and settings are not shared or automatically migrated. GitHub release updates must retain the GitHub application ID and be signed with the GitHub release key; F-Droid updates keep using the F-Droid application ID and signing process.
 
 ## Dependency auditing
 
