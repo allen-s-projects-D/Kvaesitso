@@ -208,8 +208,11 @@ jobs:
             exit 1
           fi
           if [[ "$draft_tag" == "$tag" ]]; then
-            [[ "$(git rev-parse "$tag^{commit}")" == "$GITHUB_SHA" ]] || {
-              echo "::error::Existing draft tag does not point at this main commit."
+            # GitHub does not create the Git tag for a draft release until it is published.
+            # Validate the draft's target commit from release metadata instead.
+            draft_target="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" --jq '.target_commitish')"
+            [[ "$draft_target" == "$GITHUB_SHA" ]] || {
+              echo "::error::Existing draft release targets $draft_target, not this main commit."
               exit 1
             }
           fi
@@ -321,7 +324,7 @@ jobs:
         with:
           subject-path: miLauncher.apk
 
-      - name: Create or reuse draft release and tag
+      - name: Create or reuse draft release
         env:
           RELEASE_TAG: ${{ steps.version.outputs.tag }}
           RELEASE_TITLE: miLauncher ${{ steps.version.outputs.version }}
@@ -359,9 +362,11 @@ jobs:
           cd "$RUNNER_TEMP/verify-draft"
           sha256sum --check SHA256SUMS
           grep -Fqx "version_name=${VERSION_NAME_OVERRIDE}" build-info.txt
+          grep -Fqx "version_code=${VERSION_CODE_OVERRIDE}" build-info.txt
+          grep -Fqx "commit=${GITHUB_SHA}" build-info.txt
           test -s miLauncher.apk
           test -s signing-certificate.txt
-          release_url="$(gh release view "$RELEASE_TAG" --json url --jq '.url')"
+          release_url="$(gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json url --jq '.url')"
           {
             echo
             echo "## Draft release ready"
