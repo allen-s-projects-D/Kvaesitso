@@ -40,7 +40,7 @@ jobs:
 
           expected_version="${GITHUB_REF_NAME#v}"
           grep -Fqx "version_name=${expected_version}" build-info.txt
-          expected_application_id="de.mm20.launcher2.github.release"
+          expected_application_id="io.github.allen_s_projects_d.milauncher.release"
           grep -Fqx "application_id=${expected_application_id}" build-info.txt
           aapt="$(find "$ANDROID_HOME/build-tools" -type f -name aapt -print | sort -V | tail -n 1)"
           test -x "$aapt"
