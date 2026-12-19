@@ -35,7 +35,7 @@ Maintainers prepare every public release from the current `main` branch:
 6. It creates a GitHub draft release with the selected version/tag name targeting the validated `main` commit, then attaches `miLauncher.apk`, `SHA256SUMS`, `signing-certificate.txt`, and `build-info.txt`. GitHub creates the Git tag when the draft is published.
 7. Review the draft release and publish it manually when ready. Publishing triggers the verification-only `release.yml` workflow; it does not rebuild or replace the release assets.
 
-The workflow prevents preparation from a non-`main` branch, aborts if `main` moves during validation, rejects release-stage downgrades, and refuses to overwrite an existing published tag. A rerun can reuse its matching draft and replace the draft assets. An unrelated open draft must be published or deleted before another version can be prepared.
+The workflow prevents preparation from a non-`main` branch, aborts if `main` moves during validation, rejects release-stage downgrades, and refuses to overwrite an existing published tag. A rerun can reuse its matching draft when the draft's original target is part of the current `main` history; it updates the draft target to the current `main` commit before replacing the assets. An unrelated open draft must be published or deleted before another version can be prepared.
 
 The four signing secrets in the **Release signing** section must be configured before preparation reaches the signing stage. Missing or invalid secrets stop the workflow before it creates a draft release.
 
