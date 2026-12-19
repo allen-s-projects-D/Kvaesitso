@@ -1,0 +1,41 @@
+name: One-time miLauncher identity migration
+
+on:
+  push:
+    branches:
+      - chore/milauncher-independent-product-identity
+
+permissions:
+  contents: write
+
+jobs:
+  migrate:
+    name: Migrate package namespace and product identity
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out migration branch
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Apply complete source identity migration
+        run: python3 scripts/migrate_milauncher_identity.py
+
+      - name: Commit migrated source tree
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "::error::The identity migration produced no changes."
+            exit 1
+          fi
+          git commit -m "refactor: establish miLauncher-owned application identity"
+          git push origin HEAD:refs/heads/chore/milauncher-independent-product-identity
+
+      - name: Publish migration summary
+        if: always()
+        run: cat "$GITHUB_STEP_SUMMARY"
