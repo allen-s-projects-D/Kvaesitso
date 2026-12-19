@@ -23,6 +23,22 @@ Daily development builds are uploaded as the `miLauncher-nightly` artifact by
 Workflow artifacts are retained for 30 days and should be treated as development builds, not stable
 release downloads.
 
+## Preparing a release
+
+Maintainers prepare every public release from the current `main` branch:
+
+1. Open **Actions → Prepare miLauncher release** and select **Run workflow**.
+2. Choose `alpha`, `beta`, `rc` (release candidate), or `stable`.
+3. The workflow validates that the run targets the current `main` commit and derives the next semantic version from the configured base version and existing release tags.
+4. It runs Android lint and release-variant assembly, JVM unit tests, Android emulator integration tests, and the reproducible-build check.
+5. After all checks pass, it verifies the production signing secrets, builds and signs the APK, verifies the signature, computes the checksum, and creates the provenance attestation.
+6. It creates a GitHub draft release and tag at the validated `main` commit, then attaches `miLauncher.apk`, `SHA256SUMS`, `signing-certificate.txt`, and `build-info.txt`.
+7. Review the draft release and publish it manually when ready. Publishing triggers the verification-only `release.yml` workflow; it does not rebuild or replace the release assets.
+
+The workflow prevents preparation from a non-`main` branch, aborts if `main` moves during validation, rejects release-stage downgrades, and refuses to overwrite an existing published tag. A rerun can reuse its matching draft and replace the draft assets. An unrelated open draft must be published or deleted before another version can be prepared.
+
+The four signing secrets in the **Release signing** section must be configured before preparation reaches the signing stage. Missing or invalid secrets stop the workflow before it creates a draft release.
+
 ## Application versioning
 
 Application versions use semantic version names:
@@ -38,13 +54,16 @@ numeric installation/update order. **Every distributable build must use a versio
 than the highest version code already published for that application ID. Never reuse or lower it.**
 
 Nightly display names use `MAJOR.MINOR.PATCH-nightly.YYYYMMDD` and reserve the `00` suffix
-of a UTC `YYYYMMDDNN` version code. The release workflow derives the date from the build time and the sequence from the semantic prerelease:
+of a UTC `YYYYMMDDNN` version code. The release-preparation workflow derives the date from the UTC build day and the sequence from the selected stage:
 alpha builds use `01`–`30`, beta builds use `31`–`60`, release candidates use `61`–`90`,
 and stable releases use `99`. The prerelease number is added within its range, so
 `1.42.1-beta.1` built on 2026-12-19 UTC receives `2026121931`, after that day's nightly
-`2026121900`. A later day's build always receives a higher date prefix. Prerelease numbers are
-limited to 1–30 per stage per UTC day. Android's maximum `versionCode` is `2100000000`;
-revisit the numbering scheme before approaching that limit.
+`2026121900`. Before building, the workflow reads the latest published release's `version_code`
+and advances the UTC date prefix when necessary so every published APK has a strictly greater
+Android versionCode than its predecessor. A rerun of the same draft reuses its existing versionCode
+when it is still newer than the latest published release. Prerelease numbers are limited to 1–30
+per stage and base version. Android's maximum `versionCode` is `2100000000`; revisit the
+numbering scheme before approaching that limit.
 
 The application ID and release signing certificate must remain compatible across beta and stable
 releases so users can install a beta and receive later updates without uninstalling.
@@ -64,7 +83,7 @@ The workflows decode the keystore into the runner's temporary directory, restric
 
 Gradle deliberately leaves release variants unsigned when no complete signing configuration is present. This allows pull-request CI and local developers to assemble release-like APKs without a production key, while preventing a release build from silently inheriting the debug certificate. Supplying only some signing variables fails configuration.
 
-The published GitHub release workflow builds the signed `defaultRelease` APK, verifies it with Android's `apksigner`, and publishes the APK, SHA-256 checksum, signing-certificate details, and build metadata. GitHub artifact provenance is attested for published releases. The nightly workflow uses the same key and verifies its output as well.
+The release-preparation workflow builds and signs the `defaultRelease` APK, verifies it with Android's `apksigner`, and attaches the APK, SHA-256 checksum, signing-certificate details, and build metadata to a draft GitHub Release. GitHub artifact provenance is attested before the draft is ready for review. The workflow triggered by publication verifies the uploaded checksum, metadata, and APK signature without rebuilding or replacing release assets. The nightly workflow uses the same key and verifies its output as well.
 
 F-Droid builds are built without the production signing environment so F-Droid can apply its own reproducible signing process. Do not publish a locally signed `fdroidRelease` APK as an F-Droid source build.
 
