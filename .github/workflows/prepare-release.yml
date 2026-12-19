@@ -208,11 +208,15 @@ jobs:
             exit 1
           fi
           if [[ "$draft_tag" == "$tag" ]]; then
-            # GitHub does not create the Git tag for a draft release until it is published.
-            # Validate the draft's target commit from release metadata instead.
+            # Draft releases do not get a Git tag until publication. Check their release target,
+            # and allow a retry from a newer main commit when the original target is its ancestor.
             draft_target="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" --jq '.target_commitish')"
-            [[ "$draft_target" == "$GITHUB_SHA" ]] || {
-              echo "::error::Existing draft release targets $draft_target, not this main commit."
+            git cat-file -e "$draft_target^{commit}" 2>/dev/null || {
+              echo "::error::Existing draft release target $draft_target is not available as a commit."
+              exit 1
+            }
+            git merge-base --is-ancestor "$draft_target" "$GITHUB_SHA" || {
+              echo "::error::Existing draft release target is not part of the current main history."
               exit 1
             }
           fi
@@ -331,9 +335,20 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if gh release view "$RELEASE_TAG" --json isDraft --jq '.isDraft' >/dev/null 2>&1; then
-            [[ "$(gh release view "$RELEASE_TAG" --json isDraft --jq '.isDraft')" == "true" ]] || {
+          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq '.isDraft' >/dev/null 2>&1; then
+            [[ "$(gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq '.isDraft')" == "true" ]] || {
               echo "::error::Release $RELEASE_TAG is not a draft."
+              exit 1
+            }
+            release_id="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$RELEASE_TAG" --jq '.id')"
+            existing_target="$(gh api "repos/$GITHUB_REPOSITORY/releases/$release_id" --jq '.target_commitish')"
+            if [[ "$existing_target" != "$GITHUB_SHA" ]]; then
+              gh api --method PATCH "repos/$GITHUB_REPOSITORY/releases/$release_id" \
+                -f target_commitish="$GITHUB_SHA" >/dev/null
+            fi
+            updated_target="$(gh api "repos/$GITHUB_REPOSITORY/releases/$release_id" --jq '.target_commitish')"
+            [[ "$updated_target" == "$GITHUB_SHA" ]] || {
+              echo "::error::Could not update the draft release target to the current main commit."
               exit 1
             }
           else
