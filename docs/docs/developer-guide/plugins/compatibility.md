@@ -6,17 +6,24 @@ query parameters, Bundle keys, cursor column names, and serialized enum values a
 
 ## SDK version
 
-The source tree declares `pluginSdk = "2.4.0"`. The miLauncher SDK source tree declares version `2.4.0`, but the miLauncher-owned Maven artifact has not yet been published. The upstream `2.3.0` artifact is not the miLauncher SDK and must not be presented as an independently released miLauncher dependency. Publish and verify `io.github.allen_s_projects_d.milauncher:plugin-sdk:2.4.0` before directing external plugin developers to depend on it.
+The miLauncher Plugin SDK source tree declares version `3.0.0`. The miLauncher-owned Maven
+artifact has not yet been published. The upstream SDK's `2.x` artifacts are not the miLauncher SDK
+and do not use miLauncher's package or plugin identifier namespace. Publish and verify
+`io.github.allen_s_projects_d.milauncher:plugin-sdk:3.0.0` before directing external plugin
+developers to depend on it.
 
 | SDK version | Documented change | Source |
 |---|---|---|
-| 2.4.0 (source; not yet published) | Runtime launcher API/capability negotiation | [2.4.0 changelog](./changelogs/v2.4.0.md) |
-| 2.3.0 | Weather condition icon updates and `Forecast.uvIndex` | [2.3.0 changelog](/docs/developer-guide/plugins/changelogs/v2.3.0.html) |
-| 2.2.0 | Contact-search provider API | [2.2.0 changelog](/docs/developer-guide/plugins/changelogs/v2.2.0.html) |
+| 3.0.0 (source; not yet published) | Breaking migration to miLauncher's own Android package, plugin action, and metadata namespace | [3.0.0 changelog](./changelogs/v3.0.0.md) |
+| 2.4.0 (upstream-derived history) | Runtime launcher API/capability negotiation | [2.4.0 changelog](./changelogs/v2.4.0.md) |
+| 2.3.0 | Weather condition icon updates and `Forecast.uvIndex` | [2.3.0 changelog](./changelogs/v2.3.0.md) |
+| 2.2.0 | Contact-search provider API | [2.2.0 changelog](./changelogs/v2.2.0.md) |
 | 2.1.0 / 2.0.0 | Earlier SDK changes | [SDK changelogs](./changelogs/v2.1.0.md) |
 
-The changelog records the upstream Kvaesitso release that originally introduced each SDK change.
-This historical mapping does not guarantee that a new SDK works with every older miLauncher version. Test against the actual launcher versions you intend to support.
+The 2.x changelogs preserve historical upstream feature lineage. They do not promise binary
+compatibility with Kvaesitso or other launchers. miLauncher 3.0.0 defines a separate plugin
+identifier namespace; existing upstream plugins must be ported and rebuilt against the miLauncher
+SDK before they can integrate with miLauncher.
 
 ## Runtime API and capability negotiation
 
