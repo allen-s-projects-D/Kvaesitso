@@ -1,6 +1,6 @@
 # miLauncher Privacy Policy
 
-*Last updated: December 18, 2026*
+*Last updated: December 19, 2026*
 
 miLauncher is an independently maintained Android launcher with its own application ID, package namespace, branding, plugin contract, and release process. Its initial implementation was derived from the open-source Kvaesitso codebase. This policy describes the data handled by miLauncher and the choices available to you.
 
