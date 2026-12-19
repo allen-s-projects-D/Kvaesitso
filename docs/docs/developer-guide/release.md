@@ -12,7 +12,7 @@ Stable releases will use the same channel after beta validation is complete.
 | Channel | Current decision | Conditions for adoption |
 | --- | --- | --- |
 | GitHub Releases | **Active; beta prereleases first.** | Publish the signed APK with verification metadata. Promote to stable only after beta validation. |
-| F-Droid | **Deferred; not ready for distribution.** | Revisit after a maintained miLauncher repository, F-Droid build definition, reproducible build verification, and metadata are ready. |
+| F-Droid | **Deferred; not configured.** | Design a distinct F-Droid application ID, a dedicated reproducible build definition, and distribution metadata before adding this channel. |
 | GitHub Actions nightly artifacts | Development/testing only; not public release downloads. | Artifacts expire after 30 days and must not be advertised as stable or beta releases. |
 
 Do not treat the upstream MM20 F-Droid dispatch or upstream app listing as miLauncher distribution
