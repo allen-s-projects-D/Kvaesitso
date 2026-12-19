@@ -1,6 +1,7 @@
 package com.example.milauncherplugin
 
 import android.net.Uri
+import de.mm20.launcher2.plugin.PluginCompatibility
 import de.mm20.launcher2.plugin.config.QueryPluginConfig
 import de.mm20.launcher2.plugin.config.StorageStrategy
 import de.mm20.launcher2.sdk.base.SearchParams
@@ -16,6 +17,11 @@ import de.mm20.launcher2.sdk.contacts.ContactProvider
 class TemplateContactProvider : ContactProvider(
     QueryPluginConfig(storageStrategy = StorageStrategy.StoreCopy)
 ) {
+    override val compatibility = PluginCompatibility(
+        minimumLauncherApiVersion = 1,
+        requiredLauncherCapabilities = setOf("plugin.contacts.v1"),
+    )
+
     private val exampleContact = Contact(
         id = "replace-with-stable-contact-id",
         name = "Example Contact",

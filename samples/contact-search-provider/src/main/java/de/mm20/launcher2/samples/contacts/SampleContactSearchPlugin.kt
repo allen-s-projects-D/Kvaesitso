@@ -1,6 +1,7 @@
 package de.mm20.launcher2.samples.contacts
 
 import android.net.Uri
+import de.mm20.launcher2.plugin.PluginCompatibility
 import de.mm20.launcher2.plugin.config.QueryPluginConfig
 import de.mm20.launcher2.sdk.base.SearchParams
 import de.mm20.launcher2.sdk.contacts.Contact
@@ -11,6 +12,11 @@ import de.mm20.launcher2.sdk.contacts.ContactProvider
  * the provider contract; replace this in-memory list with your own repository.
  */
 class SampleContactSearchPlugin : ContactProvider(QueryPluginConfig()) {
+
+    override val compatibility = PluginCompatibility(
+        minimumLauncherApiVersion = 1,
+        requiredLauncherCapabilities = setOf("plugin.contacts.v1"),
+    )
 
     private val sampleContacts = listOf(
         Contact(

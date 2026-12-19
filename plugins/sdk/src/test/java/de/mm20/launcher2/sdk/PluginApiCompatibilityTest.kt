@@ -38,6 +38,17 @@ class PluginApiCompatibilityTest {
     }
 
     @Test
+    fun pluginCompatibilityHandshakeKeysRemainStable() {
+        assertEquals("launcherApiVersion", PluginContract.Compatibility.LauncherApiVersion)
+        assertEquals("launcherCapabilities", PluginContract.Compatibility.LauncherCapabilities)
+        assertEquals("minimumLauncherApiVersion", PluginContract.Compatibility.MinimumLauncherApiVersion)
+        assertEquals("requiredLauncherCapabilities", PluginContract.Compatibility.RequiredLauncherCapabilities)
+        assertEquals("currentLauncherApiVersion", PluginContract.Compatibility.CurrentLauncherApiVersion)
+        assertEquals("missingLauncherCapabilities", PluginContract.Compatibility.MissingLauncherCapabilities)
+        assertEquals("Incompatible", PluginContract.Compatibility.IncompatibleState)
+    }
+
+    @Test
     fun queryPathsAndParametersKeepTheirNames() {
         assertEquals("search", SearchPluginContract.Paths.Search)
         assertEquals("root", SearchPluginContract.Paths.Root)

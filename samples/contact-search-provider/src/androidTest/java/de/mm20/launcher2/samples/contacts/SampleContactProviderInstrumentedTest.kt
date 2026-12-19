@@ -2,6 +2,7 @@ package de.mm20.launcher2.samples.contacts
 
 import android.content.Context
 import android.net.Uri
+import android.os.Bundle
 import android.os.CancellationSignal
 import android.os.OperationCanceledException
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -151,6 +152,20 @@ class SampleContactProviderInstrumentedTest {
 
     private fun grantTestCallerPermissions() {
         callerPackages().forEach(permissionManager::grantPermission)
+        val handshake = Bundle().apply {
+            putInt(PluginContract.Compatibility.LauncherApiVersion, 1)
+            putStringArrayList(
+                PluginContract.Compatibility.LauncherCapabilities,
+                arrayListOf("plugin.contacts.v1"),
+            )
+        }
+        val type = callerContext.contentResolver.call(
+            providerUri,
+            PluginContract.Methods.GetType,
+            null,
+            handshake,
+        )
+        assertEquals(PluginType.ContactSearch.name, type?.getString("type"))
     }
 
     private fun callerPackages(): Set<String> = setOf(

@@ -6,12 +6,13 @@ query parameters, Bundle keys, cursor column names, and serialized enum values a
 
 ## SDK version
 
-The current repository declares `pluginSdk = "2.3.0"` in
-`gradle/libs.versions.toml`. The Maven coordinate is
-`de.mm20.launcher2:plugin-sdk:2.3.0`.
+The source tree declares `pluginSdk = "2.4.0"`. The latest published Maven Central coordinate
+remains `de.mm20.launcher2:plugin-sdk:2.3.0`; the `2.4.0` artifact must be published before
+external plugins can depend on it.
 
 | SDK version | Documented change | Source |
 |---|---|---|
+| 2.4.0 (source; not yet published) | Runtime launcher API/capability negotiation | [2.4.0 changelog](./changelogs/v2.4.0.md) |
 | 2.3.0 | Weather condition icon updates and `Forecast.uvIndex` | [2.3.0 changelog](/docs/developer-guide/plugins/changelogs/v2.3.0.html) |
 | 2.2.0 | Contact-search provider API | [2.2.0 changelog](/docs/developer-guide/plugins/changelogs/v2.2.0.html) |
 | 2.1.0 / 2.0.0 | Earlier SDK changes | [SDK changelogs](./changelogs/v2.1.0.md) |
@@ -19,15 +20,44 @@ The current repository declares `pluginSdk = "2.3.0"` in
 The changelog records the upstream Kvaesitso release that originally introduced each SDK change.
 This historical mapping does not guarantee that a new SDK works with every older miLauncher version. Test against the actual launcher versions you intend to support.
 
-## No runtime version negotiation
+## Runtime API and capability negotiation
 
-The current protocol does not expose an SDK version or capability handshake. The launcher
-discovers a provider type through `getType` and resolves it using the `PluginType` enum. Do not
-assume that the launcher can detect an incompatible plugin before calling its methods.
+The launcher currently advertises plugin API version `1` and the following capabilities:
 
-When adopting a newer API, document the minimum launcher version in your plugin release notes and
-provide a graceful state or error when a capability is unavailable. Keep the package name,
-provider class name, and authority stable after publishing.
+| Capability | Surface |
+|---|---|
+| `plugin.search.v1` | Query-based search providers |
+| `plugin.search.get` | Stable-ID restore for saved references |
+| `plugin.search.refresh` | Refresh of saved plugin results |
+| `plugin.files.v1` | File search providers |
+| `plugin.contacts.v1` | Contact search providers |
+| `plugin.calendar.v1` | Calendar providers and event fields |
+| `plugin.locations.v1` | Location search providers |
+| `plugin.weather.uv-index` | Forecast UV-index field |
+
+New SDK providers can declare requirements:
+
+```kotlin
+override val compatibility = PluginCompatibility(
+    minimumLauncherApiVersion = 1,
+    requiredLauncherCapabilities = setOf("plugin.contacts.v1"),
+)
+```
+
+The launcher sends its API version and capability set in the existing `getType` discovery call.
+The SDK records this handshake for the calling package and UID. It checks the requirements before
+returning plugin state, configuration, or query results. The launcher displays an explicit
+incompatible state and disables that provider's feature switch when requirements are not met.
+
+Compatibility is deliberately opt-in. A plugin with minimum version `0` and no required
+capabilities remains usable by legacy launchers that do not send handshake metadata. A plugin
+that requires API version `1` or a capability is rejected by a legacy launcher rather than
+silently executing against an unknown contract. Permission checks remain independent and run
+before compatibility state is returned.
+
+Increment the API version for incompatible API evolution. Advertise optional additions as
+capabilities so plugins can request only the features they need. Capability names are permanent
+wire identifiers and must not be renamed after release.
 
 ## Compatibility rules
 
@@ -54,3 +84,12 @@ tests and assembles both sample APKs.
 These checks verify source compatibility and wire identifiers, but do not replace an end-to-end
 install test against each supported launcher release. See
 [Plugin testing](/docs/developer-guide/plugins/testing.html).
+
+
+## Historical binary compatibility matrix
+
+There are no published miLauncher GitHub releases yet, so there are no released launcher APKs
+that can form a truthful historical binary-compatibility matrix. Current checks cover the legacy
+no-handshake contract and the current source SDK. Once launcher releases exist, retain their
+signed APKs and run external sample plugins against each supported release before claiming it in
+the matrix.

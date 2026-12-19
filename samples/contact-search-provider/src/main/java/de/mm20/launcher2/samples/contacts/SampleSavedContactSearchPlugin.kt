@@ -1,6 +1,7 @@
 package de.mm20.launcher2.samples.contacts
 
 import android.net.Uri
+import de.mm20.launcher2.plugin.PluginCompatibility
 import de.mm20.launcher2.plugin.config.QueryPluginConfig
 import de.mm20.launcher2.plugin.config.StorageStrategy
 import de.mm20.launcher2.sdk.base.GetParams
@@ -16,6 +17,11 @@ import de.mm20.launcher2.sdk.contacts.ContactProvider
 class SampleSavedContactSearchPlugin : ContactProvider(
     QueryPluginConfig(storageStrategy = StorageStrategy.StoreReference),
 ) {
+    override val compatibility = PluginCompatibility(
+        minimumLauncherApiVersion = 1,
+        requiredLauncherCapabilities = setOf("plugin.contacts.v1"),
+    )
+
     private val savedContacts = listOf(
         Contact(
             id = "saved-ada",
