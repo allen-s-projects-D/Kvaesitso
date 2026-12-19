@@ -30,7 +30,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if git grep -nE 'de\\.mm20\\.launcher2|Log\\.[ewidv]\\("MM20"' -- '*.kt' '*.java' '*.kts' '*.xml'; then
+          if git grep -nE 'de\.mm20\.launcher2|Log\.[ewidv]\("MM20"' -- '*.kt' '*.java' '*.kts' '*.xml'; then
             echo "::error::An upstream package identifier or MM20 log tag remains in Android source."
             exit 1
           fi
