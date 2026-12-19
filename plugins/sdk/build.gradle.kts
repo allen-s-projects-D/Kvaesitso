@@ -120,10 +120,10 @@ publishing {
     repositories {
         mavenLocal()
         val ghUser = project.findProperty("gpr.user") as String? ?: System.getenv("USERNAME")
-        if (ghUser == "MM2-0") {
+        if (ghUser == "allen-s-projects-D") {
             maven {
                 name = "GitHubPackages"
-                url = uri("https://maven.pkg.github.com/MM2-0/Kvaesitso")
+                url = uri("https://maven.pkg.github.com/allen-s-projects-D/miLauncher")
                 credentials {
                     username =
                         project.findProperty("gpr.user") as String? ?: System.getenv("USERNAME")
