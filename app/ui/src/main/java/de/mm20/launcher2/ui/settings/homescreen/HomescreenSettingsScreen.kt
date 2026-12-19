@@ -39,11 +39,13 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavKey
+import de.mm20.launcher2.preferences.LauncherAnimationStyle
 import de.mm20.launcher2.preferences.ScreenOrientation
 import de.mm20.launcher2.preferences.SearchBarColors
 import de.mm20.launcher2.preferences.SearchBarStyle
 import de.mm20.launcher2.preferences.SystemBarColors
 import de.mm20.launcher2.preferences.ui.DockSettings
+import de.mm20.launcher2.preferences.ui.MotionSettings
 import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.DismissableBottomSheet
 import de.mm20.launcher2.ui.component.SearchBar
@@ -73,6 +75,7 @@ fun HomescreenSettingsScreen() {
     val dockRows by viewModel.dockRows.collectAsStateWithLifecycle(1)
     val dockSettings by viewModel.dockSettings.collectAsStateWithLifecycle(DockSettings())
     val orientation by viewModel.orientation.collectAsStateWithLifecycle(ScreenOrientation.Auto)
+    val motionSettings by viewModel.motionSettings.collectAsStateWithLifecycle(MotionSettings())
     val widgetsOnHomeScreen by viewModel.widgetsOnHomeScreen.collectAsStateWithLifecycle(null)
     val editButton by viewModel.widgetEditButton.collectAsStateWithLifecycle(null)
     val searchBarStyle by viewModel.searchBarStyle.collectAsStateWithLifecycle(null)
@@ -273,13 +276,42 @@ fun HomescreenSettingsScreen() {
         }
         item {
             PreferenceCategory(stringResource(R.string.preference_category_animations)) {
+                ListPreference(
+                    title = stringResource(R.string.preference_launcher_animation_style),
+                    items = listOf(
+                        stringResource(R.string.preference_launcher_animation_automatic) to LauncherAnimationStyle.Automatic,
+                        stringResource(R.string.preference_launcher_animation_push) to LauncherAnimationStyle.Push,
+                        stringResource(R.string.preference_launcher_animation_zoom) to LauncherAnimationStyle.Zoom,
+                        stringResource(R.string.preference_launcher_animation_rubberband) to LauncherAnimationStyle.Rubberband,
+                    ),
+                    value = motionSettings.style,
+                    onValueChanged = { it?.let(viewModel::setAnimationStyle) },
+                )
+                SliderPreference(
+                    title = stringResource(R.string.preference_launcher_animation_speed),
+                    value = motionSettings.speed,
+                    min = 0.5f,
+                    max = 2f,
+                    step = 0.25f,
+                    onValueChanged = viewModel::setAnimationSpeed,
+                )
+                SwitchPreference(
+                    title = stringResource(R.string.preference_launcher_reduce_motion),
+                    summary = stringResource(R.string.preference_launcher_reduce_motion_summary),
+                    value = motionSettings.reduceMotion,
+                    onValueChanged = viewModel::setReduceMotion,
+                )
+                SwitchPreference(
+                    title = stringResource(R.string.preference_launcher_animation_haptics),
+                    summary = stringResource(R.string.preference_launcher_animation_haptics_summary),
+                    value = motionSettings.haptics,
+                    onValueChanged = viewModel::setAnimationHaptics,
+                )
                 SwitchPreference(
                     title = stringResource(R.string.preference_charging_animation),
                     summary = stringResource(R.string.preference_charging_animation_summary),
                     value = chargingAnimation == true,
-                    onValueChanged = {
-                        viewModel.setChargingAnimation(it)
-                    }
+                    onValueChanged = viewModel::setChargingAnimation,
                 )
             }
         }

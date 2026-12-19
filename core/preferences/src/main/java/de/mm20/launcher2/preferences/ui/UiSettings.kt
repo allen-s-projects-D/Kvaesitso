@@ -3,6 +3,8 @@ package de.mm20.launcher2.preferences.ui
 import de.mm20.launcher2.preferences.ColorScheme
 import de.mm20.launcher2.preferences.GestureAction
 import de.mm20.launcher2.preferences.IconShape
+import de.mm20.launcher2.preferences.LauncherAnimationStyle
+import de.mm20.launcher2.preferences.SurfaceBorderColor
 import de.mm20.launcher2.preferences.GridLabelWeight
 import de.mm20.launcher2.preferences.LauncherDataStore
 import de.mm20.launcher2.preferences.WallpaperColorSource
@@ -18,6 +20,15 @@ import java.util.UUID
 data class CardStyle(
     val opacity: Float = 1f,
     val borderWidth: Int = 0,
+    val elevationScale: Float = 1f,
+    val borderColor: SurfaceBorderColor = SurfaceBorderColor.Outline,
+)
+
+data class MotionSettings(
+    val style: LauncherAnimationStyle = LauncherAnimationStyle.Automatic,
+    val speed: Float = 1f,
+    val reduceMotion: Boolean = false,
+    val haptics: Boolean = true,
 )
 
 data class GridSettings(
@@ -156,6 +167,8 @@ class UiSettings internal constructor(
             CardStyle(
                 opacity = it.surfacesOpacity.coerceIn(0.2f, 1f),
                 borderWidth = it.surfacesBorderWidth.coerceIn(0, 4),
+                elevationScale = it.surfacesElevationScale.coerceIn(0f, 2f),
+                borderColor = it.surfacesBorderColor,
             )
         }
 
@@ -169,6 +182,14 @@ class UiSettings internal constructor(
         launcherDataStore.update {
             it.copy(surfacesBorderWidth = borderWidth.coerceIn(0, 4))
         }
+    }
+
+    fun setCardElevationScale(scale: Float) {
+        launcherDataStore.update { it.copy(surfacesElevationScale = scale.coerceIn(0f, 2f)) }
+    }
+
+    fun setCardBorderColor(color: SurfaceBorderColor) {
+        launcherDataStore.update { it.copy(surfacesBorderColor = color) }
     }
 
     val dimWallpaper
@@ -284,6 +305,32 @@ class UiSettings internal constructor(
         launcherDataStore.update {
             it.copy(systemBarsNavColors = navigationBarColor)
         }
+    }
+
+    val motionSettings
+        get() = launcherDataStore.data.map {
+            MotionSettings(
+                style = it.launcherAnimationStyle,
+                speed = it.launcherAnimationSpeed.coerceIn(0.5f, 2f),
+                reduceMotion = it.launcherReduceMotion,
+                haptics = it.launcherAnimationHaptics,
+            )
+        }.distinctUntilChanged()
+
+    fun setLauncherAnimationStyle(style: LauncherAnimationStyle) {
+        launcherDataStore.update { it.copy(launcherAnimationStyle = style) }
+    }
+
+    fun setLauncherAnimationSpeed(speed: Float) {
+        launcherDataStore.update { it.copy(launcherAnimationSpeed = speed.coerceIn(0.5f, 2f)) }
+    }
+
+    fun setLauncherReduceMotion(enabled: Boolean) {
+        launcherDataStore.update { it.copy(launcherReduceMotion = enabled) }
+    }
+
+    fun setLauncherAnimationHaptics(enabled: Boolean) {
+        launcherDataStore.update { it.copy(launcherAnimationHaptics = enabled) }
     }
 
     val chargingAnimation

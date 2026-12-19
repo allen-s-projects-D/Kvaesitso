@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import de.mm20.launcher2.preferences.ColorScheme
 import de.mm20.launcher2.preferences.WallpaperColorSource
+import de.mm20.launcher2.preferences.SurfaceBorderColor
 import de.mm20.launcher2.preferences.ui.CardStyle
 import de.mm20.launcher2.preferences.ui.UiSettings
 import de.mm20.launcher2.themes.ThemeRepository
@@ -84,5 +85,13 @@ class AppearanceSettingsScreenVM : ViewModel(), KoinComponent {
 
     fun setCardBorderWidth(borderWidth: Int) {
         uiSettings.setCardBorderWidth(borderWidth)
+    }
+
+    fun setCardElevationScale(scale: Float) {
+        uiSettings.setCardElevationScale(scale)
+    }
+
+    fun setCardBorderColor(color: SurfaceBorderColor) {
+        uiSettings.setCardBorderColor(color)
     }
 }

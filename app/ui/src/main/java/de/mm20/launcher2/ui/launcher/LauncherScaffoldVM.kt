@@ -10,6 +10,7 @@ import de.mm20.launcher2.preferences.ScreenOrientation
 import de.mm20.launcher2.preferences.SearchBarColors
 import de.mm20.launcher2.preferences.SearchBarStyle
 import de.mm20.launcher2.preferences.ui.GestureSettings
+import de.mm20.launcher2.preferences.ui.MotionSettings
 import de.mm20.launcher2.preferences.ui.UiSettings
 import de.mm20.launcher2.search.SavableSearchable
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -64,6 +65,8 @@ class LauncherScaffoldVM : ViewModel(), KoinComponent {
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), false)
     val orientation = uiSettings.orientation
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), ScreenOrientation.Auto)
+    val motionSettings = uiSettings.motionSettings
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), MotionSettings())
 
     val widgetsOnHomeScreen = uiSettings.homeScreenWidgets
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), null)

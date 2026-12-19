@@ -13,6 +13,8 @@ import androidx.compose.animation.core.AnimationEndReason
 import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.VectorConverter
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -113,6 +115,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import de.mm20.launcher2.ktx.isAtLeastApiLevel
+import de.mm20.launcher2.preferences.LauncherAnimationStyle
 import de.mm20.launcher2.preferences.SearchBarStyle
 import de.mm20.launcher2.searchactions.actions.SearchAction
 import de.mm20.launcher2.ui.R
@@ -212,7 +215,14 @@ internal data class ScaffoldConfiguration(
      */
     val finishOnBack: Boolean = false,
     val darkSearchBar: Boolean = false,
+    val animationStyle: LauncherAnimationStyle = LauncherAnimationStyle.Automatic,
+    val animationSpeed: Float = 1f,
+    val reduceMotion: Boolean = false,
+    val animationHaptics: Boolean = true,
 ) {
+    fun motionDuration(durationMillis: Int): Int =
+        if (reduceMotion) 1 else (durationMillis / animationSpeed.coerceIn(0.5f, 2f)).roundToInt().coerceAtLeast(1)
+
     val searchBarTap = ScaffoldGesture(
         component = searchComponent,
         animation = ScaffoldAnimation.ZoomIn,
@@ -289,6 +299,16 @@ internal class LauncherScaffoldState(
         velocityThreshold = velocityThreshold,
     )
 
+    private fun resolveAnimation(gesture: Gesture?, animation: ScaffoldAnimation?): ScaffoldAnimation? {
+        if (gesture?.orientation == null) return animation
+        return when (config.animationStyle) {
+            LauncherAnimationStyle.Automatic -> animation
+            LauncherAnimationStyle.Push -> ScaffoldAnimation.Push
+            LauncherAnimationStyle.Zoom -> ScaffoldAnimation.ZoomIn
+            LauncherAnimationStyle.Rubberband -> ScaffoldAnimation.Rubberband
+        }
+    }
+
     private fun getAnimationController(animation: ScaffoldAnimation?): ScaffoldAnimationController? {
         return when (animation) {
             ScaffoldAnimation.Rubberband -> rubberbandAnimationController
@@ -299,12 +319,12 @@ internal class LauncherScaffoldState(
     }
 
     private fun getAnimationController(gesture: Gesture?): ScaffoldAnimationController? {
-        val animation = gesture?.let { config[it]?.animation }
+        val animation = gesture?.let { resolveAnimation(it, config[it]?.animation) }
         return getAnimationController(animation)
     }
 
     private val initialOffset3D: Offset3D = initialGesture?.let { gesture ->
-        getAnimationController(config[gesture]?.animation)?.initialOffset(gesture, size)
+        getAnimationController(gesture)?.initialOffset(gesture, size)
     } ?: Offset3D.Zero
 
     private val currentPage: ScaffoldPage
@@ -456,7 +476,7 @@ internal class LauncherScaffoldState(
 
     val currentAnimation by derivedStateOf {
         val dir = currentGesture ?: return@derivedStateOf null
-        config[dir]?.animation
+        resolveAnimation(dir, config[dir]?.animation)
     }
 
     val currentComponent by derivedStateOf {
@@ -478,12 +498,20 @@ internal class LauncherScaffoldState(
     private suspend fun animateOffset3DTo(
         target: Offset3D,
         initialVelocity: Offset3D = Offset3D.Zero,
-        animationSpec: AnimationSpec<Offset3D> = spring(),
+        animationSpec: AnimationSpec<Offset3D>? = null,
     ) {
+        val resolvedAnimationSpec: AnimationSpec<Offset3D> = when {
+            config.reduceMotion -> snap()
+            animationSpec != null -> animationSpec
+            else -> spring(
+                stiffness = Spring.StiffnessMedium *
+                    config.animationSpeed.coerceIn(0.5f, 2f).let { it * it }
+            )
+        }
         offsetAnimatable.snapTo(currentOffset3D)
         offsetAnimatable.animateTo(
             target,
-            animationSpec = animationSpec,
+            animationSpec = resolvedAnimationSpec,
             initialVelocity = initialVelocity,
         ) {
             currentOffset3D = this.value
@@ -512,7 +540,7 @@ internal class LauncherScaffoldState(
         val direction = currentGesture ?: return
 
         val gesture = config[direction] ?: return
-        val controller = getAnimationController(gesture.animation) ?: return
+        val controller = getAnimationController(direction) ?: return
 
         val previousTargetPage = controller.calculateTargetPage(
             direction,
@@ -549,7 +577,7 @@ internal class LauncherScaffoldState(
                     coroutineScope.launch {
                         unstickTimer.snapTo(0f)
                         withContext(FixedDurationScale) {
-                            unstickTimer.animateTo(1f, tween(300))
+                            unstickTimer.animateTo(1f, tween(config.motionDuration(300)))
                         }
                         onHapticFeedback(HapticFeedbackType.LongPress)
                     }
@@ -784,7 +812,7 @@ internal class LauncherScaffoldState(
         if (gesture.orientation == null) {
             animateOffset3DTo(
                 currentOffset3D.copy(z = 1f),
-                animationSpec = tween(100),
+                animationSpec = tween(config.motionDuration(100)),
             )
         } else {
             val targetOffset = if (anim == ScaffoldAnimation.Rubberband) {
@@ -821,12 +849,12 @@ internal class LauncherScaffoldState(
             if (gesture.orientation == null) {
                 animateOffset3DTo(
                     Offset3D.Zero,
-                    animationSpec = tween(100),
+                    animationSpec = tween(config.motionDuration(100)),
                 )
             } else {
                 animateOffset3DTo(
                     Offset3D.Zero,
-                    animationSpec = if (fast) tween(150) else spring(),
+                    animationSpec = if (fast) tween(config.motionDuration(150)) else null,
                 )
             }
         }
@@ -847,7 +875,7 @@ internal class LauncherScaffoldState(
         transitionToPage(ScaffoldPage.Secondary, component) {
             animateOffset3DTo(
                 Offset3D(z = 1f),
-                animationSpec = tween(350),
+                animationSpec = tween(config.motionDuration(350)),
             )
             isSettledOnSecondaryPage = true
         }
@@ -914,7 +942,7 @@ internal class LauncherScaffoldState(
 
     suspend fun navigateToPage(gesture: Gesture) {
         currentGesture = gesture
-        val anim = config[gesture]?.animation ?: return
+        val anim = resolveAnimation(gesture, config[gesture]?.animation) ?: return
         val component = config[gesture]!!.component
 
         transitionToPage(ScaffoldPage.Secondary, component) {
@@ -976,7 +1004,7 @@ internal class LauncherScaffoldState(
             searchBarAnimatable.snapTo(currentSearchBarOffset)
             searchBarAnimatable.animateTo(
                 if (config.searchBarPosition == SearchBarPosition.Bottom) maxSearchBarOffset else -maxSearchBarOffset,
-                tween(500)
+                tween(config.motionDuration(500))
             ) {
                 if (isSettledOnSecondaryPage) {
                     secondaryPageSearchBarOffset = this.value
@@ -999,7 +1027,7 @@ internal class LauncherScaffoldState(
         searchBarAnimatable.snapTo(currentSearchBarOffset)
         searchBarAnimatable.animateTo(
             0f,
-            tween(500)
+            tween(config.motionDuration(500))
         ) {
             if (isSettledOnSecondaryPage) {
                 secondaryPageSearchBarOffset = this.value
@@ -1078,7 +1106,7 @@ internal fun LauncherScaffold(
                             velocityThreshold = minFlingVelocity,
                             maxSearchBarOffset = maxSearchBarOffset,
                             onHapticFeedback = {
-                                hapticFeedback.performHapticFeedback(it)
+                                if (config.animationHaptics) hapticFeedback.performHapticFeedback(it)
                             },
                             initialGesture = it[0] as Gesture?,
                             initialIsSearchBarHidden = it[1] as Boolean,
@@ -1096,7 +1124,7 @@ internal fun LauncherScaffold(
                     velocityThreshold = minFlingVelocity,
                     maxSearchBarOffset = maxSearchBarOffset,
                     onHapticFeedback = {
-                        hapticFeedback.performHapticFeedback(it)
+                        if (config.animationHaptics) hapticFeedback.performHapticFeedback(it)
                     },
                     coroutineScope = scope,
                 )
