@@ -7,7 +7,7 @@ compileSdk = "37"
 compileSdkMinor = "2"
 targetSdk = "37"
 
-pluginSdk = "2.4.0"
+pluginSdk = "3.0.0"
 
 android-gradle-plugin = "9.5.3"
 ksp-gradle-plugin = "2.3.4"
