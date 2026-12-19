@@ -8,7 +8,7 @@ miLauncher is a search-focused, free and open-source launcher for Android. It is
 
 miLauncher supports Android 8.0 (API 26) and newer.
 
-The first public build is **miLauncher 1.42.1-beta.1**. Beta APKs are distributed as prereleases on the [GitHub Releases](https://github.com/allen-s-projects-D/miLauncher/releases) page. Beta builds may contain bugs and are intended for testing; they are not stable releases. Development builds can be produced from this repository by following the build instructions in the developer guide.
+The planned first public build is **miLauncher 1.42.1-beta.1**. Once published, its beta APK will be available as a prerelease on the [GitHub Releases](https://github.com/allen-s-projects-D/miLauncher/releases) page. Beta builds may contain bugs and are intended for testing; they are not stable releases. Development builds can be produced from this repository by following the build instructions in the developer guide.
 
 Release APKs are signed with the project's release key. Verify the published checksum and signing certificate before installing an APK from an unfamiliar source.
 

@@ -3,7 +3,7 @@
 ## Distribution decision
 
 **GitHub Releases is the only active public distribution channel for miLauncher.**
-The first public build is **1.42.1-beta.1**, published as a GitHub prerelease. The signed APK,
+The first public build will be **1.42.1-beta.1**, distributed as a GitHub prerelease. The signed APK,
 SHA-256 checksum, signing-certificate details, build metadata, and provenance attestation are
 published together on the
 [miLauncher GitHub Releases page](https://github.com/allen-s-projects-D/miLauncher/releases).
