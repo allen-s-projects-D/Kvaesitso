@@ -21,7 +21,7 @@ dependencies {
 ```
 
 The source tree's SDK version is tracked in `gradle/libs.versions.toml`. The miLauncher-owned 3.0.0 coordinate is not yet published; publish and verify that artifact before directing external plugin developers to depend on it. Review the
-[SDK changelog](/docs/developer-guide/plugins/changelogs/v2.3.0.html) before upgrading.
+[SDK changelog](/docs/developer-guide/plugins/changelogs/v3.0.0.html) before upgrading.
 
 ## Create a provider
 
