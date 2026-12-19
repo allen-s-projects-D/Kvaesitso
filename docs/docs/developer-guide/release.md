@@ -2,19 +2,18 @@
 
 ## Distribution decision
 
-**GitHub Releases is the canonical distribution channel for the first stable miLauncher release.**
-The signed APK, SHA-256 checksum, signing-certificate details, build metadata, and provenance
-attestation will be published together on the
+**GitHub Releases is the only active public distribution channel for miLauncher.**
+The first public build will be **1.42.1-beta.1**, distributed as a GitHub prerelease. The signed APK,
+SHA-256 checksum, signing-certificate details, build metadata, and provenance attestation are
+published together on the
 [miLauncher GitHub Releases page](https://github.com/allen-s-projects-D/miLauncher/releases).
-The first stable release is not considered ready until its signing and upgrade verification steps
-below are complete.
+Stable releases will use the same channel after beta validation is complete.
 
 | Channel | Current decision | Conditions for adoption |
 | --- | --- | --- |
-| GitHub Releases | **Primary stable channel.** | Use the signed release workflow and publish the APK with verification metadata. |
-| F-Droid | Deferred; no miLauncher-owned repository or F-Droid build target is configured. | Revisit after a maintained miLauncher repository/build definition exists and can produce reproducible, independently signed F-Droid builds. |
-| Google Play | Not enabled; there is no miLauncher Play listing. | Revisit only when a Play developer account, store listing, Play App Signing configuration, and policy/privacy disclosures are ready. |
-| GitHub Actions nightly artifacts | Development/testing only; not a stable channel. | Artifacts expire after 30 days and must not be advertised as production downloads. |
+| GitHub Releases | **Active; beta prereleases first.** | Publish the signed APK with verification metadata. Promote to stable only after beta validation. |
+| F-Droid | **Deferred; not ready for distribution.** | Revisit after a maintained miLauncher repository, F-Droid build definition, reproducible build verification, and metadata are ready. |
+| GitHub Actions nightly artifacts | Development/testing only; not public release downloads. | Artifacts expire after 30 days and must not be advertised as stable or beta releases. |
 
 Do not treat the upstream MM20 F-Droid dispatch or upstream app listing as miLauncher distribution
 channels. Do not publish or link to those as official miLauncher downloads.
@@ -23,6 +22,32 @@ Daily development builds are uploaded as the `miLauncher-nightly` artifact by
 [`build-nightly.yml`](https://github.com/allen-s-projects-D/miLauncher/actions/workflows/build-nightly.yml).
 Workflow artifacts are retained for 30 days and should be treated as development builds, not stable
 release downloads.
+
+## Application versioning
+
+Application versions use semantic version names:
+
+- Stable: `MAJOR.MINOR.PATCH`, for example `1.42.1`.
+- Prereleases: `MAJOR.MINOR.PATCH-alpha.N`, `-beta.N`, or `-rc.N`.
+- The first public beta is `1.42.1-beta.1`, with the Git tag `v1.42.1-beta.1`.
+
+The current release name and Android `versionCode` are maintained in the root
+`gradle.properties` as `milauncher.versionName` and `milauncher.versionCode`. Release builds
+take the displayed version name from the release tag; the configured version code remains the
+numeric installation/update order. **Every distributable build must use a version code greater
+than the highest version code already published for that application ID. Never reuse or lower it.**
+
+Nightly display names use `MAJOR.MINOR.PATCH-nightly.YYYYMMDD` and reserve the `00` suffix
+of a UTC `YYYYMMDDNN` version code. The release workflow derives the date from the build time and the sequence from the semantic prerelease:
+alpha builds use `01`–`30`, beta builds use `31`–`60`, release candidates use `61`–`90`,
+and stable releases use `99`. The prerelease number is added within its range, so
+`1.42.1-beta.1` built on 2026-12-19 UTC receives `2026121931`, after that day's nightly
+`2026121900`. A later day's build always receives a higher date prefix. Prerelease numbers are
+limited to 1–30 per stage per UTC day. Android's maximum `versionCode` is `2100000000`;
+revisit the numbering scheme before approaching that limit.
+
+The application ID and release signing certificate must remain compatible across beta and stable
+releases so users can install a beta and receive later updates without uninstalling.
 
 ## Release signing
 

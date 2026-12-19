@@ -1,6 +1,21 @@
-import java.time.LocalDate
-import java.time.format.DateTimeFormatter
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
+val configuredVersionName = providers.gradleProperty("milauncher.versionName").orNull
+    ?: error("Missing milauncher.versionName in gradle.properties.")
+val configuredVersionCode = providers.gradleProperty("milauncher.versionCode").orNull?.toIntOrNull()
+    ?: error("Missing or invalid milauncher.versionCode in gradle.properties.")
+val releaseVersionName = providers.environmentVariable("VERSION_NAME_OVERRIDE").orNull
+    ?.takeIf { it.isNotBlank() } ?: configuredVersionName
+val versionCodeOverride = providers.environmentVariable("VERSION_CODE_OVERRIDE").orNull?.let {
+    it.toIntOrNull() ?: error("VERSION_CODE_OVERRIDE must be a positive integer.")
+}
+val releaseVersionCode = versionCodeOverride ?: configuredVersionCode
+require(Regex("""\d+\.\d+\.\d+(?:-(?:alpha|beta|rc|nightly)\.\d+)?""").matches(releaseVersionName)) {
+    "VERSION_NAME_OVERRIDE must be a semantic version such as 1.42.1 or 1.42.1-beta.1."
+}
+require(releaseVersionCode in 1..2_100_000_000) {
+    "The Android versionCode must be between 1 and 2100000000."
+}
 
 val releaseKeystorePath = System.getenv("RELEASE_KEYSTORE_PATH")?.takeIf { it.isNotBlank() }
 val releaseKeystorePassword = System.getenv("RELEASE_KEYSTORE_PASSWORD")?.takeIf { it.isNotBlank() }
@@ -50,8 +65,8 @@ android {
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        versionCode = System.getenv("VERSION_CODE_OVERRIDE")?.toIntOrNull() ?: 2026120900
-        versionName = "1.42.1"
+        versionCode = releaseVersionCode
+        versionName = releaseVersionName
     }
 
     signingConfigs {
@@ -91,7 +106,6 @@ android {
             initWith(getByName("release"))
             matchingFallbacks += "release"
             applicationIdSuffix = ".nightly"
-            versionNameSuffix = "-${LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMMdd"))}-nightly"
             signingConfig = if (releaseSigningConfigured) signingConfigs.getByName("release") else null
 
             isMinifyEnabled = true
