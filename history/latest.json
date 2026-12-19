@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-19T02:05:51.360Z",
-  "commit": "2127be054c76b2f7d5619d8fb5700f83e4519df9",
-  "runId": "50427697414",
+  "generatedAt": "2026-12-19T02:28:10.234Z",
+  "commit": "c55bb2eb59ce02cc20c5159810f231e9c2b9c54b",
+  "runId": "50429636395",
   "runAttempt": "1",
   "event": "push",
   "ref": "refs/heads/main",
@@ -43,9 +43,9 @@
       "className": "de.mm20.launcher2.microbenchmark.SearchRankingMicrobenchmark",
       "benchmarkName": "EMULATOR_rankingLatencyCatalog10000",
       "metricName": "timeNs",
-      "median": 4461161.833333334,
-      "minimum": 4239535.666666667,
-      "maximum": 5185262.333333333,
+      "median": 7646502,
+      "minimum": 7148633.214285715,
+      "maximum": 10551646.42857143,
       "samples": 50,
       "unit": "ns",
       "device": {
@@ -59,18 +59,18 @@
       },
       "deviceKey": "google|sdk_gphone64_x86_64|emu64xa|google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys|35|2|2593198080",
       "sourceFile": "de.mm20.launcher2.microbenchmark.test-benchmarkData.json",
-      "previousMedian": 7516071.033333333,
-      "changePercent": -40.6450283193394,
-      "status": "potential improvement"
+      "previousMedian": 4461161.833333334,
+      "changePercent": 71.40158294339689,
+      "status": "potential regression"
     },
     {
       "key": "de.mm20.launcher2.microbenchmark.SearchRankingMicrobenchmark#EMULATOR_rankingLatencyCatalog10000.allocationCount",
       "className": "de.mm20.launcher2.microbenchmark.SearchRankingMicrobenchmark",
       "benchmarkName": "EMULATOR_rankingLatencyCatalog10000",
       "metricName": "allocationCount",
-      "median": 138001.52380952382,
-      "minimum": 138001.2857142857,
-      "maximum": 138001.57142857142,
+      "median": 138001.64285714287,
+      "minimum": 138001.5,
+      "maximum": 138001.7857142857,
       "samples": 5,
       "unit": "value",
       "device": {
@@ -84,8 +84,8 @@
       },
       "deviceKey": "google|sdk_gphone64_x86_64|emu64xa|google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys|35|2|2593198080",
       "sourceFile": "de.mm20.launcher2.microbenchmark.test-benchmarkData.json",
-      "previousMedian": 138001.73333333334,
-      "changePercent": -0.00015182694047376257,
+      "previousMedian": 138001.52380952382,
+      "changePercent": 0.00008626543806681277,
       "status": "within 10%"
     },
     {
@@ -93,9 +93,9 @@
       "className": "de.mm20.launcher2.microbenchmark.SearchRankingMicrobenchmark",
       "benchmarkName": "EMULATOR_rankingLatencyCatalog1000",
       "metricName": "timeNs",
-      "median": 461254.0379061372,
-      "minimum": 434467.1227436823,
-      "maximum": 626709.1841155235,
+      "median": 769868.4397590361,
+      "minimum": 678589.530120482,
+      "maximum": 1175329.8072289156,
       "samples": 50,
       "unit": "ns",
       "device": {
@@ -109,18 +109,18 @@
       },
       "deviceKey": "google|sdk_gphone64_x86_64|emu64xa|google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys|35|2|2593198080",
       "sourceFile": "de.mm20.launcher2.microbenchmark.test-benchmarkData.json",
-      "previousMedian": 749221.7462686568,
-      "changePercent": -38.43557795761841,
-      "status": "potential improvement"
+      "previousMedian": 461254.0379061372,
+      "changePercent": 66.90768567660763,
+      "status": "potential regression"
     },
     {
       "key": "de.mm20.launcher2.microbenchmark.SearchRankingMicrobenchmark#EMULATOR_rankingLatencyCatalog1000.allocationCount",
       "className": "de.mm20.launcher2.microbenchmark.SearchRankingMicrobenchmark",
       "benchmarkName": "EMULATOR_rankingLatencyCatalog1000",
       "metricName": "allocationCount",
-      "median": 13801.057761732853,
-      "minimum": 13801.046931407942,
-      "maximum": 13801.061371841155,
+      "median": 13801.084337349397,
+      "minimum": 13801.072289156626,
+      "maximum": 13801.096385542169,
       "samples": 5,
       "unit": "value",
       "device": {
@@ -134,8 +134,8 @@
       },
       "deviceKey": "google|sdk_gphone64_x86_64|emu64xa|google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys|35|2|2593198080",
       "sourceFile": "de.mm20.launcher2.microbenchmark.test-benchmarkData.json",
-      "previousMedian": 13801.067164179105,
-      "changePercent": -0.00006812840007587454,
+      "previousMedian": 13801.057761732853,
+      "changePercent": 0.00019256217170682027,
       "status": "within 10%"
     },
     {
@@ -143,9 +143,9 @@
       "className": "de.mm20.launcher2.microbenchmark.SearchRankingMicrobenchmark",
       "benchmarkName": "EMULATOR_rankingLatencyCatalog100",
       "metricName": "timeNs",
-      "median": 44114.405880243816,
-      "minimum": 42401.977052707065,
-      "maximum": 57766.944783076375,
+      "median": 76029.7615457116,
+      "minimum": 72965.84542884072,
+      "maximum": 98150.79076343072,
       "samples": 50,
       "unit": "ns",
       "device": {
@@ -159,18 +159,18 @@
       },
       "deviceKey": "google|sdk_gphone64_x86_64|emu64xa|google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys|35|2|2593198080",
       "sourceFile": "de.mm20.launcher2.microbenchmark.test-benchmarkData.json",
-      "previousMedian": 75196.80816831683,
-      "changePercent": -41.3347362011692,
-      "status": "potential improvement"
+      "previousMedian": 44114.405880243816,
+      "changePercent": 72.34678792253837,
+      "status": "potential regression"
     },
     {
       "key": "de.mm20.launcher2.microbenchmark.SearchRankingMicrobenchmark#EMULATOR_rankingLatencyCatalog100.allocationCount",
       "className": "de.mm20.launcher2.microbenchmark.SearchRankingMicrobenchmark",
       "benchmarkName": "EMULATOR_rankingLatencyCatalog100",
       "metricName": "allocationCount",
-      "median": 1381.0060953746863,
-      "minimum": 1381.0050197203298,
-      "maximum": 1381.0071710290426,
+      "median": 1381.0084825636193,
+      "minimum": 1381.0065975494815,
+      "maximum": 1381.009425070688,
       "samples": 5,
       "unit": "value",
       "device": {
@@ -184,8 +184,8 @@
       },
       "deviceKey": "google|sdk_gphone64_x86_64|emu64xa|google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys|35|2|2593198080",
       "sourceFile": "de.mm20.launcher2.microbenchmark.test-benchmarkData.json",
-      "previousMedian": 1381.0082508250825,
-      "changePercent": -0.00015607802451164866,
+      "previousMedian": 1381.0060953746863,
+      "changePercent": 0.00017285868186725902,
       "status": "within 10%"
     }
   ],
