@@ -6,9 +6,7 @@ query parameters, Bundle keys, cursor column names, and serialized enum values a
 
 ## SDK version
 
-The source tree declares `pluginSdk = "2.4.0"`. The latest published Maven Central coordinate
-remains `io.github.allen_s_projects_d.milauncher:plugin-sdk:2.3.0`; the `2.4.0` artifact must be published before
-external plugins can depend on it.
+The source tree declares `pluginSdk = "2.4.0"`. The miLauncher SDK source tree declares version `2.4.0`, but the miLauncher-owned Maven artifact has not yet been published. The upstream `2.3.0` artifact is not the miLauncher SDK and must not be presented as an independently released miLauncher dependency. Publish and verify `io.github.allen_s_projects_d.milauncher:plugin-sdk:2.4.0` before directing external plugin developers to depend on it.
 
 | SDK version | Documented change | Source |
 |---|---|---|
